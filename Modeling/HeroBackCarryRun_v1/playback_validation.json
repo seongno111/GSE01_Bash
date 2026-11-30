@@ -1,0 +1,79 @@
+{
+  "date": "2026-11-26",
+  "all_checks_passed": true,
+  "variants": {
+    "longsword": {
+      "samples": 161,
+      "maximum_chest_relative_mount_drift_m": 0.0007175420594825138,
+      "maximum_mount_rotation_drift_radians": 0.001691455952823162,
+      "maximum_limb_joint_gap_m": 4.0885701702644235e-06,
+      "minimum_weapon_height_m": 0.780828595161438,
+      "minimum_boot_height_m": -5.4193660616874695e-05,
+      "weapon_surface_intersections_at_17_phases": {}
+    },
+    "staff": {
+      "samples": 161,
+      "maximum_chest_relative_mount_drift_m": 0.0007175420594825138,
+      "maximum_mount_rotation_drift_radians": 0.001691455952823162,
+      "maximum_limb_joint_gap_m": 4.0885701702644235e-06,
+      "minimum_weapon_height_m": 0.27680593729019165,
+      "minimum_boot_height_m": -5.4193660616874695e-05,
+      "weapon_surface_intersections_at_17_phases": {}
+    },
+    "bow": {
+      "samples": 161,
+      "maximum_chest_relative_mount_drift_m": 0.0007174518245030657,
+      "maximum_mount_rotation_drift_radians": 0.001691455952823162,
+      "maximum_limb_joint_gap_m": 4.0885701702644235e-06,
+      "minimum_weapon_height_m": 0.6698125600814819,
+      "minimum_boot_height_m": -5.4193660616874695e-05,
+      "weapon_surface_intersections_at_17_phases": {}
+    },
+    "mace": {
+      "samples": 161,
+      "maximum_chest_relative_mount_drift_m": 0.0007175420594825138,
+      "maximum_mount_rotation_drift_radians": 0.001691455952823162,
+      "maximum_limb_joint_gap_m": 4.0885701702644235e-06,
+      "minimum_weapon_height_m": 0.7159667611122131,
+      "minimum_boot_height_m": -5.4193660616874695e-05,
+      "weapon_surface_intersections_at_17_phases": {}
+    },
+    "axe": {
+      "samples": 161,
+      "maximum_chest_relative_mount_drift_m": 0.0007175420594825138,
+      "maximum_mount_rotation_drift_radians": 0.001691455952823162,
+      "maximum_limb_joint_gap_m": 4.0885701702644235e-06,
+      "minimum_weapon_height_m": 0.7229152917861938,
+      "minimum_boot_height_m": -5.4193660616874695e-05,
+      "weapon_surface_intersections_at_17_phases": {}
+    },
+    "warhammer": {
+      "samples": 161,
+      "maximum_chest_relative_mount_drift_m": 0.0007175420594825138,
+      "maximum_mount_rotation_drift_radians": 0.001691455952823162,
+      "maximum_limb_joint_gap_m": 4.0885701702644235e-06,
+      "minimum_weapon_height_m": 0.6837916970252991,
+      "minimum_boot_height_m": -5.4193660616874695e-05,
+      "weapon_surface_intersections_at_17_phases": {}
+    },
+    "spear": {
+      "samples": 161,
+      "maximum_chest_relative_mount_drift_m": 0.0007175420594825138,
+      "maximum_mount_rotation_drift_radians": 0.001691455952823162,
+      "maximum_limb_joint_gap_m": 4.0885701702644235e-06,
+      "minimum_weapon_height_m": 0.13398471474647522,
+      "minimum_boot_height_m": -5.4193660616874695e-05,
+      "weapon_surface_intersections_at_17_phases": {}
+    },
+    "dagger": {
+      "samples": 161,
+      "maximum_chest_relative_mount_drift_m": 0.0007175420594825138,
+      "maximum_mount_rotation_drift_radians": 0.001691455952823162,
+      "maximum_limb_joint_gap_m": 4.0885701702644235e-06,
+      "minimum_weapon_height_m": 0.9080142974853516,
+      "minimum_boot_height_m": -5.4193660616874695e-05,
+      "weapon_surface_intersections_at_17_phases": {}
+    }
+  },
+  "scope": "Reimported GLBs; 161 poses per variant; surface intersections sampled at 17 phases. Arbitrary game blends and terrain need integration review."
+}

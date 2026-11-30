@@ -1,0 +1,274 @@
+{
+  "longsword": {
+    "maximum_wrist_bend_l": {
+      "degrees": 104.07967932746158,
+      "phase": 0.007575757575757576
+    },
+    "maximum_wrist_bend_r": {
+      "degrees": 166.41068795705564,
+      "phase": 0.42424242424242425
+    },
+    "maximum_rotation_speed_upper_arm_l": {
+      "degrees_per_second": 773.4918230389525,
+      "phase": 0.946969696969697
+    },
+    "maximum_rotation_speed_forearm_l": {
+      "degrees_per_second": 1468.578027632147,
+      "phase": 0.946969696969697
+    },
+    "maximum_rotation_speed_hand_l": {
+      "degrees_per_second": 852.2902286043595,
+      "phase": 0.15151515151515152
+    },
+    "maximum_rotation_speed_upper_arm_r": {
+      "degrees_per_second": 1837.2835208620195,
+      "phase": 0.7424242424242424
+    },
+    "maximum_rotation_speed_forearm_r": {
+      "degrees_per_second": 14095.227945622048,
+      "phase": 0.49242424242424243
+    },
+    "maximum_rotation_speed_hand_r": {
+      "degrees_per_second": 13980.303286273478,
+      "phase": 0.49242424242424243
+    }
+  },
+  "staff": {
+    "maximum_wrist_bend_l": {
+      "degrees": 85.48458493475025,
+      "phase": 0.0
+    },
+    "maximum_wrist_bend_r": {
+      "degrees": 157.37348708129335,
+      "phase": 0.4861111111111111
+    },
+    "maximum_rotation_speed_upper_arm_l": {
+      "degrees_per_second": 773.5064016813401,
+      "phase": 0.9513888888888888
+    },
+    "maximum_rotation_speed_forearm_l": {
+      "degrees_per_second": 1468.5703384906444,
+      "phase": 0.9513888888888888
+    },
+    "maximum_rotation_speed_hand_l": {
+      "degrees_per_second": 516.1842976188705,
+      "phase": 0.14583333333333334
+    },
+    "maximum_rotation_speed_upper_arm_r": {
+      "degrees_per_second": 820.1110019523869,
+      "phase": 0.8958333333333334
+    },
+    "maximum_rotation_speed_forearm_r": {
+      "degrees_per_second": 14357.471545495531,
+      "phase": 0.4861111111111111
+    },
+    "maximum_rotation_speed_hand_r": {
+      "degrees_per_second": 14278.743124212695,
+      "phase": 0.4861111111111111
+    }
+  },
+  "bow": {
+    "maximum_wrist_bend_l": {
+      "degrees": 172.00607454777847,
+      "phase": 0.4772727272727273
+    },
+    "maximum_wrist_bend_r": {
+      "degrees": 121.0299822057638,
+      "phase": 0.015151515151515152
+    },
+    "maximum_rotation_speed_upper_arm_l": {
+      "degrees_per_second": 773.4918230389525,
+      "phase": 0.946969696969697
+    },
+    "maximum_rotation_speed_forearm_l": {
+      "degrees_per_second": 5518.092398472131,
+      "phase": 0.49242424242424243
+    },
+    "maximum_rotation_speed_hand_l": {
+      "degrees_per_second": 5442.400383923646,
+      "phase": 0.49242424242424243
+    },
+    "maximum_rotation_speed_upper_arm_r": {
+      "degrees_per_second": 778.6935539076248,
+      "phase": 0.7575757575757576
+    },
+    "maximum_rotation_speed_forearm_r": {
+      "degrees_per_second": 1423.7611510807976,
+      "phase": 0.6742424242424242
+    },
+    "maximum_rotation_speed_hand_r": {
+      "degrees_per_second": 1328.3798035555171,
+      "phase": 0.09848484848484848
+    }
+  },
+  "mace": {
+    "maximum_wrist_bend_l": {
+      "degrees": 85.48458493475025,
+      "phase": 0.0
+    },
+    "maximum_wrist_bend_r": {
+      "degrees": 157.42531455671542,
+      "phase": 0.4855072463768116
+    },
+    "maximum_rotation_speed_upper_arm_l": {
+      "degrees_per_second": 773.5064016813401,
+      "phase": 0.9492753623188406
+    },
+    "maximum_rotation_speed_forearm_l": {
+      "degrees_per_second": 1468.5703384906444,
+      "phase": 0.9492753623188406
+    },
+    "maximum_rotation_speed_hand_l": {
+      "degrees_per_second": 538.1884920140589,
+      "phase": 0.14492753623188406
+    },
+    "maximum_rotation_speed_upper_arm_r": {
+      "degrees_per_second": 835.3837777494479,
+      "phase": 0.7318840579710145
+    },
+    "maximum_rotation_speed_forearm_r": {
+      "degrees_per_second": 14333.034483410338,
+      "phase": 0.4855072463768116
+    },
+    "maximum_rotation_speed_hand_r": {
+      "degrees_per_second": 14251.165783051318,
+      "phase": 0.4855072463768116
+    }
+  },
+  "axe": {
+    "maximum_wrist_bend_l": {
+      "degrees": 85.55831682684054,
+      "phase": 0.0
+    },
+    "maximum_wrist_bend_r": {
+      "degrees": 166.88071425497924,
+      "phase": 0.4782608695652174
+    },
+    "maximum_rotation_speed_upper_arm_l": {
+      "degrees_per_second": 773.5064016813401,
+      "phase": 0.9492753623188406
+    },
+    "maximum_rotation_speed_forearm_l": {
+      "degrees_per_second": 1468.5703384906444,
+      "phase": 0.9492753623188406
+    },
+    "maximum_rotation_speed_hand_l": {
+      "degrees_per_second": 549.6707729798889,
+      "phase": 0.15217391304347827
+    },
+    "maximum_rotation_speed_upper_arm_r": {
+      "degrees_per_second": 790.1653766491471,
+      "phase": 0.8913043478260869
+    },
+    "maximum_rotation_speed_forearm_r": {
+      "degrees_per_second": 6641.910951420696,
+      "phase": 0.4927536231884058
+    },
+    "maximum_rotation_speed_hand_r": {
+      "degrees_per_second": 6563.827917235035,
+      "phase": 0.4927536231884058
+    }
+  },
+  "warhammer": {
+    "maximum_wrist_bend_l": {
+      "degrees": 27.678621026519238,
+      "phase": 0.08974358974358974
+    },
+    "maximum_wrist_bend_r": {
+      "degrees": 127.87384541449492,
+      "phase": 0.3269230769230769
+    },
+    "maximum_rotation_speed_upper_arm_l": {
+      "degrees_per_second": 1590.4154020996357,
+      "phase": 0.09615384615384616
+    },
+    "maximum_rotation_speed_forearm_l": {
+      "degrees_per_second": 2243.1027766503394,
+      "phase": 0.09615384615384616
+    },
+    "maximum_rotation_speed_hand_l": {
+      "degrees_per_second": 1089.8008410759414,
+      "phase": 0.09615384615384616
+    },
+    "maximum_rotation_speed_upper_arm_r": {
+      "degrees_per_second": 713.5724693290083,
+      "phase": 0.8974358974358975
+    },
+    "maximum_rotation_speed_forearm_r": {
+      "degrees_per_second": 5948.188176617412,
+      "phase": 0.5
+    },
+    "maximum_rotation_speed_hand_r": {
+      "degrees_per_second": 5739.733584785274,
+      "phase": 0.5
+    }
+  },
+  "spear": {
+    "maximum_wrist_bend_l": {
+      "degrees": 86.35555016714277,
+      "phase": 0.0
+    },
+    "maximum_wrist_bend_r": {
+      "degrees": 176.5984341985066,
+      "phase": 0.15384615384615385
+    },
+    "maximum_rotation_speed_upper_arm_l": {
+      "degrees_per_second": 5410.4646961985545,
+      "phase": 0.08974358974358974
+    },
+    "maximum_rotation_speed_forearm_l": {
+      "degrees_per_second": 7605.069841166007,
+      "phase": 0.09615384615384616
+    },
+    "maximum_rotation_speed_hand_l": {
+      "degrees_per_second": 7851.939380899126,
+      "phase": 0.08974358974358974
+    },
+    "maximum_rotation_speed_upper_arm_r": {
+      "degrees_per_second": 1114.4722881859425,
+      "phase": 0.16025641025641027
+    },
+    "maximum_rotation_speed_forearm_r": {
+      "degrees_per_second": 18150.170153677333,
+      "phase": 0.48717948717948717
+    },
+    "maximum_rotation_speed_hand_r": {
+      "degrees_per_second": 18217.76444104003,
+      "phase": 0.48717948717948717
+    }
+  },
+  "dagger": {
+    "maximum_wrist_bend_l": {
+      "degrees": 90.4579940090842,
+      "phase": 0.008333333333333333
+    },
+    "maximum_wrist_bend_r": {
+      "degrees": 161.62332640552367,
+      "phase": 0.0
+    },
+    "maximum_rotation_speed_upper_arm_l": {
+      "degrees_per_second": 773.4918230389525,
+      "phase": 0.9416666666666667
+    },
+    "maximum_rotation_speed_forearm_l": {
+      "degrees_per_second": 1468.578027632147,
+      "phase": 0.9416666666666667
+    },
+    "maximum_rotation_speed_hand_l": {
+      "degrees_per_second": 713.0508216658833,
+      "phase": 0.15
+    },
+    "maximum_rotation_speed_upper_arm_r": {
+      "degrees_per_second": 873.5931488768372,
+      "phase": 0.7333333333333333
+    },
+    "maximum_rotation_speed_forearm_r": {
+      "degrees_per_second": 13083.902750697887,
+      "phase": 0.48333333333333334
+    },
+    "maximum_rotation_speed_hand_r": {
+      "degrees_per_second": 12992.377793125064,
+      "phase": 0.48333333333333334
+    }
+  }
+}

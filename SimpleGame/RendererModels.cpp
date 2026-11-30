@@ -352,6 +352,10 @@ bool Renderer::DrawModel(const Models::ModelInstance& model,
                          Color tint,
                          const ModelGroundMask* groundMask)
 {
+    if (m_Recording)
+    {
+        return RecordModel(model, suppliedPose, feet, scale, yaw, character, tint, groundMask);
+    }
     if (!model || !m_Models || m_Capturing || !std::isfinite(scale) || scale <= 0
         || !std::isfinite(yaw))
     {
@@ -361,6 +365,11 @@ bool Renderer::DrawModel(const Models::ModelInstance& model,
     auto& mesh = state.Get(model.asset, m_Stats);
     if (mesh.failed)
     {
+        if (std::find(m_FailedModelAssets.begin(), m_FailedModelAssets.end(), model.asset)
+            == m_FailedModelAssets.end())
+        {
+            m_FailedModelAssets.push_back(model.asset);
+        }
         return false;
     }
     const auto& asset = *model.asset;
@@ -423,7 +432,7 @@ bool Renderer::DrawModel(const Models::ModelInstance& model,
         }
         bytes = state.matrices.size() * sizeof(Models::Matrix);
     }
-    if (character)
+    if (character && !m_ReplayingSnapshot)
     {
         DrawCachedMesh(
             "model-ground-shadow/v1",

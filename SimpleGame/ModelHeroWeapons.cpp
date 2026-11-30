@@ -12,6 +12,64 @@
 
 namespace
 {
+    void AddCorruptedCarryBones(Models::Asset& asset)
+    {
+        if (asset.nodeByName.count("weapon_carry_r"))
+        {
+            return;
+        }
+        // Fusion-arm flesh keeps its original hand weights. Only weapon meshes follow
+        // the extra identity child, so stowing cannot stretch the fused arm to the back.
+        for (const char* side : {"r", "l"})
+        {
+            const std::string sourceName = std::string("weapon_") + side;
+            Models::Node bone;
+            bone.name = std::string("weapon_carry_") + side;
+            bone.parent = asset.nodeByName.at(sourceName);
+            const int parent = bone.parent;
+            const int node = int(asset.nodes.size());
+            asset.nodeByName.emplace(bone.name, node);
+            asset.nodes.push_back(std::move(bone));
+            asset.evaluationOrder.push_back(node);
+            for (size_t skinIndex = 0; skinIndex < asset.skins.size(); ++skinIndex)
+            {
+                auto& skin = asset.skins[skinIndex];
+                const auto found = std::find(skin.joints.begin(), skin.joints.end(), parent);
+                if (found == skin.joints.end())
+                {
+                    continue;
+                }
+                const size_t original = size_t(found - skin.joints.begin());
+                const auto inverseBind = skin.inverseBind.at(original);
+                const auto replacement = static_cast<std::uint16_t>(skin.joints.size());
+                skin.joints.push_back(node);
+                skin.inverseBind.push_back(inverseBind);
+                for (const auto& meshNode : asset.nodes)
+                {
+                    if (meshNode.mesh < 0 || meshNode.skin != int(skinIndex)
+                        || meshNode.name.find("CORR_WEAPON_") != 0)
+                    {
+                        continue;
+                    }
+                    for (auto& primitive : asset.meshes[meshNode.mesh].primitives)
+                    {
+                        for (auto& vertex : primitive.vertices)
+                        {
+                            for (auto& joint : vertex.joints)
+                            {
+                                if (joint == original)
+                                {
+                                    joint = replacement;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        std::cout << "[HeroCorruption] backCarryBones=2 sharedGeometry=1\n";
+    }
+
     void CheckSharedHeroBind(const Models::Asset& common,
                              const Models::Asset& equipped,
                              const nlohmann::json& bones)
@@ -428,6 +486,161 @@ Models::ModelLibrary::HeroWeaponActions(const std::string& key) const
     return found == m_HeroWeaponActions.end() ? nullptr : &found->second;
 }
 
+const Models::HeroBackCarryVisual* Models::ModelLibrary::HeroBackCarry(const std::string& key) const
+{
+    const auto found = m_HeroBackCarry.find(key);
+    return found == m_HeroBackCarry.end() ? nullptr : &found->second;
+}
+
+void Models::ModelLibrary::LoadHeroBackCarry(const std::filesystem::path& folder)
+{
+    if (!std::filesystem::is_regular_file(folder / "animation_catalog.json"))
+    {
+        return;
+    }
+    try
+    {
+        std::ifstream input(folder / "animation_catalog.json");
+        const auto catalog = nlohmann::json::parse(input);
+        std::ifstream runInput(folder.parent_path() / "HeroBackCarryRun_v1/animation_catalog.json");
+        const auto runCatalog = nlohmann::json::parse(runInput);
+        std::ifstream validationInput(folder / "validation.json");
+        const auto validation = nlohmann::json::parse(validationInput);
+        if (catalog.at("schema_version") != 1 || runCatalog.at("schema_version") != 1
+            || !validation.at("all_checks_passed").get<bool>())
+        {
+            throw std::runtime_error("Invalid back-carry delivery catalog/validation");
+        }
+        nlohmann::json bones = nlohmann::json::array();
+        for (int joint : m_Hero.asset->skins.at(0).joints)
+        {
+            bones.push_back(m_Hero.asset->nodes.at(joint).name);
+        }
+        if (bones.size() != catalog.at("bone_count").get<size_t>())
+        {
+            throw std::runtime_error("Back-carry skeleton size differs from hero");
+        }
+        std::map<std::string, HeroBackCarryVisual> visuals;
+        for (const auto& entry : catalog.at("clips"))
+        {
+            const std::string key = entry.at("weapon_key");
+            const auto equipped = HeroWeaponModel(key, true);
+            if (!equipped)
+            {
+                throw std::runtime_error("Unknown back-carry equipment: " + key);
+            }
+            // Complete variants already contain the adjusted weapon, lamp and harness meshes.
+            auto asset = ReadCached(folder / entry.at("file").get<std::string>());
+            CheckSharedHeroBind(*equipped.asset, *asset, bones);
+            HeroBackCarryVisual visual;
+            visual.stow = entry.at("name");
+            visual.run = entry.at("next_clip");
+            visual.startPose = entry.at("start_pose");
+            visual.blendSeconds = runCatalog.at("clip").at("blend_in_seconds");
+            if (!equipped.asset->animationByName.count(visual.startPose)
+                || !std::isfinite(visual.blendSeconds) || visual.blendSeconds < 0
+                || visual.run != runCatalog.at("clip").at("name").get<std::string>()
+                || entry.at("next_clip_time_seconds").get<float>() != 0
+                || entry.at("next_blend_seconds").get<float>() != 0)
+            {
+                throw std::runtime_error("Invalid back-carry start/continuation: " + key);
+            }
+            const auto configure = [&](const nlohmann::json& metadata, bool loop)
+            {
+                const std::string name = metadata.at("name");
+                auto& clip = asset->animations.at(asset->animationByName.at(name));
+                const float duration = metadata.at("duration_seconds");
+                if (!std::isfinite(duration) || duration <= 0
+                    || std::abs(clip.duration - duration) > .02f
+                    || metadata.at("loop").get<bool>() != loop)
+                {
+                    throw std::runtime_error("Invalid back-carry clip: " + name);
+                }
+                clip.loop = loop;
+                clip.events.clear();
+                for (const auto& marker : metadata.at("events"))
+                {
+                    const float time = marker.at("time_seconds");
+                    if (!std::isfinite(time) || time < 0 || time > duration)
+                    {
+                        throw std::runtime_error("Back-carry marker outside clip: " + name);
+                    }
+                    clip.events.push_back({marker.at("name").get<std::string>(), time});
+                }
+                for (const auto& required : catalog.at("required_translation_channels"))
+                {
+                    const int node = asset->nodeByName.at(required.get<std::string>());
+                    if (std::none_of(clip.channels.begin(),
+                                     clip.channels.end(),
+                                     [&](const Channel& channel)
+                                     {
+                                         return channel.node == node
+                                                && channel.path == ChannelPath::Translation;
+                                     }))
+                    {
+                        throw std::runtime_error("Missing back-carry bone translation: " + name);
+                    }
+                }
+                return duration;
+            };
+            visual.duration = configure(entry, false);
+            visual.runDuration = configure(runCatalog.at("clip"), true);
+            visual.movementStart = -1;
+            visual.runEnter = -1;
+            for (const auto& event :
+                 asset->animations.at(asset->animationByName.at(visual.stow)).events)
+            {
+                if (event.name == "hands_release")
+                {
+                    visual.movementStart = event.time;
+                }
+                else if (event.name == "run_enter")
+                {
+                    visual.runEnter = event.time;
+                }
+            }
+            if (visual.movementStart < 0 || visual.runEnter <= visual.movementStart
+                || visual.runEnter > visual.duration)
+            {
+                throw std::runtime_error("Invalid back-carry movement markers: " + key);
+            }
+            if (asset->pointLights.empty() && asset->nodeByName.count("lamp_body"))
+            {
+                for (auto light : m_Hero.asset->pointLights)
+                {
+                    light.node = asset->nodeByName.at("lamp_body");
+                    asset->pointLights.push_back(light);
+                }
+            }
+            visual.model.asset = asset;
+            for (size_t node = 0; node < asset->nodes.size(); ++node)
+            {
+                if (asset->nodes[node].mesh >= 0)
+                {
+                    visual.model.nodes.push_back(int(node));
+                }
+            }
+            if (!visual.model || !visuals.emplace(key, std::move(visual)).second)
+            {
+                throw std::runtime_error("Empty or duplicate back-carry variant: " + key);
+            }
+            std::cout << "[HeroBackCarry] weapon=" << key
+                      << " parts=" << visuals.at(key).model.nodes.size()
+                      << " stowSeconds=" << visuals.at(key).duration
+                      << " runSeconds=" << visuals.at(key).runDuration << '\n';
+        }
+        if (visuals.size() != HeroWeapons.size())
+        {
+            throw std::runtime_error("Back-carry pack must cover all equipped weapons");
+        }
+        m_HeroBackCarry = std::move(visuals);
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "[HeroBackCarry] unavailable: " << error.what() << '\n';
+    }
+}
+
 const Models::Animation* Models::ModelLibrary::HeroWeaponSkill(const HeroWeapon& weapon) const
 {
     const auto model = m_EquippedHeroes.find(weapon.key);
@@ -491,6 +704,7 @@ void Models::ModelLibrary::LoadCorruptedHero(const std::filesystem::path& folder
             bones.push_back(bone.at("name"));
         }
         CheckSharedHeroBind(*m_Hero.asset, *asset, bones);
+        AddCorruptedCarryBones(*asset);
         std::set<std::string> matched;
         for (const char* group : {"common_clips", "weapon_clips"})
         {

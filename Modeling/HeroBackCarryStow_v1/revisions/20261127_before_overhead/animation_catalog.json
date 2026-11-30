@@ -1,0 +1,1046 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-27",
+  "asset_id": "HERO_BackCarryStow_v1",
+  "animation_revision": "20261127_continuous_arm_rotation_and_anatomical_wrists",
+  "rig": "RIG_HERO_HoodedLantern",
+  "bone_count": 33,
+  "fps": 120,
+  "library_file": "hero_stow_to_run_animation_library.glb",
+  "native_file": "hero_stow_to_run_v1.blend",
+  "clips": [
+    {
+      "name": "HERO_StowToRun_Sword",
+      "weapon_kind": "longsword",
+      "weapon_key": "HERO_Longsword",
+      "duration_seconds": 1.1,
+      "fps": 120,
+      "start_frame": 1,
+      "end_frame": 133,
+      "loop": false,
+      "start_pose": "HERO_Idle",
+      "end_pose": "HERO_RunBackCarry",
+      "next_clip": "HERO_RunBackCarry",
+      "next_clip_time_seconds": 0,
+      "next_blend_seconds": 0,
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "events": [
+        {
+          "name": "lamp_belt_attach",
+          "time_seconds": 0.275,
+          "frame": 34
+        },
+        {
+          "name": "weapon_back_attach",
+          "time_seconds": 0.8360000000000001,
+          "frame": 101
+        },
+        {
+          "name": "hands_release",
+          "time_seconds": 0.8800000000000001,
+          "frame": 107
+        },
+        {
+          "name": "run_enter",
+          "time_seconds": 1.078,
+          "frame": 130
+        }
+      ],
+      "primary_hand": "r",
+      "sliding_grip_offset_m": 0,
+      "primary_release_start_seconds": 0.8470000000000001,
+      "primary_hand_grip_rest_blender": [
+        -0.3389999568462372,
+        -4.348112270236015e-08,
+        0.8300000429153442
+      ],
+      "primary_release_end_seconds": 1.078,
+      "lamp_initial_state": "held",
+      "file": "equipped/hero_longsword_stow_to_run.glb"
+    },
+    {
+      "name": "HERO_StowToRun_Staff",
+      "weapon_kind": "staff",
+      "weapon_key": "WPN_Staff_00_CinderCrook",
+      "duration_seconds": 1.2,
+      "fps": 120,
+      "start_frame": 1,
+      "end_frame": 145,
+      "loop": false,
+      "start_pose": "HERO_Staff_Ready",
+      "end_pose": "HERO_RunBackCarry",
+      "next_clip": "HERO_RunBackCarry",
+      "next_clip_time_seconds": 0,
+      "next_blend_seconds": 0,
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "events": [
+        {
+          "name": "lamp_belt_attach",
+          "time_seconds": 0.3,
+          "frame": 37
+        },
+        {
+          "name": "weapon_back_attach",
+          "time_seconds": 0.9119999999999999,
+          "frame": 110
+        },
+        {
+          "name": "hands_release",
+          "time_seconds": 0.96,
+          "frame": 116
+        },
+        {
+          "name": "run_enter",
+          "time_seconds": 1.176,
+          "frame": 142
+        }
+      ],
+      "primary_hand": "r",
+      "sliding_grip_offset_m": 0.34,
+      "primary_release_start_seconds": 0.9239999999999999,
+      "primary_hand_grip_rest_blender": [
+        -0.3389999568462372,
+        -3.0442606657743454e-08,
+        0.8299999833106995
+      ],
+      "primary_release_end_seconds": 1.176,
+      "lamp_initial_state": "held",
+      "file": "equipped/hero_staff_stow_to_run.glb"
+    },
+    {
+      "name": "HERO_StowToRun_Bow",
+      "weapon_kind": "bow",
+      "weapon_key": "WPN_Bow_00_ThornRecurve",
+      "duration_seconds": 1.1,
+      "fps": 120,
+      "start_frame": 1,
+      "end_frame": 133,
+      "loop": false,
+      "start_pose": "HERO_Bow_Ready",
+      "end_pose": "HERO_RunBackCarry",
+      "next_clip": "HERO_RunBackCarry",
+      "next_clip_time_seconds": 0,
+      "next_blend_seconds": 0,
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "events": [
+        {
+          "name": "weapon_back_attach",
+          "time_seconds": 0.8360000000000001,
+          "frame": 101
+        },
+        {
+          "name": "hands_release",
+          "time_seconds": 0.8800000000000001,
+          "frame": 107
+        },
+        {
+          "name": "run_enter",
+          "time_seconds": 1.078,
+          "frame": 130
+        }
+      ],
+      "primary_hand": "l",
+      "sliding_grip_offset_m": 0,
+      "primary_release_start_seconds": 0.8470000000000001,
+      "primary_hand_grip_rest_blender": [
+        0.3389998972415924,
+        7.494236342608929e-10,
+        0.8300001621246338
+      ],
+      "primary_release_end_seconds": 1.078,
+      "lamp_initial_state": "belt",
+      "file": "equipped/hero_bow_stow_to_run.glb"
+    },
+    {
+      "name": "HERO_StowToRun_Mace",
+      "weapon_kind": "mace",
+      "weapon_key": "WPN_Mace_00_FlangedIron",
+      "duration_seconds": 1.15,
+      "fps": 120,
+      "start_frame": 1,
+      "end_frame": 139,
+      "loop": false,
+      "start_pose": "HERO_Mace_Ready",
+      "end_pose": "HERO_RunBackCarry",
+      "next_clip": "HERO_RunBackCarry",
+      "next_clip_time_seconds": 0,
+      "next_blend_seconds": 0,
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "events": [
+        {
+          "name": "lamp_belt_attach",
+          "time_seconds": 0.2875,
+          "frame": 35
+        },
+        {
+          "name": "weapon_back_attach",
+          "time_seconds": 0.8739999999999999,
+          "frame": 106
+        },
+        {
+          "name": "hands_release",
+          "time_seconds": 0.9199999999999999,
+          "frame": 111
+        },
+        {
+          "name": "run_enter",
+          "time_seconds": 1.127,
+          "frame": 136
+        }
+      ],
+      "primary_hand": "r",
+      "sliding_grip_offset_m": 0,
+      "primary_release_start_seconds": 0.8855,
+      "primary_hand_grip_rest_blender": [
+        -0.3389999568462372,
+        -1.890293788164854e-08,
+        0.8299999237060547
+      ],
+      "primary_release_end_seconds": 1.127,
+      "lamp_initial_state": "held",
+      "file": "equipped/hero_mace_stow_to_run.glb"
+    },
+    {
+      "name": "HERO_StowToRun_Axe",
+      "weapon_kind": "axe",
+      "weapon_key": "WPN_Axe_00_Riven",
+      "duration_seconds": 1.15,
+      "fps": 120,
+      "start_frame": 1,
+      "end_frame": 139,
+      "loop": false,
+      "start_pose": "HERO_Axe_Ready",
+      "end_pose": "HERO_RunBackCarry",
+      "next_clip": "HERO_RunBackCarry",
+      "next_clip_time_seconds": 0,
+      "next_blend_seconds": 0,
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "events": [
+        {
+          "name": "lamp_belt_attach",
+          "time_seconds": 0.2875,
+          "frame": 35
+        },
+        {
+          "name": "weapon_back_attach",
+          "time_seconds": 0.8739999999999999,
+          "frame": 106
+        },
+        {
+          "name": "hands_release",
+          "time_seconds": 0.9199999999999999,
+          "frame": 111
+        },
+        {
+          "name": "run_enter",
+          "time_seconds": 1.127,
+          "frame": 136
+        }
+      ],
+      "primary_hand": "r",
+      "sliding_grip_offset_m": 0,
+      "primary_release_start_seconds": 0.8855,
+      "primary_hand_grip_rest_blender": [
+        -0.3389999568462372,
+        -1.629086909815669e-08,
+        0.8299999237060547
+      ],
+      "primary_release_end_seconds": 1.127,
+      "lamp_initial_state": "held",
+      "file": "equipped/hero_axe_stow_to_run.glb"
+    },
+    {
+      "name": "HERO_StowToRun_Hammer",
+      "weapon_kind": "warhammer",
+      "weapon_key": "WPN_Hammer_00_Warden",
+      "duration_seconds": 1.3,
+      "fps": 120,
+      "start_frame": 1,
+      "end_frame": 157,
+      "loop": false,
+      "start_pose": "HERO_Hammer_Ready",
+      "end_pose": "HERO_RunBackCarry",
+      "next_clip": "HERO_RunBackCarry",
+      "next_clip_time_seconds": 0,
+      "next_blend_seconds": 0,
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "events": [
+        {
+          "name": "weapon_back_attach",
+          "time_seconds": 0.9880000000000001,
+          "frame": 120
+        },
+        {
+          "name": "hands_release",
+          "time_seconds": 1.04,
+          "frame": 126
+        },
+        {
+          "name": "run_enter",
+          "time_seconds": 1.274,
+          "frame": 154
+        }
+      ],
+      "primary_hand": "r",
+      "sliding_grip_offset_m": 0,
+      "primary_release_start_seconds": 1.0010000000000001,
+      "primary_hand_grip_rest_blender": [
+        -0.33899983763694763,
+        4.400499165058136e-08,
+        0.830000102519989
+      ],
+      "primary_release_end_seconds": 1.274,
+      "lamp_initial_state": "belt",
+      "file": "equipped/hero_warhammer_stow_to_run.glb"
+    },
+    {
+      "name": "HERO_StowToRun_Spear",
+      "weapon_kind": "spear",
+      "weapon_key": "WPN_Spear_00_AshPike",
+      "duration_seconds": 1.3,
+      "fps": 120,
+      "start_frame": 1,
+      "end_frame": 157,
+      "loop": false,
+      "start_pose": "HERO_Spear_Guard",
+      "end_pose": "HERO_RunBackCarry",
+      "next_clip": "HERO_RunBackCarry",
+      "next_clip_time_seconds": 0,
+      "next_blend_seconds": 0,
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "events": [
+        {
+          "name": "weapon_back_attach",
+          "time_seconds": 0.9880000000000001,
+          "frame": 120
+        },
+        {
+          "name": "hands_release",
+          "time_seconds": 1.04,
+          "frame": 126
+        },
+        {
+          "name": "run_enter",
+          "time_seconds": 1.274,
+          "frame": 154
+        }
+      ],
+      "primary_hand": "r",
+      "sliding_grip_offset_m": 0.58,
+      "primary_release_start_seconds": 1.0010000000000001,
+      "primary_hand_grip_rest_blender": [
+        -0.33900007605552673,
+        1.5403202269226313e-08,
+        0.8300000429153442
+      ],
+      "primary_release_end_seconds": 1.274,
+      "lamp_initial_state": "belt",
+      "file": "equipped/hero_spear_stow_to_run.glb"
+    },
+    {
+      "name": "HERO_StowToRun_Dagger",
+      "weapon_kind": "dagger",
+      "weapon_key": "WPN_Dagger_00_Rondel",
+      "duration_seconds": 1.0,
+      "fps": 120,
+      "start_frame": 1,
+      "end_frame": 121,
+      "loop": false,
+      "start_pose": "HERO_Dagger_Ready",
+      "end_pose": "HERO_RunBackCarry",
+      "next_clip": "HERO_RunBackCarry",
+      "next_clip_time_seconds": 0,
+      "next_blend_seconds": 0,
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "events": [
+        {
+          "name": "lamp_belt_attach",
+          "time_seconds": 0.25,
+          "frame": 31
+        },
+        {
+          "name": "weapon_back_attach",
+          "time_seconds": 0.76,
+          "frame": 92
+        },
+        {
+          "name": "hands_release",
+          "time_seconds": 0.8,
+          "frame": 97
+        },
+        {
+          "name": "run_enter",
+          "time_seconds": 0.98,
+          "frame": 119
+        }
+      ],
+      "primary_hand": "r",
+      "sliding_grip_offset_m": 0,
+      "primary_release_start_seconds": 0.77,
+      "primary_hand_grip_rest_blender": [
+        -0.3389999568462372,
+        2.1653249859809875e-08,
+        0.8299999833106995
+      ],
+      "primary_release_end_seconds": 0.98,
+      "lamp_initial_state": "held",
+      "file": "equipped/hero_dagger_stow_to_run.glb"
+    }
+  ],
+  "next_run": {
+    "name": "HERO_RunBackCarry",
+    "duration_seconds": 0.6666666666666666,
+    "loop": true,
+    "fps": 120,
+    "start_frame": 1,
+    "end_frame": 81,
+    "source_clip": "HERO_Run",
+    "root_translation": "in_place",
+    "root_yaw_degrees": 0,
+    "events": [],
+    "blend_in_seconds": 0.12,
+    "blend_out_seconds": 0.12
+  },
+  "run_source": "../HeroBackCarryRun_v1/animation_catalog.json",
+  "variants": [
+    {
+      "weapon_kind": "longsword",
+      "name_ko": "장검",
+      "weapon_key": "HERO_Longsword",
+      "file": "equipped/hero_longsword_back_run.glb",
+      "weapon_bone": "weapon_r",
+      "weapon_parts": [
+        "HERO_WEAPON_R_00_LongswordBlade",
+        "HERO_WEAPON_R_01_LongswordHilt"
+      ],
+      "mesh_bind_adjustment_blender": [
+        [
+          1.0,
+          -1.3340393678618057e-08,
+          -3.583483731972592e-08,
+          2.974291390955841e-08
+        ],
+        [
+          -1.3340393678618057e-08,
+          0.756561279296875,
+          -0.6539227962493896,
+          0.5427559018135071
+        ],
+        [
+          3.583483731972592e-08,
+          0.6539227962493896,
+          0.756561279296875,
+          0.5612638592720032
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "clip": "HERO_RunBackCarry",
+      "source_file": "../Hero_v1/hero_rigged.glb",
+      "mesh_bind_adjustment_gltf": [
+        [
+          1.0,
+          -3.583483731972592e-08,
+          1.3340393678618057e-08,
+          2.974291390955841e-08
+        ],
+        [
+          3.583483731972592e-08,
+          0.756561279296875,
+          -0.6539227962493896,
+          0.5612638592720032
+        ],
+        [
+          1.3340393678618057e-08,
+          0.6539227962493896,
+          0.756561279296875,
+          -0.5427559018135071
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "weapon_kind": "staff",
+      "name_ko": "지팡이",
+      "weapon_key": "WPN_Staff_00_CinderCrook",
+      "file": "equipped/hero_staff_back_run.glb",
+      "weapon_bone": "weapon_r",
+      "weapon_parts": [
+        "WPN_Staff_00_CinderCrook__Body"
+      ],
+      "mesh_bind_adjustment_blender": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -0.33660805225372314
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "clip": "HERO_RunBackCarry",
+      "source_file": "../HeroWeaponAnimations_v1/hero_staff_actions.glb",
+      "mesh_bind_adjustment_gltf": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -0.33660805225372314
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "weapon_kind": "bow",
+      "name_ko": "활",
+      "weapon_key": "WPN_Bow_00_ThornRecurve",
+      "file": "equipped/hero_bow_back_run.glb",
+      "weapon_bone": "weapon_l",
+      "weapon_parts": [
+        "WPN_Bow_00_ThornRecurve__Body",
+        "WPN_Bow_00_ThornRecurve__String"
+      ],
+      "mesh_bind_adjustment_blender": [
+        [
+          3.422854177870249e-08,
+          -1.0,
+          0.0,
+          0.33899986743927
+        ],
+        [
+          1.0,
+          3.422854177870249e-08,
+          0.0,
+          -0.3389998972415924
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "clip": "HERO_RunBackCarry",
+      "source_file": "../HeroWeaponAnimations_v1/hero_bow_actions.glb",
+      "mesh_bind_adjustment_gltf": [
+        [
+          3.422854177870249e-08,
+          0.0,
+          1.0,
+          0.33899986743927
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          3.422854177870249e-08,
+          0.3389998972415924
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "weapon_kind": "mace",
+      "name_ko": "철퇴",
+      "weapon_key": "WPN_Mace_00_FlangedIron",
+      "file": "equipped/hero_mace_back_run.glb",
+      "weapon_bone": "weapon_r",
+      "weapon_parts": [
+        "WPN_Mace_00_FlangedIron__Body"
+      ],
+      "mesh_bind_adjustment_blender": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -0.21418797969818115
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "clip": "HERO_RunBackCarry",
+      "source_file": "../HeroWeaponAnimations_v1/hero_mace_actions.glb",
+      "mesh_bind_adjustment_gltf": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -0.21418797969818115
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "weapon_kind": "axe",
+      "name_ko": "도끼",
+      "weapon_key": "WPN_Axe_00_Riven",
+      "file": "equipped/hero_axe_back_run.glb",
+      "weapon_bone": "weapon_r",
+      "weapon_parts": [
+        "WPN_Axe_00_Riven__Body"
+      ],
+      "mesh_bind_adjustment_blender": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -0.16112399101257324
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "clip": "HERO_RunBackCarry",
+      "source_file": "../HeroWeaponAnimations_v1/hero_axe_actions.glb",
+      "mesh_bind_adjustment_gltf": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -0.16112399101257324
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "weapon_kind": "warhammer",
+      "name_ko": "전투 망치",
+      "weapon_key": "WPN_Hammer_00_Warden",
+      "file": "equipped/hero_warhammer_back_run.glb",
+      "weapon_bone": "weapon_r",
+      "weapon_parts": [
+        "WPN_Hammer_00_Warden__Body"
+      ],
+      "mesh_bind_adjustment_blender": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -0.1782199740409851
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "clip": "HERO_RunBackCarry",
+      "source_file": "../HeroWeaponAnimations_v1/hero_warhammer_actions.glb",
+      "mesh_bind_adjustment_gltf": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -0.1782199740409851
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "weapon_kind": "spear",
+      "name_ko": "창",
+      "weapon_key": "WPN_Spear_00_AshPike",
+      "file": "equipped/hero_spear_back_run.glb",
+      "weapon_bone": "weapon_r",
+      "weapon_parts": [
+        "WPN_Spear_00_AshPike__Body"
+      ],
+      "mesh_bind_adjustment_blender": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -0.385000079870224
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "clip": "HERO_RunBackCarry",
+      "source_file": "../HeroWeaponAnimations_v1/hero_spear_actions.glb",
+      "mesh_bind_adjustment_gltf": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -0.385000079870224
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "weapon_kind": "dagger",
+      "name_ko": "단검",
+      "weapon_key": "WPN_Dagger_00_Rondel",
+      "file": "equipped/hero_dagger_back_run.glb",
+      "weapon_bone": "weapon_r",
+      "weapon_parts": [
+        "WPN_Dagger_00_Rondel__Body"
+      ],
+      "mesh_bind_adjustment_blender": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -0.1504799723625183
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "clip": "HERO_RunBackCarry",
+      "source_file": "../HeroWeaponAnimations_v1/hero_dagger_actions.glb",
+      "mesh_bind_adjustment_gltf": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -0.1504799723625183
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "body_parts": [
+    "HERO_CAPE_00_WornMantle",
+    "HERO_FOOT_L_00_TravelBoot",
+    "HERO_FOOT_R_00_TravelBoot",
+    "HERO_FOREARM_L_00_LeatherBracer",
+    "HERO_FOREARM_R_00_LeatherBracer",
+    "HERO_HAND_L_00_Glove",
+    "HERO_HAND_R_00_Glove",
+    "HERO_HARNESS_00_SwordBelt",
+    "HERO_HEAD_00_Human",
+    "HERO_HEADGEAR_00_AshenHood",
+    "HERO_PAULDRON_L_00_LayeredIron",
+    "HERO_PAULDRON_R_00_LayeredIron",
+    "HERO_PELVIS_00_LeatherBelt",
+    "HERO_SHIN_L_00_LeatherPants",
+    "HERO_SHIN_R_00_LeatherPants",
+    "HERO_THIGH_L_00_LeatherPants",
+    "HERO_THIGH_R_00_LeatherPants",
+    "HERO_TORSO_00_TravelTunic",
+    "HERO_UPPER_ARM_L_00_Sleeve",
+    "HERO_UPPER_ARM_R_00_Sleeve",
+    "HERO_WAIST_00_TravelPouch",
+    "HERO_WEAPON_L_00_LanternFrame",
+    "HERO_WEAPON_L_01_LanternEmber",
+    "HERO_BACKCARRY_00_LeatherHarness"
+  ],
+  "required_translation_channels": [
+    "weapon_r",
+    "weapon_l",
+    "lamp_pivot",
+    "lamp_body"
+  ],
+  "axes": {
+    "blender": "Z up; front -Y",
+    "gltf": "Y up; front +Z"
+  },
+  "matrix_convention": "Row-major storage; column-vector multiplication; apply mesh bind adjustment before skinning.",
+  "integration": {
+    "game_code_changed": false,
+    "start": "Use per-clip start_pose: weapon Ready, sword Idle, spear Guard.",
+    "mesh": "Use the same adjusted equipment meshes throughout stow and run. Do not swap to the normal held bind at stow start.",
+    "next": "At clip end continue HERO_RunBackCarry from time zero; complete end poses match.",
+    "locomotion": "One shared run loop; eight weapon-specific transfers, no directional variants.",
+    "scope": "Normal hero; corrupted weapon-fused arms are a separate appearance."
+  },
+  "authoring_metrics": {
+    "longsword": {
+      "maximum_authored_reach_excess_m": 0
+    },
+    "staff": {
+      "maximum_authored_reach_excess_m": 0
+    },
+    "bow": {
+      "maximum_authored_reach_excess_m": 0
+    },
+    "mace": {
+      "maximum_authored_reach_excess_m": 0
+    },
+    "axe": {
+      "maximum_authored_reach_excess_m": 0
+    },
+    "warhammer": {
+      "maximum_authored_reach_excess_m": 0
+    },
+    "spear": {
+      "maximum_authored_reach_excess_m": 0
+    },
+    "dagger": {
+      "maximum_authored_reach_excess_m": 0
+    }
+  },
+  "sources": [
+    {
+      "path": "HeroBackCarryRun_v1\\hero_back_carry_run_v1.blend",
+      "sha256": "65b595a058490aa282e2fc2423a03727255ddd86ccb3f80862f269cf1e767242"
+    },
+    {
+      "path": "HeroBackCarryRun_v1\\animation_catalog.json",
+      "sha256": "d1b785f8ac67cd47f91fae64b4a646e3ab0f3d1028b5fcb197041975b01e71b4"
+    },
+    {
+      "path": "HeroWeaponAnimations_v1\\hero_weapon_animations_v1.blend",
+      "sha256": "16962a3b0dd62d5e4732ba3cbf82edf87bf63bfba0247790dacb10b22cce9293"
+    },
+    {
+      "path": "HeroBackCarryRun_v1\\equipped\\hero_longsword_back_run.glb",
+      "sha256": "df8b18631fcce4fb9be4f88c19c1c8f81b7f9fba626dcfcaf45d0ac64328d19a"
+    },
+    {
+      "path": "HeroBackCarryRun_v1\\equipped\\hero_staff_back_run.glb",
+      "sha256": "cdcdc515dafc137b2d344c76b3fe4c2504f2d083f84acceec881e50e6d4c6969"
+    },
+    {
+      "path": "HeroBackCarryRun_v1\\equipped\\hero_bow_back_run.glb",
+      "sha256": "9cc2924e599141786c9b77014ab3c065fccd8da1e918600906b148f06d6660b2"
+    },
+    {
+      "path": "HeroBackCarryRun_v1\\equipped\\hero_mace_back_run.glb",
+      "sha256": "0aab5b6d7ae37d74821f31f623f1b53b5bf9e59e920d15f641549d1a0982a9ea"
+    },
+    {
+      "path": "HeroBackCarryRun_v1\\equipped\\hero_axe_back_run.glb",
+      "sha256": "a72a2b4f129af4daead42d99db712207052c2aeda57c831730dfc7d95fed8e98"
+    },
+    {
+      "path": "HeroBackCarryRun_v1\\equipped\\hero_warhammer_back_run.glb",
+      "sha256": "3439c973bcdcd7e4229a20328c4d24ec917e141b7b31224be520e598b97a2a8b"
+    },
+    {
+      "path": "HeroBackCarryRun_v1\\equipped\\hero_spear_back_run.glb",
+      "sha256": "bae319b7bc00eee0f081e5c70a37011ee92872bb84e298fa446cfcc1c4b00eea"
+    },
+    {
+      "path": "HeroBackCarryRun_v1\\equipped\\hero_dagger_back_run.glb",
+      "sha256": "35c63e6b1540f576a65b95be8a986a7af990eccf439babd88b643d069b11d724"
+    }
+  ]
+}

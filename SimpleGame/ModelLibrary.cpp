@@ -464,6 +464,7 @@ namespace Models
                 m_Hero = std::move(instance);
                 LoadHeroWeapons(path.parent_path() / "HeroWeapons_v1");
                 LoadCorruptedHero(path.parent_path() / "HeroCorruption_v1");
+                LoadHeroBackCarry(path.parent_path() / "HeroBackCarryStow_v1");
             }
             catch (const std::exception& error)
             {

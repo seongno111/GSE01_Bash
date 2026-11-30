@@ -11,6 +11,7 @@ but WITHOUT ANY WARRANTY.
 #include "Renderer.h"
 #include "Prototype.h"
 #include "FrameProfiler.h"
+#include "SimulationHost.h"
 #define GLFW_INCLUDE_NONE
 #define GLFW_DLL
 #include "Dependencies/GLFW/include/GLFW/glfw3.h"
@@ -20,6 +21,7 @@ but WITHOUT ANY WARRANTY.
 #include <chrono>
 #include <iostream>
 #include <memory>
+#include <exception>
 
 namespace
 {
@@ -27,7 +29,7 @@ namespace
     int frameLimit = 120;
 
     std::unique_ptr<Renderer> renderer;
-    Prototype game;
+    std::unique_ptr<SimulationHost> simulation;
     FrameProfiler profiler;
 
     void GlfwError(int code, const char* message)
@@ -37,12 +39,19 @@ namespace
 
     void KeyChanged(GLFWwindow* window, int key, int, int action, int)
     {
+        if (!simulation)
+        {
+            return;
+        }
         if (action == GLFW_REPEAT)
         {
             return;
         }
 
         const bool pressed = action == GLFW_PRESS;
+        // Skill callbacks run during event polling, before the next movement update.
+        simulation->SetRunHeld(glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS
+                               || glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS);
         if (pressed)
         {
             auto& post = renderer->Post().settings;
@@ -53,11 +62,7 @@ namespace
                 profiler.RecordFrameLimit(frameLimit);
                 return;
             case GLFW_KEY_ESCAPE:
-                if (game.CloseWorldMap() || game.CloseWeaponShop())
-                {
-                    return;
-                }
-                glfwSetWindowShouldClose(window, GLFW_TRUE);
+                simulation->Escape();
                 return;
             case GLFW_KEY_P:
                 post.enabled = !post.enabled;
@@ -87,25 +92,25 @@ namespace
         // GLFW emits release events for held keys when the window loses focus.
         if (key == GLFW_KEY_KP_ADD)
         {
-            game.Key('+', pressed);
+            simulation->Key('+', pressed);
             return;
         }
         if (key == GLFW_KEY_KP_SUBTRACT || key == GLFW_KEY_MINUS)
         {
             const bool zoomOutHeld = glfwGetKey(window, GLFW_KEY_KP_SUBTRACT) == GLFW_PRESS
                                      || glfwGetKey(window, GLFW_KEY_MINUS) == GLFW_PRESS;
-            game.Key('-', zoomOutHeld);
+            simulation->Key('-', zoomOutHeld);
             return;
         }
         if (key >= GLFW_KEY_SPACE && key <= GLFW_KEY_GRAVE_ACCENT)
         {
-            game.Key(static_cast<unsigned char>(key), pressed);
+            simulation->Key(static_cast<unsigned char>(key), pressed);
         }
     }
 
     void MouseButton(GLFWwindow* window, int button, int action, int)
     {
-        if (button != GLFW_MOUSE_BUTTON_LEFT || action != GLFW_PRESS)
+        if (!simulation || button != GLFW_MOUSE_BUTTON_LEFT || action != GLFW_PRESS)
         {
             return;
         }
@@ -120,7 +125,10 @@ namespace
         glfwGetFramebufferSize(window, &pixelsX, &pixelsY);
         if (width > 0 && height > 0 && pixelsX == renderer->Width() && pixelsY == renderer->Height())
         {
-            game.Click(float(x * pixelsX / width), float(y * pixelsY / height));
+            simulation->Click(float(x * pixelsX / width),
+                              float(y * pixelsY / height),
+                              pixelsX,
+                              pixelsY);
         }
     }
 
@@ -160,15 +168,38 @@ namespace
                                               CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
                                               TIMER_MODIFY_STATE | SYNCHRONIZE);
         bool preciseTimer = !timer && timeBeginPeriod(1) == TIMERR_NOERROR;
+
+        struct TimerScope
+        {
+            HANDLE& timer;
+            bool& precise;
+
+            ~TimerScope()
+            {
+                if (timer)
+                {
+                    CloseHandle(timer);
+                }
+                if (precise)
+                {
+                    timeEndPeriod(1);
+                }
+            }
+        } timerScope{timer, preciseTimer};
         auto lastFrame = FrameClock::now();
         auto nextFrame = lastFrame;
         int scheduledLimit = 0;
         FrameClock::duration framePeriod{};
         bool background = false;
+        std::uint64_t previousSnapshot = 0;
 
         while (!glfwWindowShouldClose(window))
         {
             glfwPollEvents();
+            if (simulation->ExitRequested())
+            {
+                glfwSetWindowShouldClose(window, GLFW_TRUE);
+            }
             if (glfwWindowShouldClose(window))
             {
                 break;
@@ -181,10 +212,20 @@ namespace
             if (hidden != background)
             {
                 background = hidden;
-                std::cout << (background ? "[GameLoop] minimized: simulation=20Hz, rendering=off, "
-                                           "monitoring/saves=active\n"
-                                         : "[GameLoop] restored: rendering=on\n");
+                std::cout << (background
+                                  ? "[GameLoop] minimized: simulation-worker=20Hz, rendering=off, "
+                                    "monitoring/saves=active\n"
+                                  : "[GameLoop] restored: rendering=on\n");
             }
+            simulation->SetRunHeld(glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS
+                                   || glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS);
+            simulation->Configure(pixelWidth,
+                                  pixelHeight,
+                                  hidden,
+                                  frameLimit,
+                                  renderer->Post().settings,
+                                  renderer->Post().Available(),
+                                  renderer->FailedModelAssets());
             const int updateLimit = hidden ? 20 : frameLimit;
             const auto now = FrameClock::now();
             if (scheduledLimit != updateLimit)
@@ -207,44 +248,45 @@ namespace
                 renderer->Resize(width, height);
             }
 
-            const auto updateStart = FrameClock::now();
-            const float elapsed = std::chrono::duration<float>(updateStart - lastFrame).count();
-            lastFrame = updateStart;
+            const auto frameStart = FrameClock::now();
+            lastFrame = frameStart;
 
             // Skip missed render slots after an overrun.
             nextFrame += framePeriod;
-            if (nextFrame <= updateStart)
+            if (nextFrame <= frameStart)
             {
-                nextFrame = updateStart + framePeriod;
+                nextFrame = frameStart + framePeriod;
             }
 
-            game.SetRunHeld(glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS
-                            || glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS);
-            game.Update((std::min)(0.05f, elapsed));
             if (hidden)
             {
                 // Keep AI, monitor export and autosave alive without submitting GPU work.
                 continue;
             }
-            profiler.RecordUpdate(
-                std::chrono::duration<double, std::milli>(FrameClock::now() - updateStart).count(),
-                game);
+            Prototype::FrameInfo frame;
+            const auto* snapshot = simulation->Acquire(frame);
+            if (!snapshot || snapshot->width != width || snapshot->height != height)
+            {
+                renderer->Begin(Color(.025f, .03f, .04f));
+                renderer->BeginUI();
+                renderer->Text(30, 35, "세계를 불러오는 중...", Color(.9f, .8f, .6f), 1.5f);
+                renderer->EndFrame();
+                glfwSwapBuffers(window);
+                continue;
+            }
+            if (frame.sequence != previousSnapshot)
+            {
+                profiler.RecordUpdate(frame.simulationMs, frame);
+                previousSnapshot = frame.sequence;
+            }
 
             profiler.BeginFrame();
-            game.Draw(*renderer);
+            renderer->Replay(*snapshot);
             profiler.RenderFinished();
             glfwSwapBuffers(window);
-            profiler.EndFrame(*renderer, game);
+            profiler.EndFrame(*renderer, frame);
         }
 
-        if (timer)
-        {
-            CloseHandle(timer);
-        }
-        if (preciseTimer)
-        {
-            timeEndPeriod(1);
-        }
     }
 } // namespace
 
@@ -313,13 +355,34 @@ int main()
                  "(scene + UI + post processing; last/avg/min/max).\n";
     glfwSetKeyCallback(window, KeyChanged);
     glfwSetMouseButtonCallback(window, MouseButton);
-    game.Update(0);
-    RunFrames(window, width, height);
-    game.SaveOnExit();
+    std::string simulationError;
+    try
+    {
+        simulation = std::make_unique<SimulationHost>(renderer->CreateRecorderConfig());
+        simulation->Start();
+        RunFrames(window, width, height);
+    }
+    catch (const std::exception& error)
+    {
+        simulationError = error.what();
+    }
+    if (simulation)
+    {
+        simulation->Stop();
+        if (simulationError.empty())
+        {
+            simulationError = simulation->Error();
+        }
+    }
+    if (!simulationError.empty())
+    {
+        std::cerr << "[Pipeline] simulation failed: " << simulationError << '\n';
+    }
+    simulation.reset();
 
     // Release GPU resources while their context is current.
     renderer.reset();
     glfwDestroyWindow(window);
     glfwTerminate();
-    return 0;
+    return simulationError.empty() ? 0 : 1;
 }

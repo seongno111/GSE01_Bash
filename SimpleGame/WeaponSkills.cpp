@@ -61,8 +61,8 @@ std::vector<ActorId> Prototype::WeaponSkillTargets() const
 
 void Prototype::BeginWeaponSkill()
 {
-    if (!m_LevelOneStarted || m_Player.skillCast.startedAt >= 0 || m_Player.health <= 0
-        || !m_Player.EnabledInHierarchy())
+    if (!m_Player.CanUseWeapons() || !m_LevelOneStarted || m_Player.skillCast.startedAt >= 0
+        || m_Player.health <= 0 || !m_Player.EnabledInHierarchy())
     {
         return;
     }
@@ -166,7 +166,8 @@ bool Prototype::UpdateWeaponSkill()
     {
         return false;
     }
-    if (m_Player.health <= 0 || m_Player.corruption >= MutationThreshold
+    if (!m_Player.CanUseWeapons() || m_Player.health <= 0
+        || m_Player.corruption >= MutationThreshold
         || InsideSanctuary(m_Player.WorldX(), m_Player.WorldY()))
     {
         m_Player.ResetAnimation();
@@ -189,7 +190,7 @@ bool Prototype::UpdateWeaponSkill()
 
 void Prototype::ApplyPlayerHit(::Actor& target, float damage, float stun)
 {
-    m_FireVfx.Hit(target.WorldPosition());
+    m_FireVfx.Hit(target.WorldPosition(), .85f, 1, m_Player.corruption >= MutationThreshold);
     if (auto* enemy = dynamic_cast<EnemyActor*>(&target))
     {
         const float applied = enemy->ReceiveDamage(damage, m_Player.Id());
@@ -241,6 +242,10 @@ void Prototype::ApplyPlayerHit(::Actor& target, float damage, float stun)
 
 void Prototype::ResolveWeaponSkill()
 {
+    if (!m_Player.CanUseWeapons())
+    {
+        return;
+    }
     const auto& skill = HeroWeapons[m_Player.weapon].skill;
     const auto& cast = m_Player.skillCast;
     const auto origin = m_Player.WorldPosition();
@@ -250,7 +255,8 @@ void Prototype::ResolveWeaponSkill()
                             skill.range,
                             skill.width,
                             true,
-                            int(cast.nextHit) - 1);
+                            int(cast.nextHit) - 1,
+                            m_Player.corruption >= MutationThreshold);
     if (skill.kind == HeroSkillKind::ArrowFan)
     {
         for (int i = 0; i < FanArrows; ++i)

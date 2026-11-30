@@ -113,6 +113,33 @@ public:
         return m_UpdateStats;
     }
 
+    // Values copied into a published frame; the render thread never observes this world.
+    struct FrameInfo
+    {
+        UpdateStats update;
+        SceneGraph::DrawStats scene;
+        WorldPoint camera;
+        WorldPoint player;
+        float zoom = 1;
+        bool grid = false;
+        size_t actors = 0;
+        size_t chunks = 0;
+        std::uint64_t sequence = 0;
+        std::uint64_t replaced = 0;
+        std::uint64_t repeated = 0;
+        size_t commands = 0;
+        size_t snapshotBytes = 0;
+        double simulationMs = 0;
+        double preparationMs = 0;
+        double publishMs = 0;
+        double acquireMs = 0;
+        double ageMs = 0;
+        double simulationIntervalMs = 0;
+    };
+
+    FrameInfo FrameInformation() const;
+    void SetViewport(int width, int height);
+
     Point Project(double x, double y) const;
     bool Blocked(double x, double y) const;
     bool ClearShot(double fromX, double fromY, double toX, double toY) const;

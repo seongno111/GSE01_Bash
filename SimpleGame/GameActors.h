@@ -62,6 +62,9 @@ public:
 
 protected:
 
+    void CancelAttackAnimation();
+    virtual const Models::Pose& ModelRenderPose(const Models::ModelInstance& model,
+                                                const Models::Pose& pose);
     Prototype& m_Game;
 
 private:
@@ -100,6 +103,8 @@ public:
     void Update(float dt) override;
     void Draw(Renderer& renderer) override;
     void ResetAnimation() override;
+    bool CanUseWeapons() const;
+    void CancelAttacks();
 
     struct SkillCast
     {
@@ -145,6 +150,41 @@ public:
     bool autoFire = false;
     bool walking = false;
     bool running = false;
+
+private:
+
+    bool WantsToRun() const;
+    float UpdateBackCarry(float dt, bool sprint);
+    const Models::Pose& ModelRenderPose(const Models::ModelInstance& model,
+                                        const Models::Pose& pose) override;
+
+    enum class CarryPhase
+    {
+        Ready,
+        Preparing,
+        Stowing,
+        Running,
+        Drawing
+    };
+
+    CarryPhase m_CarryPhase = CarryPhase::Ready;
+    float m_CarryTime = 0;
+    float m_CarryRunTime = 0;
+    int m_CarryWeapon = -1;
+
+    struct BackCarry
+    {
+        std::shared_ptr<const Models::Asset> asset;
+        int weapon = -1;
+        int chest = -1;
+        int bone = -1;
+        Models::Matrix mount = Models::Identity();
+        Models::Pose pose;
+        std::vector<int> children;
+        std::vector<int> arrows;
+    };
+
+    BackCarry m_BackCarry;
 };
 
 class EnemyActor : public GameActor
@@ -288,6 +328,8 @@ public:
     bool hostile;
     bool allowPK = false;
     bool arrow = false;
+    // Snapshot at launch so purification cannot recolor an in-flight attack.
+    bool corruptedVfx = false;
     float fireTrailTime = 0;
     ActorId source = InvalidActor;
     float travelSpeed = 4.2f;

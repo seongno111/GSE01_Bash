@@ -29,7 +29,11 @@ namespace
         "capacity_bytes,model_draws,model_uploads,model_pose_bytes,"
         "target_fps,path_cpu_ms,path_pending,path_deferred,path_completed,"
         "monitor_capture_cpu_ms,monitor_worker_ms,monitor_age_ms,monitor_skipped,monitor_pending,"
-        "vfx_draws,vfx_instances,vfx_dropped_total\n";
+        "vfx_draws,vfx_instances,vfx_dropped_total,"
+        "snapshot_sequence,snapshot_prepare_cpu_ms,snapshot_publish_lock_ms,snapshot_acquire_lock_"
+        "ms,"
+        "snapshot_age_ms,snapshot_replaced_total,snapshot_repeated_total,snapshot_commands,"
+        "snapshot_payload_bytes,simulation_interval_ms\n";
 
     double Milliseconds(std::chrono::steady_clock::duration duration)
     {
@@ -80,7 +84,7 @@ void FrameProfiler::Initialize(Renderer& renderer)
     m_Summary.open(m_LogDirectory / "session.log");
     m_Summary.imbue(std::locale::classic());
     m_Summary
-        << "Profiling schema=6; renderer=ordered-triangles-and-skinned-models; mesh-cache=v1\n"
+        << "Profiling schema=7; renderer=owned-render-snapshots; mesh-cache=v1\n"
         << "Build=" << __DATE__ << ' ' << __TIME__ << '\n'
 #ifdef _DEBUG
         << "Configuration=Debug\n"
@@ -93,6 +97,12 @@ void FrameProfiler::Initialize(Renderer& renderer)
         << "GLSL_VERSION=" << GLText(GL_SHADING_LANGUAGE_VERSION) << '\n'
         << "Initial viewport=" << renderer.Width() << 'x' << renderer.Height() << '\n'
         << "GPU timestamps are read asynchronously; -1 means no ready sample.\n"
+        << "Simulation and CPU render preparation run on a worker; OpenGL stays on main.\n"
+        << "update_ms/updates describe newly acquired snapshots, not main-thread wait time.\n"
+        << "snapshot age starts at completion of simulation, before CPU render preparation.\n"
+        << "Snapshot publication replaces old unread frames; commands and input releases are not "
+           "dropped.\n"
+        << "unaccounted_ms excludes worker CPU time because simulation overlaps rendering.\n"
         << "Timer uses absolute frame deadlines, skipping missed slots; simulation dt still "
            "clamps to 50ms.\n"
         << "CSV: one row/completed frame, buffered 1s, new part after 64MiB.\n"
@@ -212,10 +222,10 @@ void FrameProfiler::RenderFinished()
     m_RenderEnd = Clock::now();
 }
 
-void FrameProfiler::RecordUpdate(double milliseconds, const Prototype& game)
+void FrameProfiler::RecordUpdate(double milliseconds, const Prototype::FrameInfo& frame)
 {
     m_UpdateMs += milliseconds;
-    const auto& stats = game.UpdatingStats();
+    const auto& stats = frame.update;
     m_GameplayMs += stats.gameplayMs;
     m_NpcMs += stats.npcMs;
     m_StreamMs += stats.streamMs;
@@ -223,9 +233,11 @@ void FrameProfiler::RecordUpdate(double milliseconds, const Prototype& game)
     m_PathCalls += stats.pathCalls;
     m_PathNodes += stats.pathNodes;
     ++m_UpdateCount;
+    ++m_FreshSnapshots;
+    m_PreparationTotal += frame.preparationMs;
 }
 
-void FrameProfiler::EndFrame(Renderer& renderer, const Prototype& game)
+void FrameProfiler::EndFrame(Renderer& renderer, const Prototype::FrameInfo& frame)
 {
     if (!m_Started)
     {
@@ -237,10 +249,10 @@ void FrameProfiler::EndFrame(Renderer& renderer, const Prototype& game)
     const double swapMs = Milliseconds(now - m_RenderEnd);
     m_PreviousEnd = now;
     const auto& stats = renderer.Stats();
-    const auto& scene = game.Scene().RenderingStats();
-    const auto& update = game.UpdatingStats();
-    const auto camera = game.CameraPosition();
-    const auto player = game.Player().WorldPosition();
+    const auto& scene = frame.scene;
+    const auto& update = frame.update;
+    const auto camera = frame.camera;
+    const auto player = frame.player;
     const auto& post = renderer.Post();
     const auto& fx = post.settings;
     const auto drawCalls = renderer.DrawCalls();
@@ -252,7 +264,7 @@ void FrameProfiler::EndFrame(Renderer& renderer, const Prototype& game)
     m_UpdateTotal += m_UpdateMs;
     m_RenderTotal += renderMs;
     m_SwapTotal += swapMs;
-    const double unaccountedMs = (std::max)(0.0, interval - m_UpdateMs - renderMs - swapMs);
+    const double unaccountedMs = (std::max)(0.0, interval - renderMs - swapMs);
     m_NpcTotal += m_NpcMs;
     m_ExportTotal += m_NpcExportMs;
     m_StreamTotal += m_StreamMs;
@@ -268,6 +280,8 @@ void FrameProfiler::EndFrame(Renderer& renderer, const Prototype& game)
     m_Builds += stats.meshBuilds;
     m_Loads += stats.diskLoads;
     m_FrameTimes.push_back(interval);
+    m_AcquireTotal += frame.acquireMs;
+    m_MaxSnapshotAge = (std::max)(m_MaxSnapshotAge, frame.ageMs);
 
     if (m_FileLogging)
     {
@@ -289,21 +303,24 @@ void FrameProfiler::EndFrame(Renderer& renderer, const Prototype& game)
                << ',' << fx.exposure << ',' << fx.bloomThreshold << ',' << fx.bloomKnee << ','
                << fx.bloomStrength << ',' << fx.bloomRadius << ',' << fx.vignetteStrength << ','
                << fx.vignetteStart << ',' << fx.edgeBlurStrength << ',' << fx.edgeBlurStart << ','
-               << fx.edgeBlurRadius << ',' << game.Zoom() << ',' << game.GridEnabled() << ','
-               << camera.x << ',' << camera.y << ',' << player.x << ',' << player.y << ','
-               << game.Scene().ActorCount() << ',' << game.LoadedChunkCount() << ','
-               << scene.worldActors << ',' << scene.uiActors << ',' << scene.worldListMs << ','
-               << scene.uiListMs << ',' << m_GameplayMs << ',' << m_NpcMs << ',' << m_StreamMs
-               << ',' << m_NpcExportMs << ',' << m_PathCalls << ',' << m_PathNodes << ','
-               << unaccountedMs << ',' << stats.gpuWorldMs << ',' << stats.gpuPostMs << ','
-               << stats.gpuUiMs << ',' << stats.gpuSampleAge << ',' << stats.bufferOrphans << ','
-               << stats.streamCapacityBytes << ',' << stats.modelDraws << ',' << stats.modelUploads
-               << ',' << stats.modelPoseBytes << ',' << m_TargetFps << ',' << update.pathMs << ','
-               << update.pathPending << ',' << update.pathDeferred << ',' << update.pathCompleted
-               << ',' << update.monitorCaptureMs << ',' << update.monitorWorkerMs << ','
-               << update.monitorAgeMs << ',' << update.monitorSkipped << ','
-               << update.monitorPending << ',' << stats.vfxDraws << ',' << stats.vfxInstances << ','
-               << stats.vfxDropped << '\n';
+               << fx.edgeBlurRadius << ',' << frame.zoom << ',' << frame.grid << ',' << camera.x
+               << ',' << camera.y << ',' << player.x << ',' << player.y << ',' << frame.actors
+               << ',' << frame.chunks << ',' << scene.worldActors << ',' << scene.uiActors << ','
+               << scene.worldListMs << ',' << scene.uiListMs << ',' << m_GameplayMs << ','
+               << m_NpcMs << ',' << m_StreamMs << ',' << m_NpcExportMs << ',' << m_PathCalls << ','
+               << m_PathNodes << ',' << unaccountedMs << ',' << stats.gpuWorldMs << ','
+               << stats.gpuPostMs << ',' << stats.gpuUiMs << ',' << stats.gpuSampleAge << ','
+               << stats.bufferOrphans << ',' << stats.streamCapacityBytes << ',' << stats.modelDraws
+               << ',' << stats.modelUploads << ',' << stats.modelPoseBytes << ',' << m_TargetFps
+               << ',' << update.pathMs << ',' << update.pathPending << ',' << update.pathDeferred
+               << ',' << update.pathCompleted << ',' << update.monitorCaptureMs << ','
+               << update.monitorWorkerMs << ',' << update.monitorAgeMs << ','
+               << update.monitorSkipped << ',' << update.monitorPending << ',' << stats.vfxDraws
+               << ',' << stats.vfxInstances << ',' << stats.vfxDropped << ',' << frame.sequence
+               << ',' << frame.preparationMs << ',' << frame.publishMs << ',' << frame.acquireMs
+               << ',' << frame.ageMs << ',' << frame.replaced << ',' << frame.repeated << ','
+               << frame.commands << ',' << frame.snapshotBytes << ',' << frame.simulationIntervalMs
+               << '\n';
     }
     m_GameplayMs = 0;
     m_NpcMs = 0;
@@ -349,6 +366,15 @@ void FrameProfiler::EndFrame(Renderer& renderer, const Prototype& game)
             << " | Monitor last: capture=" << update.monitorCaptureMs
             << " worker=" << update.monitorWorkerMs << " age=" << update.monitorAgeMs
             << " pending=" << update.monitorPending << " skipped=" << update.monitorSkipped;
+    message << " | Pipeline last: seq=" << frame.sequence << " sim=" << frame.simulationMs
+            << " prepare=" << frame.preparationMs << " publish=" << frame.publishMs
+            << " acquire=" << frame.acquireMs << " age=" << frame.ageMs
+            << " replaced=" << frame.replaced << " repeated=" << frame.repeated
+            << " commands=" << frame.commands << " bytes=" << frame.snapshotBytes;
+    message << " | Pipeline/window: freshHz=" << m_FreshSnapshots / seconds
+            << " prepareAvg=" << (m_FreshSnapshots ? m_PreparationTotal / m_FreshSnapshots : 0)
+            << " acquireAvg=" << m_AcquireTotal / m_Frames << " ageMax=" << m_MaxSnapshotAge
+            << " tickLast=" << frame.simulationIntervalMs;
     if (m_GpuSamples)
     {
         message << " | GPU delayed avg ms: world=" << m_GpuWorldTotal / m_GpuSamples
@@ -388,4 +414,8 @@ void FrameProfiler::EndFrame(Renderer& renderer, const Prototype& game)
     m_Builds = 0;
     m_Loads = 0;
     m_FrameTimes.clear();
+    m_FreshSnapshots = 0;
+    m_PreparationTotal = 0;
+    m_AcquireTotal = 0;
+    m_MaxSnapshotAge = 0;
 }

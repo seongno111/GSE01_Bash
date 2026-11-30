@@ -62,14 +62,33 @@ class Renderer
 public:
 
     Renderer(int width, int height);
+    struct RecorderConfig;
+    struct Snapshot;
+    explicit Renderer(const RecorderConfig& config);
+    RecorderConfig CreateRecorderConfig();
+    void StartSnapshot(Snapshot& snapshot);
+    void FinishSnapshot();
+    void Replay(const Snapshot& snapshot);
+    using AssetList = std::vector<std::shared_ptr<const Models::Asset>>;
+    void RecorderPresentation(int width,
+                              int height,
+                              const PostProcessSettings& post,
+                              bool available,
+                              const AssetList& failedModels);
+
+    const AssetList& FailedModelAssets() const
+    {
+        return m_FailedModelAssets;
+    }
     ~Renderer();
     Renderer(const Renderer&) = delete;
     Renderer& operator=(const Renderer&) = delete;
 
     bool IsInitialized() const
     {
-        return m_Program && m_VBO && m_VAO && m_Atlas && m_InstanceBuffer && m_InstanceTexture
-               && m_MaxInstances > 0 && m_AtlasCapacity > 0;
+        return m_Recording
+               || (m_Program && m_VBO && m_VAO && m_Atlas && m_InstanceBuffer && m_InstanceTexture
+                   && m_MaxInstances > 0 && m_AtlasCapacity > 0);
     }
 
     void Resize(int width, int height);
@@ -241,6 +260,8 @@ private:
 
     struct CachedMesh
     {
+        std::string key;
+        std::uint64_t revision = 0;
         std::vector<Vertex> vertices;
         GLuint first = 0;
     };
@@ -308,7 +329,8 @@ private:
     std::shared_ptr<CachedMesh> GetMesh(const std::string& key,
                                         Point position,
                                         float scale,
-                                        const std::function<void()>& builder);
+                                        const std::function<void()>& builder,
+                                        const CachedMesh* imported = nullptr);
     void Submit(const CachedMesh& mesh,
                 const Transform& transform,
                 Color tint,
@@ -389,4 +411,96 @@ private:
     GLint m_ColorSpace = -1;
     int m_Width = 1;
     int m_Height = 1;
+    bool m_Recording = false;
+    bool m_RecordingSprites = false;
+    bool m_RecordingModels = false;
+    bool m_ReplayingSnapshot = false;
+    Snapshot* m_Snapshot = nullptr;
+    std::uint64_t m_LastSnapshot = 0;
+    FrameStats m_RecordTotals;
+    FrameStats m_LastPreparation;
+    AssetList m_FailedModelAssets;
+    bool RecordModel(const Models::ModelInstance& model,
+                     const Models::Pose* pose,
+                     Point feet,
+                     float scale,
+                     float yaw,
+                     bool character,
+                     Color tint,
+                     const ModelGroundMask* groundMask);
+};
+
+// Plain CPU metadata copied before starting the simulation. No GL handles cross ownership.
+struct Renderer::RecorderConfig
+{
+    int width = 1;
+    int height = 1;
+    size_t atlasCapacity = 0;
+    std::filesystem::path cacheDirectory;
+    size_t diskBytes = 0;
+    bool diskCache = false;
+    bool sprites = false;
+    bool models = false;
+    bool postAvailable = false;
+    PostProcessSettings post;
+    std::array<SpriteRegion, 16> regions{};
+    std::array<UnitRig, 10> rigs{};
+};
+
+// Owned frame data. Builders run immediately on the simulation thread; no callbacks,
+// Actor pointers, AnimationPlayer references or GPU resources are stored in this packet.
+struct Renderer::Snapshot
+{
+    enum class Kind
+    {
+        Mesh,
+        Model,
+        FireVfx,
+        BeginUI,
+        Flush
+    };
+
+    struct Command
+    {
+        Kind kind;
+        size_t index = 0;
+    };
+
+    struct MeshDraw
+    {
+        std::shared_ptr<const CachedMesh> mesh;
+        Transform transform;
+        Color tint;
+        SpriteRegion sprite;
+        bool hasSprite = false;
+    };
+
+    struct ModelDraw
+    {
+        Models::ModelInstance model;
+        Models::Pose pose;
+        Point feet{};
+        float scale = 1;
+        float yaw = 0;
+        Color tint;
+        ModelGroundMask mask;
+        bool hasPose = false;
+        bool hasMask = false;
+        bool character = true;
+    };
+
+    Color background;
+    int width = 1;
+    int height = 1;
+    std::uint64_t generation = 0;
+    std::vector<Command> commands;
+    std::vector<MeshDraw> meshes;
+    // Retain pose vector capacity across reuse of each mailbox slot.
+    std::vector<ModelDraw> models;
+    size_t modelCount = 0;
+    std::vector<FireVfxInstance> vfx;
+    std::uint64_t vfxDropped = 0;
+    FrameStats preparation;
+    void Add(Kind kind, size_t index = 0);
+    size_t OwnedBytes() const;
 };

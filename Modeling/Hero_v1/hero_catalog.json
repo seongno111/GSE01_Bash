@@ -911,5 +911,7 @@
   "animation_revision": "20261110_five_head_hero",
   "head_height_m": 0.365,
   "body_to_head_ratio": 5.0410958904109595,
-  "corrupted_appearance_catalog": "../HeroCorruption_v1/corruption_catalog.json"
+  "corrupted_appearance_catalog": "../HeroCorruption_v1/corruption_catalog.json",
+  "back_carry_run_catalog": "../HeroBackCarryRun_v1/animation_catalog.json",
+  "stow_to_run_catalog": "../HeroBackCarryStow_v1/animation_catalog.json"
 }

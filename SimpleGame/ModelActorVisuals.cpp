@@ -86,12 +86,18 @@ bool GameActor::DrawModel(Renderer& renderer,
     }
     m_ModelLastDraw = m_Game.Time();
     return renderer.DrawModel(m_Model,
-                              &m_ModelAnimation->CurrentPose(),
+                              &ModelRenderPose(m_Model, m_ModelAnimation->CurrentPose()),
                               m_Game.Project(WorldX(), WorldY()),
                               m_Game.Zoom(),
                               ModelYaw() + fallbackYaw,
                               true,
                               tint);
+}
+
+const Models::Pose& GameActor::ModelRenderPose(const Models::ModelInstance&,
+                                               const Models::Pose& pose)
+{
+    return pose;
 }
 
 bool NpcActor::DrawNpcModel(Renderer& renderer)

@@ -237,6 +237,11 @@ void Renderer::SaveMeshFile(const std::string& key, const std::vector<Vertex>& v
 
 void Renderer::UploadMesh(CachedMesh& mesh)
 {
+    if (m_Recording)
+    {
+        m_AtlasUsed += mesh.vertices.size();
+        return;
+    }
     CpuTimer timer{m_Stats.geometryUploadMs};
     mesh.first = static_cast<GLuint>(m_AtlasUsed);
     glActiveTexture(GL_TEXTURE0);
@@ -269,7 +274,10 @@ void Renderer::UploadMesh(CachedMesh& mesh)
 void Renderer::RepackAtlas()
 {
     // Drain all references before changing offsets or overwriting atlas storage.
-    Flush();
+    if (!m_Recording)
+    {
+        Flush();
+    }
     m_AtlasUsed = 0;
     for (auto& entry : m_MeshCache)
     {
@@ -281,18 +289,29 @@ void Renderer::RepackAtlas()
 std::shared_ptr<Renderer::CachedMesh> Renderer::GetMesh(const std::string& key,
                                                         Point position,
                                                         float scale,
-                                                        const std::function<void()>& builder)
+                                                        const std::function<void()>& builder,
+                                                        const CachedMesh* imported)
 {
     const auto found = m_MeshCache.find(key);
     if (found != m_MeshCache.end())
     {
-        found->second.lastUsed = m_CacheFrame;
-        ++m_CacheHits;
-        return found->second.mesh;
+        if (!imported || found->second.mesh->revision == imported->revision)
+        {
+            found->second.lastUsed = m_CacheFrame;
+            ++m_CacheHits;
+            return found->second.mesh;
+        }
+        m_CacheBytes -= found->second.mesh->vertices.size() * sizeof(Vertex);
+        m_MeshCache.erase(found);
     }
     ++m_CacheMisses;
     auto mesh = std::make_shared<CachedMesh>();
-    if (!LoadMeshFile(key, mesh->vertices))
+    mesh->key = key;
+    if (imported)
+    {
+        mesh->vertices = imported->vertices;
+    }
+    else if (!LoadMeshFile(key, mesh->vertices))
     {
         m_CapturedVertices.clear();
         m_Capturing = true;
@@ -321,9 +340,16 @@ std::shared_ptr<Renderer::CachedMesh> Renderer::GetMesh(const std::string& key,
         }
         SaveMeshFile(key, mesh->vertices);
     }
+    // Content identity survives CPU cache eviction. An unchanged cached mesh must not
+    // force another GPU upload just because the recording cache loaded it again.
+    mesh->revision = imported ? imported->revision
+                              : Hash(mesh->vertices.data(), mesh->vertices.size() * sizeof(Vertex));
     if (m_AtlasUsed + mesh->vertices.size() > m_AtlasCapacity)
     {
-        Flush();
+        if (!m_Recording)
+        {
+            Flush();
+        }
         // Make headroom for new streamed chunks instead of compacting on each miss.
         const size_t target =
             (std::min)(m_AtlasCapacity * 3 / 4, m_AtlasCapacity - mesh->vertices.size());

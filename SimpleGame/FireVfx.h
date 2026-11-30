@@ -36,9 +36,10 @@ public:
                        float range,
                        float width,
                        bool skill,
-                       int contact = 0);
-    void Hit(WorldPoint position, float height = .85f, float strength = 1);
-    void Trail(WorldPoint position, double dx, double dy, bool arrow);
+                       int contact = 0,
+                       bool corrupted = false);
+    void Hit(WorldPoint position, float height = .85f, float strength = 1, bool corrupted = false);
+    void Trail(WorldPoint position, double dx, double dy, bool arrow, bool corrupted = false);
     void Draw(const Prototype& game, Renderer& renderer);
 
 private:
@@ -54,6 +55,7 @@ private:
         float size = 0;
         float seed = 0;
         int shape = 0;
+        bool corrupted = false;
     };
 
     struct Effect
@@ -66,19 +68,26 @@ private:
         float life = 0;
         float duration = 0;
         int shape = 2;
+        bool corrupted = false;
     };
 
     float Random();
     Particle* NewParticle();
-    void Burst(WorldPoint position, float height, int count, float speed);
-    void SlashFlames(WorldPoint origin, double yaw, float radius, float halfAngle, bool skill);
+    void Burst(WorldPoint position, float height, int count, float speed, bool corrupted);
+    void SlashFlames(WorldPoint origin,
+                     double yaw,
+                     float radius,
+                     float halfAngle,
+                     bool skill,
+                     bool corrupted);
     void AddEffect(WorldPoint position,
                    double yaw,
                    float radius,
                    float halfAngle,
                    float height,
                    float duration,
-                   int shape);
+                   int shape,
+                   bool corrupted);
     void AddInstance(const FireVfxInstance& instance, const Renderer& renderer);
 
     std::array<Particle, ParticleCapacity> m_Particles{};

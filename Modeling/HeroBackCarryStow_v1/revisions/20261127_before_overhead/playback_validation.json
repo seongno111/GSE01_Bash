@@ -1,0 +1,95 @@
+{
+  "date": "2026-11-27",
+  "all_checks_passed": true,
+  "variants": {
+    "longsword": {
+      "samples": 241,
+      "maximum_primary_grip_gap_m": 0.001455180478173304,
+      "maximum_limb_joint_gap_m": 4.197269882423956e-06,
+      "minimum_boot_height_m": 0.00085487961769104,
+      "minimum_weapon_height_m": 0.54754638671875,
+      "next_run_endpoint_matrix_error": 5.364418029785156e-07,
+      "next_run_previous_frame_matrix_error": 8.046627044677734e-07,
+      "weapon_body_surface_intersections_at_61_phases": {},
+      "forearm_hand_head_torso_surface_intersections": {}
+    },
+    "staff": {
+      "samples": 241,
+      "maximum_primary_grip_gap_m": 0.00023859243647775315,
+      "maximum_limb_joint_gap_m": 4.274270230579921e-06,
+      "minimum_boot_height_m": 0.0008473098278045654,
+      "minimum_weapon_height_m": 0.2693343162536621,
+      "next_run_endpoint_matrix_error": 5.364418029785156e-07,
+      "next_run_previous_frame_matrix_error": 8.046627044677734e-07,
+      "weapon_body_surface_intersections_at_61_phases": {},
+      "forearm_hand_head_torso_surface_intersections": {}
+    },
+    "bow": {
+      "samples": 241,
+      "maximum_primary_grip_gap_m": 0.00010887862765212289,
+      "maximum_limb_joint_gap_m": 4.2934499984807155e-06,
+      "minimum_boot_height_m": 0.0008552670478820801,
+      "minimum_weapon_height_m": 0.49561217427253723,
+      "next_run_endpoint_matrix_error": 5.364418029785156e-07,
+      "next_run_previous_frame_matrix_error": 8.046627044677734e-07,
+      "weapon_body_surface_intersections_at_61_phases": {},
+      "forearm_hand_head_torso_surface_intersections": {}
+    },
+    "mace": {
+      "samples": 241,
+      "maximum_primary_grip_gap_m": 0.0004298214475610302,
+      "maximum_limb_joint_gap_m": 4.312309545692012e-06,
+      "minimum_boot_height_m": 0.0008502006530761719,
+      "minimum_weapon_height_m": 0.7024602890014648,
+      "next_run_endpoint_matrix_error": 5.364418029785156e-07,
+      "next_run_previous_frame_matrix_error": 8.046627044677734e-07,
+      "weapon_body_surface_intersections_at_61_phases": {},
+      "forearm_hand_head_torso_surface_intersections": {}
+    },
+    "axe": {
+      "samples": 241,
+      "maximum_primary_grip_gap_m": 0.0022507553115246113,
+      "maximum_limb_joint_gap_m": 4.25928260527344e-06,
+      "minimum_boot_height_m": 0.0008502006530761719,
+      "minimum_weapon_height_m": 0.7087160348892212,
+      "next_run_endpoint_matrix_error": 5.364418029785156e-07,
+      "next_run_previous_frame_matrix_error": 8.046627044677734e-07,
+      "weapon_body_surface_intersections_at_61_phases": {},
+      "forearm_hand_head_torso_surface_intersections": {}
+    },
+    "warhammer": {
+      "samples": 241,
+      "maximum_primary_grip_gap_m": 0.0003770434642164691,
+      "maximum_limb_joint_gap_m": 4.354614193214929e-06,
+      "minimum_boot_height_m": 0.0008423328399658203,
+      "minimum_weapon_height_m": 0.6602247953414917,
+      "next_run_endpoint_matrix_error": 5.364418029785156e-07,
+      "next_run_previous_frame_matrix_error": 8.046627044677734e-07,
+      "weapon_body_surface_intersections_at_61_phases": {},
+      "forearm_hand_head_torso_surface_intersections": {}
+    },
+    "spear": {
+      "samples": 241,
+      "maximum_primary_grip_gap_m": 0.002900876700410781,
+      "maximum_limb_joint_gap_m": 4.3667267480965635e-06,
+      "minimum_boot_height_m": 0.0008423328399658203,
+      "minimum_weapon_height_m": 0.1113915741443634,
+      "next_run_endpoint_matrix_error": 5.364418029785156e-07,
+      "next_run_previous_frame_matrix_error": 8.046627044677734e-07,
+      "weapon_body_surface_intersections_at_61_phases": {},
+      "forearm_hand_head_torso_surface_intersections": {}
+    },
+    "dagger": {
+      "samples": 241,
+      "maximum_primary_grip_gap_m": 0.001014745450479997,
+      "maximum_limb_joint_gap_m": 4.205986792585043e-06,
+      "minimum_boot_height_m": 0.000840507447719574,
+      "minimum_weapon_height_m": 0.8987293839454651,
+      "next_run_endpoint_matrix_error": 5.364418029785156e-07,
+      "next_run_previous_frame_matrix_error": 8.046627044677734e-07,
+      "weapon_body_surface_intersections_at_61_phases": {},
+      "forearm_hand_head_torso_surface_intersections": {}
+    }
+  },
+  "scope": "241 poses per GLB, grip before release, joints, ground, next-run phase and velocity; weapon/body surface intersections at 61 phases."
+}

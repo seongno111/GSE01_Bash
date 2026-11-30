@@ -63,6 +63,17 @@ void Renderer::InitializeFireVfx()
 
 void Renderer::DrawFireVfx(const std::vector<FireVfxInstance>& instances, std::uint64_t dropped)
 {
+    if (m_Recording)
+    {
+        if (!m_Snapshot || m_DrawingUI || m_Capturing)
+        {
+            return;
+        }
+        m_Snapshot->vfx.assign(instances.begin(), instances.end());
+        m_Snapshot->vfxDropped = dropped;
+        m_Snapshot->Add(Snapshot::Kind::FireVfx);
+        return;
+    }
     m_Stats.vfxDropped = dropped;
     if (!m_FireVfx || instances.empty() || m_DrawingUI || m_Capturing)
     {

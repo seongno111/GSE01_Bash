@@ -47,6 +47,7 @@ public:
 
 private:
 
+    friend class Renderer;
     struct Target
     {
         GLuint fbo = 0;

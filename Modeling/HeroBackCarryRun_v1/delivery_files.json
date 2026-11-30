@@ -1,0 +1,200 @@
+{
+  "date": "2026-11-26",
+  "files": [
+    {
+      "path": "animation_catalog.json",
+      "bytes": 14381,
+      "sha256": "d1b785f8ac67cd47f91fae64b4a646e3ab0f3d1028b5fcb197041975b01e71b4"
+    },
+    {
+      "path": "equipped/hero_axe_back_run.glb",
+      "bytes": 912128,
+      "sha256": "a72a2b4f129af4daead42d99db712207052c2aeda57c831730dfc7d95fed8e98"
+    },
+    {
+      "path": "equipped/hero_bow_back_run.glb",
+      "bytes": 966504,
+      "sha256": "9cc2924e599141786c9b77014ab3c065fccd8da1e918600906b148f06d6660b2"
+    },
+    {
+      "path": "equipped/hero_dagger_back_run.glb",
+      "bytes": 907616,
+      "sha256": "35c63e6b1540f576a65b95be8a986a7af990eccf439babd88b643d069b11d724"
+    },
+    {
+      "path": "equipped/hero_longsword_back_run.glb",
+      "bytes": 874760,
+      "sha256": "df8b18631fcce4fb9be4f88c19c1c8f81b7f9fba626dcfcaf45d0ac64328d19a"
+    },
+    {
+      "path": "equipped/hero_mace_back_run.glb",
+      "bytes": 931840,
+      "sha256": "0aab5b6d7ae37d74821f31f623f1b53b5bf9e59e920d15f641549d1a0982a9ea"
+    },
+    {
+      "path": "equipped/hero_spear_back_run.glb",
+      "bytes": 910632,
+      "sha256": "bae319b7bc00eee0f081e5c70a37011ee92872bb84e298fa446cfcc1c4b00eea"
+    },
+    {
+      "path": "equipped/hero_staff_back_run.glb",
+      "bytes": 959764,
+      "sha256": "cdcdc515dafc137b2d344c76b3fe4c2504f2d083f84acceec881e50e6d4c6969"
+    },
+    {
+      "path": "equipped/hero_warhammer_back_run.glb",
+      "bytes": 923156,
+      "sha256": "3439c973bcdcd7e4229a20328c4d24ec917e141b7b31224be520e598b97a2a8b"
+    },
+    {
+      "path": "hero_back_carry_run_animation.glb",
+      "bytes": 139668,
+      "sha256": "8a77c6d47fcd32335d913991b5ddbd46cc956d56cbba9086b00dec57bc92165f"
+    },
+    {
+      "path": "hero_back_carry_run_v1.blend",
+      "bytes": 506757,
+      "sha256": "65b595a058490aa282e2fc2423a03727255ddd86ccb3f80862f269cf1e767242"
+    },
+    {
+      "path": "playback_validation.json",
+      "bytes": 3531,
+      "sha256": "a8cc0f2239e0b704d01192fbb2a0250a3e027a4ffb37eed151a214b57bbb800f"
+    },
+    {
+      "path": "previews/axe_back.png",
+      "bytes": 377168,
+      "sha256": "f18126ef011861d2f18ecbd95c0fd34aa7917908ba514d4c0715f1e0f38505d8"
+    },
+    {
+      "path": "previews/axe_front.png",
+      "bytes": 378721,
+      "sha256": "a911087f2465ea843f130ed3e76866e4b537923a5a4bdd8a36d9ed11740394da"
+    },
+    {
+      "path": "previews/back_carry_overview.jpg",
+      "bytes": 142515,
+      "sha256": "235e4fec69c56ff4b3ecf5d630725e0978bf90fa89bf72fd8db015e66f87f017"
+    },
+    {
+      "path": "previews/bow_back.png",
+      "bytes": 382107,
+      "sha256": "ded32cee09e6963b592ba1c9651226e77d9c7bc0cecb1b8ff332e42e22c8aff1"
+    },
+    {
+      "path": "previews/bow_back_run.gif",
+      "bytes": 1416619,
+      "sha256": "6f7495560111a7101183b8f2731b66d40691dfd1c3349168339ac9a816c26170"
+    },
+    {
+      "path": "previews/bow_front.png",
+      "bytes": 382467,
+      "sha256": "1ef798923294df213b6b7c4f03d5a1ee756d7b45f13f43abc865715b6b75b0c7"
+    },
+    {
+      "path": "previews/dagger_back.png",
+      "bytes": 376826,
+      "sha256": "8736403c6d51855cc85da8250596889da7733e68e5b53a15a9d5e9f6cafb252b"
+    },
+    {
+      "path": "previews/dagger_front.png",
+      "bytes": 375860,
+      "sha256": "2998289515b4d3fc422a08040710bcf8500f81e725ef9bbe3572e7708dcf05ed"
+    },
+    {
+      "path": "previews/longsword_back.png",
+      "bytes": 377579,
+      "sha256": "ec1e98db08bc8961d0e7343ca4b6acdd7ac7078126821c2fce3d2b6927aaf275"
+    },
+    {
+      "path": "previews/longsword_back_run.gif",
+      "bytes": 1402371,
+      "sha256": "b29a7a015d43c4998b91c11d4fa28d1e785bdc1aa02817a8937fd171db69d7f0"
+    },
+    {
+      "path": "previews/longsword_front.png",
+      "bytes": 375854,
+      "sha256": "0cc1e35006dccaf8c7490577b93332ca0ddf127c1cabfff1a7fd67603ca3a27a"
+    },
+    {
+      "path": "previews/mace_back.png",
+      "bytes": 381922,
+      "sha256": "149cc5ae0ac0c645c25b9e9aef4c9b2d0ef93e28c791b2109a784a9ae90d84e3"
+    },
+    {
+      "path": "previews/mace_front.png",
+      "bytes": 377552,
+      "sha256": "d28bd4e051f86e15094fbd6c755742805f5ccf41dafebf4297db1a91a9906a92"
+    },
+    {
+      "path": "previews/spear_back.png",
+      "bytes": 388426,
+      "sha256": "a62c151bcbd02643b52cb4c9ffc0de2576bd2a8219efc4734677be6389b33574"
+    },
+    {
+      "path": "previews/spear_front.png",
+      "bytes": 389396,
+      "sha256": "8e74cfdccbb4f768838c42fe1eb5360ae0e03f0d16485ed34f3c45efbb1ecdae"
+    },
+    {
+      "path": "previews/staff_back.png",
+      "bytes": 392000,
+      "sha256": "0a18058c92ed9b1e22d344d14702144c5ffc1dc3c02f4cc467982f647c18ed48"
+    },
+    {
+      "path": "previews/staff_front.png",
+      "bytes": 391481,
+      "sha256": "737947cc382781b43190c1749e4fad3c3c86f6414ae49399cd8943582d13630c"
+    },
+    {
+      "path": "previews/warhammer_back.png",
+      "bytes": 381569,
+      "sha256": "63f163a91b729b512a48df6e053dabb6b0668f77ff958fd74a4cb6558d7476e8"
+    },
+    {
+      "path": "previews/warhammer_back_run.gif",
+      "bytes": 1390330,
+      "sha256": "52b3ac3ac9bf16cad87ee7f8d41ebf19b67f5ae6a198dfcb75ce5896c9c0cb4c"
+    },
+    {
+      "path": "previews/warhammer_front.png",
+      "bytes": 382171,
+      "sha256": "4bb9fe04152e3c162c26020c8690471f4bfa761cf5804b8bfc8b63bde2662b89"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5514,
+      "sha256": "6b092548870c5518a917e00b8cffb3a8db32f2c874adcaeb8feaeb672c7ff9c4"
+    },
+    {
+      "path": "scripts/build_back_carry_run.py",
+      "bytes": 14724,
+      "sha256": "8cbcb30e6fd632c08d9cb41ed7b7bb3d9d0b5c7010fd00645f93810d406d9ffd"
+    },
+    {
+      "path": "scripts/compose_previews.py",
+      "bytes": 1431,
+      "sha256": "72f331d05663c98a2647fbf8767bbd6dd2a7953e6a0f4251e1bd49de9f233675"
+    },
+    {
+      "path": "scripts/finalize_delivery.py",
+      "bytes": 2085,
+      "sha256": "01984ec0b33f9e4c3e6d2f0de759d6495e56f49fe25e79feaef8ba31fbaa2a47"
+    },
+    {
+      "path": "scripts/review_back_carry_run.py",
+      "bytes": 7903,
+      "sha256": "5fdacffe16bc9753db798c3ea35a122137c0e889ba42adbc36a2b2ae78d77650"
+    },
+    {
+      "path": "scripts/validate_back_carry_run.py",
+      "bytes": 5177,
+      "sha256": "28b957099a2bf9f062b4ed0e403780d7278137b1dcc0928fa017ec0b95c97d74"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 2457,
+      "sha256": "696e569e340e6a93dff07a7a0f5d1f6598749dfd03c767d0821b9bf1caa348d9"
+    }
+  ]
+}

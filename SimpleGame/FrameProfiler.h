@@ -6,6 +6,7 @@
 #include <fstream>
 #include <sstream>
 #include <vector>
+#include "Prototype.h"
 
 class Renderer;
 class Prototype;
@@ -21,8 +22,8 @@ public:
     void RecordFrameLimit(int fps);
     void BeginFrame();
     void RenderFinished();
-    void RecordUpdate(double milliseconds, const Prototype& game);
-    void EndFrame(Renderer& renderer, const Prototype& game);
+    void RecordUpdate(double milliseconds, const Prototype::FrameInfo& frame);
+    void EndFrame(Renderer& renderer, const Prototype::FrameInfo& frame);
 
 private:
 
@@ -41,6 +42,10 @@ private:
     std::uint64_t m_FrameNumber = 0;
     double m_UpdateMs = 0;
     unsigned m_UpdateCount = 0;
+    unsigned m_FreshSnapshots = 0;
+    double m_PreparationTotal = 0;
+    double m_AcquireTotal = 0;
+    double m_MaxSnapshotAge = 0;
     double m_UpdateTotal = 0;
     double m_RenderTotal = 0;
     double m_SwapTotal = 0;

@@ -1,0 +1,510 @@
+{
+  "date": "2026-11-27",
+  "files": [
+    {
+      "path": "animation_catalog.json",
+      "bytes": 31606,
+      "sha256": "cdb4084536fca585f5e0bb885b02b3098b34fe5385f6d0e46bda8a320035c8c3"
+    },
+    {
+      "path": "arm_audit_after.json",
+      "bytes": 16623,
+      "sha256": "09d03dd8678f14361f97565f79dce1292af8ac2e2729a81e9c0d4419c5a50f48"
+    },
+    {
+      "path": "arm_audit_before.json",
+      "bytes": 16806,
+      "sha256": "0172f5a7e2e8a1f49244c27bd8ee9c295550f1020ea5716711e275e00929b5eb"
+    },
+    {
+      "path": "arm_quality_validation.json",
+      "bytes": 3078,
+      "sha256": "528afd22277539f01d590b0b63061639f470a2f998044a4e97b227e8a624cf46"
+    },
+    {
+      "path": "equipped/hero_axe_stow_to_run.glb",
+      "bytes": 1174028,
+      "sha256": "b1956d52029233694fafe29f368176cf8129fb41a48fae8f3f2be63435489625"
+    },
+    {
+      "path": "equipped/hero_bow_stow_to_run.glb",
+      "bytes": 1212548,
+      "sha256": "f049383d37031d716edea5aea31677c6063f34749d9d57f5e7b4480d8f695b71"
+    },
+    {
+      "path": "equipped/hero_dagger_stow_to_run.glb",
+      "bytes": 1137720,
+      "sha256": "00b17edd29f591357fc7041d968c655e0b23ee72398b46fe07f180ff3c6454a2"
+    },
+    {
+      "path": "equipped/hero_longsword_stow_to_run.glb",
+      "bytes": 1120752,
+      "sha256": "e3c64f7fab1eb056ece216159be4d5b4d5fffb93f101d909658e61063e323cad"
+    },
+    {
+      "path": "equipped/hero_mace_stow_to_run.glb",
+      "bytes": 1193756,
+      "sha256": "aea137388347ca20936e3415c84eb4dbf0b033aec1673c2e578bc30ce7d6a2f8"
+    },
+    {
+      "path": "equipped/hero_spear_stow_to_run.glb",
+      "bytes": 1188436,
+      "sha256": "0fcff3a1cbb8f9f89a2ad0d89d8993e0ecd416299428403c73172804ba54bb09"
+    },
+    {
+      "path": "equipped/hero_staff_stow_to_run.glb",
+      "bytes": 1221708,
+      "sha256": "bd5b1c712b572e5eebd73f86ffc91a7f08ae97796a0111bb7494bd83955556ec"
+    },
+    {
+      "path": "equipped/hero_warhammer_stow_to_run.glb",
+      "bytes": 1200968,
+      "sha256": "e5f541904d6e8be925225f9e56f9bf6b7c69ed7ceb4844db8f7543b0ae4ab460"
+    },
+    {
+      "path": "hero_stow_to_run_animation_library.glb",
+      "bytes": 2008368,
+      "sha256": "7403c87764aa9abfa9d0a075e72a54728fe7eb4021263b280107466d2fbff1e6"
+    },
+    {
+      "path": "hero_stow_to_run_v1.blend",
+      "bytes": 4277560,
+      "sha256": "f2ae73fe9903a00f0569f5131b71b967fe5b3dec4a9c3b002580a6c41e31a3bc"
+    },
+    {
+      "path": "playback_validation.json",
+      "bytes": 6648,
+      "sha256": "4897845cbfa2f6a83528fcc108cec5789f18b29c35906c181217897234af727f"
+    },
+    {
+      "path": "previews/axe_behind.png",
+      "bytes": 267524,
+      "sha256": "b72014832fd8f3d2ff7273c7bfcd941e001c591b176e0629649f734a6c2bf1f3"
+    },
+    {
+      "path": "previews/axe_held.png",
+      "bytes": 264563,
+      "sha256": "05d87047568545c749fe6742eeeb9a1d2eff9da667f130443be1f0d19f8483f7"
+    },
+    {
+      "path": "previews/axe_insert.png",
+      "bytes": 265537,
+      "sha256": "0a5f6e3dc33f15411d9a444e180dac7f341f85587cb9b26eb0d1e96af01f0f58"
+    },
+    {
+      "path": "previews/axe_mounted.png",
+      "bytes": 262911,
+      "sha256": "817fc8e4cb487fbbd1ab586134709405544217baec9c1ee42544194765a0a4b8"
+    },
+    {
+      "path": "previews/axe_raise.png",
+      "bytes": 268801,
+      "sha256": "021a95f98f25c613c5688d3c07ea6c1b0d20891a88a9c20308494a7fc8a58b35"
+    },
+    {
+      "path": "previews/axe_run.png",
+      "bytes": 264942,
+      "sha256": "2ad1072360eb8c0114f80ef41275b390fb6f5b06091675786086ef35eb087b6e"
+    },
+    {
+      "path": "previews/axe_sequence.jpg",
+      "bytes": 64263,
+      "sha256": "051843a51d7d842d71efee80e7c47cd6abe9e281bfbf2ddd317de402755b276a"
+    },
+    {
+      "path": "previews/axe_withdraw.png",
+      "bytes": 263445,
+      "sha256": "91a0aeca373f9058818c0587374a261b05924e03007bb36afd4c57e806aed35b"
+    },
+    {
+      "path": "previews/bow_behind.png",
+      "bytes": 275227,
+      "sha256": "22f8ca518c31ec2acd62cfc381eb34dc9858e6e81c085f999319fabccf13c70e"
+    },
+    {
+      "path": "previews/bow_held.png",
+      "bytes": 268624,
+      "sha256": "7930267dd4a30741b679ee1c28c608979f459d637b65f621032c1c5ff121477e"
+    },
+    {
+      "path": "previews/bow_insert.png",
+      "bytes": 270679,
+      "sha256": "d2abd92ac9f3b741ebf4455c08d81a4c393a08d05104ce80286b4def72e38a44"
+    },
+    {
+      "path": "previews/bow_mounted.png",
+      "bytes": 271382,
+      "sha256": "0675f033e6cecf03af9774ab922abace5bc0ae9cdcae18f9f900a03f87dd3f89"
+    },
+    {
+      "path": "previews/bow_overhead_stow_20261127.gif",
+      "bytes": 2816028,
+      "sha256": "7d19592d432ac3fe31530a5023683dd4aa9e68285996835188393070961e53d2"
+    },
+    {
+      "path": "previews/bow_raise.png",
+      "bytes": 277581,
+      "sha256": "b7394b60b2b5ab91780dc703d7943639c3dd0fa1f3f8762e6afde947b9d61d09"
+    },
+    {
+      "path": "previews/bow_run.png",
+      "bytes": 272365,
+      "sha256": "24d31335dea573942da1b27f0e24286b17a6fbedf6575ae3be66f982d954ca97"
+    },
+    {
+      "path": "previews/bow_sequence.jpg",
+      "bytes": 63880,
+      "sha256": "e93c15ebf5f38c52584b9543c9bb4a44fe23086cac6eae38e7689ea1e859857b"
+    },
+    {
+      "path": "previews/bow_stow_to_run.gif",
+      "bytes": 2816028,
+      "sha256": "7d19592d432ac3fe31530a5023683dd4aa9e68285996835188393070961e53d2"
+    },
+    {
+      "path": "previews/bow_stow_to_run_20261127.gif",
+      "bytes": 2125313,
+      "sha256": "02639877041a0ad90b60879b3d50e387d09661cdbc61c2070665a23d7392c94c"
+    },
+    {
+      "path": "previews/bow_withdraw.png",
+      "bytes": 274408,
+      "sha256": "f703b3060ff83b084a820fda3b124a3c3204b94f4c3a2dbc760405906e02c828"
+    },
+    {
+      "path": "previews/dagger_behind.png",
+      "bytes": 265199,
+      "sha256": "2917729f597fdbcb98b137445016529f681926d70e7cd6798ce19775fe85ef70"
+    },
+    {
+      "path": "previews/dagger_held.png",
+      "bytes": 261207,
+      "sha256": "58c739238c8aca0613f252e361b88d0678cd713826aa46ac0bf11c2b6d20e5f0"
+    },
+    {
+      "path": "previews/dagger_insert.png",
+      "bytes": 262732,
+      "sha256": "121d01eec32b475618e8be6906f0bb32404d69f3a43a04bb4cf17fe9e6105d2a"
+    },
+    {
+      "path": "previews/dagger_mounted.png",
+      "bytes": 259582,
+      "sha256": "b176b032802bd5a8c6c6552c8cf8a9be23c84ec32f7298bedaa27bd786e3d39b"
+    },
+    {
+      "path": "previews/dagger_raise.png",
+      "bytes": 266943,
+      "sha256": "a50c61fa8d5f8d4c4098d73de46b5526510ff27afa0e5867fe79cfb125d6c299"
+    },
+    {
+      "path": "previews/dagger_run.png",
+      "bytes": 262897,
+      "sha256": "c98a8793f35c9d146dd99b736171f8f9ec8d12f1f8318992f297e0c3216901f1"
+    },
+    {
+      "path": "previews/dagger_sequence.jpg",
+      "bytes": 61619,
+      "sha256": "14ba2e511163dbf7b394d24284be5a224e5dde6c5de4662c96ba362d617d2d7c"
+    },
+    {
+      "path": "previews/dagger_withdraw.png",
+      "bytes": 260027,
+      "sha256": "317883e676802cc4f9de742104060832b47680682eaffa5105a3108a194aa7bf"
+    },
+    {
+      "path": "previews/longsword_behind.png",
+      "bytes": 262654,
+      "sha256": "03133ea256e4663accd63ef147c7bbbeb7bf6a2cca81feada3900d92279fb9f1"
+    },
+    {
+      "path": "previews/longsword_held.png",
+      "bytes": 261259,
+      "sha256": "5f774dc421dc273408d6187689dfff1ce3e6a74ac5307b0c4ff5345d08256956"
+    },
+    {
+      "path": "previews/longsword_insert.png",
+      "bytes": 263272,
+      "sha256": "07585a21e4dadc2019ccf4f76f631fa52c7ab40172908ab44eb94328a5b22f4e"
+    },
+    {
+      "path": "previews/longsword_mounted.png",
+      "bytes": 259839,
+      "sha256": "98310f2e723dcf59bbdde74551e1c598cb9595b6077b121db531d1cc8e919c91"
+    },
+    {
+      "path": "previews/longsword_overhead_stow_20261127.gif",
+      "bytes": 2708483,
+      "sha256": "7302bfc5b83f8fa5f21f69bd56cebca4442e9fe636cf4bd92e7938683cb298b0"
+    },
+    {
+      "path": "previews/longsword_raise.png",
+      "bytes": 263938,
+      "sha256": "9450813f73268e1da03ab345c6f109d4fb34a409291eeedf6e95bcacfc66fedf"
+    },
+    {
+      "path": "previews/longsword_run.png",
+      "bytes": 263816,
+      "sha256": "79f446bdb1d20bb3c8783990805d595f65659386bb25c0c7d87abbd6eedf4d90"
+    },
+    {
+      "path": "previews/longsword_sequence.jpg",
+      "bytes": 61487,
+      "sha256": "43366fcca06d014599c0afa0c6e115b4722e282a9dcc08dfda12d5165877e541"
+    },
+    {
+      "path": "previews/longsword_stow_to_run.gif",
+      "bytes": 2708483,
+      "sha256": "7302bfc5b83f8fa5f21f69bd56cebca4442e9fe636cf4bd92e7938683cb298b0"
+    },
+    {
+      "path": "previews/longsword_stow_to_run_20261127.gif",
+      "bytes": 2051034,
+      "sha256": "4ba85e71c791f0e7822c76ab1b42d33cccb59410ebe0a4e24c43d805bef6b23c"
+    },
+    {
+      "path": "previews/longsword_withdraw.png",
+      "bytes": 260479,
+      "sha256": "df83e5f2a6f4717bd01b90e2e2caf03f098bca543e6926c6928aa1b69cd5cab5"
+    },
+    {
+      "path": "previews/mace_behind.png",
+      "bytes": 267776,
+      "sha256": "e0cffe216999f3cb0c195e853a1e7518619139217ed2c4308f5c102d07c92261"
+    },
+    {
+      "path": "previews/mace_held.png",
+      "bytes": 265132,
+      "sha256": "3309f6f8dc4eed2207f392f5110494040a8277ece5d86327b121d1d12eb12cd0"
+    },
+    {
+      "path": "previews/mace_insert.png",
+      "bytes": 267225,
+      "sha256": "6c7998e107e3d8b3607e8d7056f96b4f9b6e36dd131fd7508541af4ed8b221a0"
+    },
+    {
+      "path": "previews/mace_mounted.png",
+      "bytes": 262752,
+      "sha256": "6cc0f80d812575161006668e5cacc1e1199d284051fed08238f1148c3f56d022"
+    },
+    {
+      "path": "previews/mace_raise.png",
+      "bytes": 269462,
+      "sha256": "c5d6d6747e5ba19bdd10fd16f680de5c8d196562615a8aa46ab3a02fdfa5df1c"
+    },
+    {
+      "path": "previews/mace_run.png",
+      "bytes": 265022,
+      "sha256": "d4f054709eed506711d4b02912ec78d44bd1882b5c752ba552845b3d008658d0"
+    },
+    {
+      "path": "previews/mace_sequence.jpg",
+      "bytes": 64432,
+      "sha256": "b5ca4259139863c1374bbec7bfbb9129aae37df982e36c0e76b851f5c14b4bea"
+    },
+    {
+      "path": "previews/mace_withdraw.png",
+      "bytes": 261860,
+      "sha256": "37af8797f9989e4633fc1fdce8bed0169cdcace2ca19c9e95fc86b943cefafcd"
+    },
+    {
+      "path": "previews/spear_behind.png",
+      "bytes": 253732,
+      "sha256": "da7ecc55f8bea9f869b5d6e467c019e86e9c4a96792c681415757fef6ee3ae04"
+    },
+    {
+      "path": "previews/spear_held.png",
+      "bytes": 251434,
+      "sha256": "a7b687380ec0f2402e254ad2aa5537cdff1a945ea45212ec08a005d19ef9d766"
+    },
+    {
+      "path": "previews/spear_insert.png",
+      "bytes": 254772,
+      "sha256": "efb64d5d70a2680ec3bb980a12e606399eacd2a57be3daba38f522cddb0af846"
+    },
+    {
+      "path": "previews/spear_mounted.png",
+      "bytes": 254120,
+      "sha256": "2f676fcf1ceded5e16fe83e58b3328a07d995cfe3ea35d273a727d8b6d5c7a7e"
+    },
+    {
+      "path": "previews/spear_overhead_stow_20261127.gif",
+      "bytes": 2609682,
+      "sha256": "a98cde1bb55b64d849a2e4005119471e3784debe568a287983112056b6bc98b8"
+    },
+    {
+      "path": "previews/spear_raise.png",
+      "bytes": 252513,
+      "sha256": "f68336e7e5ac3b514261fdc6aa406aa38f93e4d423c973429f59e915e9ffe6b9"
+    },
+    {
+      "path": "previews/spear_run.png",
+      "bytes": 255936,
+      "sha256": "e06a6c513c19d87eca45a2196a37ae6b15072044a33ac2eed00dc474666c3823"
+    },
+    {
+      "path": "previews/spear_sequence.jpg",
+      "bytes": 55847,
+      "sha256": "254b55cf039ffb5db89c0838fb2a539871f29326c90e821fadfb9a97c7fb709c"
+    },
+    {
+      "path": "previews/spear_stow_to_run.gif",
+      "bytes": 2609682,
+      "sha256": "a98cde1bb55b64d849a2e4005119471e3784debe568a287983112056b6bc98b8"
+    },
+    {
+      "path": "previews/spear_stow_to_run_20261127.gif",
+      "bytes": 2057376,
+      "sha256": "427a646e4506c227838884d5f4ed31a8c4f295a23c6d8466c49f12257c6e8773"
+    },
+    {
+      "path": "previews/spear_withdraw.png",
+      "bytes": 254114,
+      "sha256": "2b3d159cbbbd0179cd2f213a1ddd16dd0b82906dd97ced06bcdef2f1c078e6c0"
+    },
+    {
+      "path": "previews/staff_behind.png",
+      "bytes": 260205,
+      "sha256": "77214e9ee7ccb23a8646aa5e1e6a71925eccbfe6f2022d18c8d13471397ce4f8"
+    },
+    {
+      "path": "previews/staff_held.png",
+      "bytes": 257913,
+      "sha256": "950528b4526bbcd03b3546003249aeacfca80c55ec97c6b3e68a097f566af1b2"
+    },
+    {
+      "path": "previews/staff_insert.png",
+      "bytes": 258679,
+      "sha256": "e14b08728e992ca8b08c4ee1f140b4ec7b22992c95b66bbf0ce8a234283ad72b"
+    },
+    {
+      "path": "previews/staff_mounted.png",
+      "bytes": 255297,
+      "sha256": "8927699ef44d1be78a740e9d30b39ec4512cb4e545a46618516db60fba454c6c"
+    },
+    {
+      "path": "previews/staff_raise.png",
+      "bytes": 262167,
+      "sha256": "8d89eed7ba6fc0d52711725771945bbaebe3e3e61656427c8715c0645292703b"
+    },
+    {
+      "path": "previews/staff_run.png",
+      "bytes": 256905,
+      "sha256": "577844a74693d38bb5c7ed1fa4bdef3d834dead29a245d420a54492d3a1b98c6"
+    },
+    {
+      "path": "previews/staff_sequence.jpg",
+      "bytes": 58383,
+      "sha256": "d1a6aaabef103d393c14649f2687e9ddaef51fc71789b0f56d286c0f49ef0b41"
+    },
+    {
+      "path": "previews/staff_withdraw.png",
+      "bytes": 254806,
+      "sha256": "cdd180c4455d24a31b73c874aa8df80f3e4653e3e7ca5f2ad047f6929de4488f"
+    },
+    {
+      "path": "previews/stow_overview.jpg",
+      "bytes": 128684,
+      "sha256": "a93b1d1863963373a3671b92d55ff599e349e867e824e97b4aeaacab5552bad0"
+    },
+    {
+      "path": "previews/warhammer_behind.png",
+      "bytes": 265168,
+      "sha256": "d6b406149fde4a137c29a4c34e97ac3668ac4f48ea75ce2ab7fe12da1ba20337"
+    },
+    {
+      "path": "previews/warhammer_held.png",
+      "bytes": 264217,
+      "sha256": "23f0d1f1e9a750a1695286e33975c209a668aef13e7094e136df78bdd47cc347"
+    },
+    {
+      "path": "previews/warhammer_insert.png",
+      "bytes": 265587,
+      "sha256": "eb27e7894f2a3ef461de728e42c8d4b5916a390b65d79819298c0fde8b06a589"
+    },
+    {
+      "path": "previews/warhammer_mounted.png",
+      "bytes": 262762,
+      "sha256": "d9ed069b0afaf5ef16b3bca298b52d97662c341bd2f4dd4f1a4d1792ebb9ac2c"
+    },
+    {
+      "path": "previews/warhammer_overhead_stow_20261127.gif",
+      "bytes": 2713928,
+      "sha256": "0e1bc6a9bf8e919c8185995d555ff8d7205de7b328bba54a2c57e87983376eee"
+    },
+    {
+      "path": "previews/warhammer_raise.png",
+      "bytes": 266505,
+      "sha256": "04332e52f2845d5e5b97e992ec686876b131cb3af33800da33d4d89adb638f94"
+    },
+    {
+      "path": "previews/warhammer_run.png",
+      "bytes": 265577,
+      "sha256": "dbbc63cf18e6546db493e5d9beee59addd7bb2b5bea5b000524e2ca0123d09ae"
+    },
+    {
+      "path": "previews/warhammer_sequence.jpg",
+      "bytes": 64056,
+      "sha256": "8773d44eaf5acf27a113fd8841d54c9fdaf5233ff5a70391720ceb4160a33269"
+    },
+    {
+      "path": "previews/warhammer_stow_to_run.gif",
+      "bytes": 2713928,
+      "sha256": "0e1bc6a9bf8e919c8185995d555ff8d7205de7b328bba54a2c57e87983376eee"
+    },
+    {
+      "path": "previews/warhammer_stow_to_run_20261127.gif",
+      "bytes": 2052629,
+      "sha256": "2e376a4f325e596467130b89f94c43a73a198cf79eee5caed4cf9505a78cffaa"
+    },
+    {
+      "path": "previews/warhammer_withdraw.png",
+      "bytes": 262988,
+      "sha256": "2d29930259bfbeece6afac661b40a504b4cd118c5035198a756494eff9f65eaa"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7543,
+      "sha256": "9663f7048fe9b91e51d5e68370ec923880e14b8e0ac27686d458dc144b4029b8"
+    },
+    {
+      "path": "scripts/audit_arms.py",
+      "bytes": 3164,
+      "sha256": "da9a184c916c7cd682444c197e9237b0f9deb02cbd14ee442dae7ce04c47ac65"
+    },
+    {
+      "path": "scripts/build_stow.py",
+      "bytes": 29461,
+      "sha256": "6969bc504ef965a3c43289c3749caffb854986f7e9ce76ec1a0df4d84b1ddbab"
+    },
+    {
+      "path": "scripts/compose_previews.py",
+      "bytes": 2994,
+      "sha256": "d5cda2c76bad95d581b80b80e17212ad7cf0b3700da7ba9defffe648a29324c0"
+    },
+    {
+      "path": "scripts/finalize_delivery.py",
+      "bytes": 1693,
+      "sha256": "f507993eed67e5b7556c64601c494cbec513a53c0d3396f4d22e4d142097bd02"
+    },
+    {
+      "path": "scripts/review_stow.py",
+      "bytes": 12240,
+      "sha256": "bb95152913fb6a9e9f0737c688cc52782bb37cb0fbc6326a4b9002d1a4706cf7"
+    },
+    {
+      "path": "scripts/validate_arm_quality.py",
+      "bytes": 2098,
+      "sha256": "0e862a43fd70a19fef75e4171e0fcf0082d204de832bad2f94bc80cf6d2d01c0"
+    },
+    {
+      "path": "scripts/validate_stow.py",
+      "bytes": 7003,
+      "sha256": "d7d1aad829ceef946ae0d197b7722dd8b65d71d7512531917f9e12fc6081234e"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 3137,
+      "sha256": "190df46de40473474bc3cfc17d6edda62ebfae4e6b24fc3caa3149ffa456e80a"
+    }
+  ]
+}

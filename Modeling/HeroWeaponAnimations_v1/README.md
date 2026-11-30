@@ -1,5 +1,13 @@
 # 주인공 키프레임 애니메이션
 
+2026-11-27 상방 수납 개정: [무기 수납 8종](../HeroBackCarryStow_v1/README.md)을 머리 위로 들어 어깨 너머에서 내려 꽂도록 바꿨다. 길이는 1.3~1.6초이며 공통 `HERO_RunBackCarry`는 유지한다.
+
+2026-11-27 개정: [등 뒤 무기 수납 전환](../HeroBackCarryStow_v1/README.md)의 전완 회전 뒤집힘과 손목 꺾임을 줄였다. 전환 클립 8종과 동일한 공통 Run 연결을 유지하며, 손을 놓은 후의 복귀 구간을 늘렸다.
+
+2026-11-26 별도 추가: [등 뒤 무기 수납 전환](../HeroBackCarryStow_v1/README.md). 무기별 Ready(장검 Idle·창 Guard)에서 등에 고정한 뒤 공통 `HERO_RunBackCarry`로 연결하는 전환 8개다. 기존 전투 동작과 달리기 루프는 유지한다.
+
+2026-11-26 별도 추가: [등 뒤 무기 달리기](../HeroBackCarryRun_v1/README.md). `HERO_RunBackCarry` 루프 1개와 무기 8종의 등 장착 모델을 제공한다. 기존 49개 클립은 유지하며, 새 상태에는 해당 팩의 무기 메시 보정과 무기 본 위치 채널을 함께 사용한다.
+
 2026-11-17 대지 강타 개정. 양손을 후드 위까지 올리고 허리를 깊게 접으며 반지름 0.96m의 반원으로 내려찍는다. 타격 이벤트는 0.72초에 유지했다.
 
 2026-11-17 망치 내려치기 개정. 일반 공격 두 동작과 대지 강타의 망치 머리가 하나의 수직 평면에서 180도 원호를 따라 움직인다. 양손을 같은 손잡이에 고정하고 강철 타격면의 아래쪽 모서리가 바닥에 닿도록 했다. 기존 클립 이름과 타격 시점은 유지했다. `HERO_Hammer_Uppercut`은 일반 공격 2 슬롯 이름이며 개정 동작은 내려치기다. [일반 공격 1](previews/hero_warhammer.gif) · [일반 공격 2](previews/hero_warhammer_uppercut.gif) · [대지 강타](previews/HERO_Hammer_SkillGroundSlam.gif).

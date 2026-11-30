@@ -1,0 +1,180 @@
+"""Reimport each transfer, check grip/clearance, then render transfer plus continuous run."""
+import bpy
+import json
+import math
+import sys
+from pathlib import Path
+from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
+
+P = Path(__file__).resolve().parents[1]
+catalog = json.loads((P / 'animation_catalog.json').read_text('utf-8'))
+wanted = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('kind=')), None)
+render = 'render' in sys.argv
+frames = 'frames' in sys.argv
+reports = {}
+
+def activate(rig, name):
+    rig.animation_data.action = None
+    for track in rig.animation_data.nla_tracks:
+        track.mute = True
+        if track.name == name:
+            strip = track.strips[0]
+            rig.animation_data.action = strip.action
+            rig.animation_data.action_slot = strip.action_slot
+
+def sample(scene, frame):
+    scene.frame_set(int(frame), subframe=frame % 1)
+
+def triangles(obj, deps):
+    evaluated = obj.evaluated_get(deps)
+    mesh = evaluated.to_mesh()
+    mesh.calc_loop_triangles()
+    points = [evaluated.matrix_world @ v.co for v in mesh.vertices]
+    faces = [tuple(t.vertices) for t in mesh.loop_triangles]
+    evaluated.to_mesh_clear()
+    return points, faces
+
+def stage(scene):
+    scene.render.engine = 'CYCLES'
+    scene.cycles.samples = 8
+    scene.cycles.use_denoising = True
+    scene.render.resolution_x, scene.render.resolution_y = 440, 520
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = 'PNG'
+    scene.world = bpy.data.worlds.new('StowWorld')
+    scene.world.use_nodes = True
+    scene.world.node_tree.nodes['Background'].inputs['Color'].default_value = (.10, .12, .16, 1)
+    scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value = .55
+    scene.view_settings.view_transform = 'AgX'
+    scene.view_settings.look = 'AgX - Medium High Contrast'
+    scene.view_settings.exposure = .7
+    target = Vector((0, .05, 1.23))
+    for name, location, power, color in [('Key', (-4, 3, 5), 900, (1, .78, .60)),
+        ('Fill', (4, -2, 3), 650, (.55, .68, 1)), ('Rim', (0, -4, 4), 1000, (.75, .40, .28))]:
+        data = bpy.data.lights.new(name, 'AREA')
+        obj = bpy.data.objects.new(name, data)
+        scene.collection.objects.link(obj)
+        obj.location = location
+        data.energy, data.color, data.size = power, color, 4
+        obj.rotation_euler = (target - obj.location).to_track_quat('-Z', 'Y').to_euler()
+    mat = bpy.data.materials.new('Slate')
+    mat.diffuse_color = (.035, .041, .052, 1)
+    mat.use_nodes = True
+    mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = mat.diffuse_color
+    bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -.012))
+    bpy.context.object.data.materials.append(mat)
+    data = bpy.data.cameras.new('StowCamera')
+    camera = bpy.data.objects.new('StowCamera', data)
+    scene.collection.objects.link(camera)
+    scene.camera = camera
+    data.type = 'ORTHO'
+    data.ortho_scale = 3.2
+    return camera, target
+
+def view(camera, target, side):
+    camera.location = (-5, 4.2, 2.8) if side == 'r' else (5, 4.2, 2.8)
+    camera.rotation_euler = (target - camera.location).to_track_quat('-Z', 'Y').to_euler()
+
+for clip, variant in zip(catalog['clips'], catalog['variants']):
+    kind = clip['weapon_kind']
+    if wanted and kind not in wanted.split(','):
+        continue
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.fps = catalog['fps']
+    bpy.ops.import_scene.gltf(filepath=str(P / clip['file']))
+    rig = next(o for o in scene.objects if o.type == 'ARMATURE')
+    rest = {b.name: b.matrix_local.copy() for b in rig.data.bones}
+    meshes = [o for o in scene.objects if o.type == 'MESH']
+    weapons = [o for o in meshes if o.name in variant['weapon_parts'] or
+               any(o.data.name.startswith(name) for name in variant['weapon_parts'])]
+    assert len(weapons) == len(variant['weapon_parts'])
+    body = [o for o in meshes if o.name.startswith(('HERO_HEAD_', 'HERO_HEADGEAR_', 'HERO_TORSO_', 'HERO_CAPE_'))]
+    boots = [o for o in meshes if o.name.startswith('HERO_FOOT_')]
+    deps = bpy.context.evaluated_depsgraph_get()
+    primary = clip['primary_hand']
+    bone = variant['weapon_bone']
+    origin = rest[bone].translation
+    # Imported bone matrices use Blender coordinates; bind adjustment is also Blender Z-up.
+    adjustment = Matrix(variant['mesh_bind_adjustment_blender'])
+    activate(rig, clip['name'])
+    count = clip['end_frame'] - 1
+    maximum_grip = 0
+    maximum_joint = 0
+    minimum_foot = 100
+    minimum_weapon = 100
+    intersections = {}
+    for i in range(241):
+        u = i / 240
+        sample(scene, count * u)
+        if u <= .77:
+            value = min(1, max(0, (u - .10) / .30))
+            amount = clip['sliding_grip_offset_m'] * value * value * (3 - 2 * value)
+            contact = rig.pose.bones[bone].matrix @ rest[bone].inverted() @ adjustment @ (origin + Vector((0, 0, amount)))
+            hand = rig.pose.bones['hand_' + primary].matrix @ rest['hand_' + primary].inverted() @ Vector(clip['primary_hand_grip_rest_blender'])
+            maximum_grip = max(maximum_grip, (contact - hand).length)
+        for side in ('l', 'r'):
+            for parent, child in [('upper_arm_', 'forearm_'), ('forearm_', 'hand_'), ('thigh_', 'shin_'), ('shin_', 'foot_')]:
+                maximum_joint = max(maximum_joint, (rig.pose.bones[parent + side].tail - rig.pose.bones[child + side].head).length)
+        for obj in boots:
+            minimum_foot = min(minimum_foot, min(v.z for v in triangles(obj, deps)[0]))
+        for obj in weapons:
+            minimum_weapon = min(minimum_weapon, min(v.z for v in triangles(obj, deps)[0]))
+        if i % 4 == 0:
+            weapon_trees = [BVHTree.FromPolygons(*triangles(o, deps), all_triangles=True) for o in weapons]
+            for obj in body:
+                tree = BVHTree.FromPolygons(*triangles(obj, deps), all_triangles=True)
+                overlap = sum(len(tree.overlap(other)) for other in weapon_trees)
+                if overlap:
+                    intersections.setdefault(obj.name, []).append(dict(phase=round(u, 5), triangle_pairs=overlap))
+    sample(scene, count)
+    ending = {b.name: b.matrix.copy() for b in rig.pose.bones}
+    sample(scene, count - 1)
+    before = {b.name: b.matrix.copy() for b in rig.pose.bones}
+    activate(rig, catalog['next_run']['name'])
+    sample(scene, 0)
+    endpoint = max(max(abs(ending[b.name][row][column] - b.matrix[row][column]) for row in range(4) for column in range(4)) for b in rig.pose.bones)
+    sample(scene, 79)
+    velocity = max(max(abs(before[b.name][row][column] - b.matrix[row][column]) for row in range(4) for column in range(4)) for b in rig.pose.bones)
+    report = dict(samples=241, maximum_primary_grip_gap_m=maximum_grip,
+        maximum_limb_joint_gap_m=maximum_joint, minimum_boot_height_m=minimum_foot,
+        minimum_weapon_height_m=minimum_weapon, next_run_endpoint_matrix_error=endpoint,
+        next_run_previous_frame_matrix_error=velocity,
+        weapon_body_surface_intersections_at_61_phases=intersections)
+    reports[kind] = report
+    print('REVIEW', kind, json.dumps(report), flush=True)
+    if render:
+        camera, target = stage(scene)
+        view(camera, target, primary)
+        activate(rig, clip['name'])
+        for label, phase in [('held', 0), ('raise', .40), ('behind', .62), ('mounted', .76), ('run', 1)]:
+            sample(scene, count * phase)
+            scene.render.filepath = str(P / 'previews' / (kind + '_' + label + '.png'))
+            bpy.ops.render.render(write_still=True)
+        if frames and kind in ('longsword', 'warhammer', 'bow'):
+            folder = P / 'previews/_frames' / kind
+            folder.mkdir(parents=True, exist_ok=True)
+            scene.render.resolution_x, scene.render.resolution_y = 340, 400
+            scene.cycles.samples = 5
+            total = clip['duration_seconds'] + catalog['next_run']['duration_seconds']
+            for i in range(37):
+                time = total * i / 36
+                if time <= clip['duration_seconds']:
+                    activate(rig, clip['name'])
+                    sample(scene, time * catalog['fps'])
+                else:
+                    activate(rig, catalog['next_run']['name'])
+                    sample(scene, (time - clip['duration_seconds']) * catalog['fps'])
+                scene.render.filepath = str(folder / f'{i:03d}.png')
+                bpy.ops.render.render(write_still=True)
+
+passed = all(r['maximum_primary_grip_gap_m'] < .003 and r['maximum_limb_joint_gap_m'] < .001 and
+    r['minimum_boot_height_m'] > -.003 and r['minimum_weapon_height_m'] > .015 and
+    r['next_run_endpoint_matrix_error'] < .00002 and r['next_run_previous_frame_matrix_error'] < .00002 and
+    not r['weapon_body_surface_intersections_at_61_phases'] for r in reports.values())
+output = dict(date='2026-11-26', all_checks_passed=passed, variants=reports,
+    scope='241 poses per GLB, grip before release, joints, ground, next-run phase and velocity; weapon/body surface intersections at 61 phases.')
+name = 'playback_validation.json' if not wanted else 'playback_validation_' + wanted + '.json'
+(P / name).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding='utf-8')
+print('PLAYBACK_PASSED', passed, flush=True)

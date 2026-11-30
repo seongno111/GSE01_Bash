@@ -24,6 +24,7 @@ ProjectileActor::ProjectileActor(Prototype& game,
       hostile(hostile)
 {
     SetLocalPosition(x, y);
+    corruptedVfx = !hostile && m_Game.Player().corruption >= MutationThreshold;
     allowPK =
         !hostile && m_Game.m_NpcWorld && m_Game.m_NpcWorld->PKEnabled() && !InsideSanctuary(x, y);
 }
@@ -184,7 +185,7 @@ void ProjectileActor::Update(float dt)
     {
         if (!hostile)
         {
-            m_Game.m_FireVfx.Hit(WorldPosition(), .98f, .6f);
+            m_Game.m_FireVfx.Hit(WorldPosition(), .98f, .6f, corruptedVfx);
         }
         Destroy();
     }
@@ -204,7 +205,8 @@ void ProjectileActor::Update(float dt)
                                         fireTrailStart.y + (end.y - fireTrailStart.y) * t},
                                        directionX,
                                        directionY,
-                                       arrow);
+                                       arrow,
+                                       corruptedVfx);
             }
         }
     }
@@ -239,10 +241,9 @@ void ProjectileActor::Draw(Renderer& r)
         {
             return;
         }
-        r.Line(tail, head, 3 * m_Game.m_Zoom, Color(1.0f, 0.62f, 0.24f).Radiance(5));
-        r.Ellipse(head,
-                  3 * m_Game.m_Zoom,
-                  3 * m_Game.m_Zoom,
-                  Color(1.0f, 0.88f, 0.59f).Radiance(7));
+        const Color flame = corruptedVfx ? Color(.58f, .08f, 1.0f) : Color(1.0f, .62f, .24f);
+        const Color core = corruptedVfx ? Color(.82f, .42f, 1.0f) : Color(1.0f, .88f, .59f);
+        r.Line(tail, head, 3 * m_Game.m_Zoom, flame.Radiance(5));
+        r.Ellipse(head, 3 * m_Game.m_Zoom, 3 * m_Game.m_Zoom, core.Radiance(7));
     }
 }

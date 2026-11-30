@@ -80,6 +80,19 @@ namespace Models
         float cancelAfter = 0;
     };
 
+    struct HeroBackCarryVisual
+    {
+        ModelInstance model;
+        std::string stow;
+        std::string run;
+        std::string startPose;
+        float duration = 0;
+        float runDuration = 0;
+        float movementStart = 0;
+        float runEnter = 0;
+        float blendSeconds = .12f;
+    };
+
     // Main-thread resource service. File I/O happens on load/reload, never on animation advance.
     class ModelLibrary
     {
@@ -112,6 +125,7 @@ namespace Models
         ModelInstance Player(int role = 2) const;
         ModelInstance HeroWeaponModel(const std::string& key, bool equipped) const;
         const HeroWeaponVisual* HeroWeaponActions(const std::string& key) const;
+        const HeroBackCarryVisual* HeroBackCarry(const std::string& key) const;
         const Animation* HeroWeaponSkill(const HeroWeapon& weapon) const;
         const ModelInstance* CorruptedHero(const std::string& key) const;
         ModelInstance Monster(int index) const;
@@ -151,9 +165,11 @@ namespace Models
         std::shared_ptr<const Asset> m_Props;
         void LoadHeroWeapons(const std::filesystem::path& folder);
         void LoadHeroWeaponAnimations(const std::filesystem::path& folder);
+        void LoadHeroBackCarry(const std::filesystem::path& folder);
         void LoadCorruptedHero(const std::filesystem::path& folder);
         std::map<std::string, ModelInstance> m_CorruptedHeroes;
         std::map<std::string, HeroWeaponVisual> m_HeroWeaponActions;
+        std::map<std::string, HeroBackCarryVisual> m_HeroBackCarry;
         ModelInstance m_Hero;
         ModelInstance m_Arrow;
         std::map<std::string, ModelInstance> m_WeaponPreviews;

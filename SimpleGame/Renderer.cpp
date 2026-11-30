@@ -251,6 +251,10 @@ Renderer::Renderer(int width, int height)
 
 Renderer::~Renderer()
 {
+    if (m_Recording)
+    {
+        return;
+    }
     m_Models.reset();
     m_FireVfx.reset();
     // All GL resources must be released while the renderer's context is alive.
@@ -281,6 +285,10 @@ void Renderer::Resize(int width, int height)
 {
     m_Width = (std::max)(1, width);
     m_Height = (std::max)(1, height);
+    if (m_Recording)
+    {
+        return;
+    }
     m_Post.Resize(m_Width, m_Height);
     glViewport(0, 0, m_Width, m_Height);
 }
@@ -297,6 +305,17 @@ void Renderer::Begin(Color background)
     m_CacheHits = 0;
     m_CacheMisses = 0;
     TrimMeshCache();
+    if (m_Recording)
+    {
+        if (!m_Snapshot)
+        {
+            throw std::logic_error("Recording requires an owned snapshot");
+        }
+        m_Snapshot->background = background;
+        m_Snapshot->width = m_Width;
+        m_Snapshot->height = m_Height;
+        return;
+    }
     BeginGpuSample();
     m_LinearScene = m_Post.BeginScene();
     if (m_LinearScene)
@@ -315,6 +334,14 @@ void Renderer::Begin(Color background)
 
 void Renderer::Flush()
 {
+    if (m_Recording)
+    {
+        if (m_Snapshot)
+        {
+            m_Snapshot->Add(Snapshot::Kind::Flush);
+        }
+        return;
+    }
     if (m_Triangles.empty() || !IsInitialized())
     {
         return;
@@ -369,6 +396,23 @@ void Renderer::Submit(const CachedMesh& mesh,
                       Color tint,
                       const SpriteRegion* sprite)
 {
+    if (m_Recording)
+    {
+        if (!m_Snapshot || mesh.vertices.empty())
+        {
+            return;
+        }
+        auto translated = transform;
+        translated.position.x += m_Translation.x;
+        translated.position.y += m_Translation.y;
+        m_Snapshot->Add(Snapshot::Kind::Mesh, m_Snapshot->meshes.size());
+        m_Snapshot->meshes.push_back({m_MeshCache.at(mesh.key).mesh,
+                                      translated,
+                                      tint,
+                                      sprite ? *sprite : SpriteRegion{},
+                                      sprite != nullptr});
+        return;
+    }
     if (mesh.vertices.empty() || !IsInitialized())
     {
         return;
@@ -425,6 +469,12 @@ void Renderer::DrawPrimitive(const std::string& key,
 
 void Renderer::BeginUI()
 {
+    if (m_Recording)
+    {
+        m_Snapshot->Add(Snapshot::Kind::BeginUI);
+        m_DrawingUI = true;
+        return;
+    }
     Flush();
     m_DrawingUI = true;
     if (m_ActiveGpuSample >= 0)
@@ -771,6 +821,10 @@ void Renderer::BeginGpuSample()
 
 void Renderer::EndFrame()
 {
+    if (m_Recording)
+    {
+        return;
+    }
     Flush();
     if (m_ActiveGpuSample >= 0)
     {
@@ -779,4 +833,266 @@ void Renderer::EndFrame()
         sample.pending = true;
         m_ActiveGpuSample = -1;
     }
+}
+
+Renderer::RecorderConfig Renderer::CreateRecorderConfig()
+{
+    RecorderConfig config;
+    config.width = m_Width;
+    config.height = m_Height;
+    config.atlasCapacity = m_AtlasCapacity;
+    config.cacheDirectory = m_CacheDirectory;
+    config.diskBytes = m_DiskBytes;
+    config.diskCache = m_DiskCacheEnabled;
+    config.sprites = m_SpriteAtlas != 0;
+    config.models = bool(m_Models);
+    config.postAvailable = m_Post.Available();
+    config.post = m_Post.settings;
+    config.regions = m_SpriteRegions;
+    config.rigs = m_UnitRigs;
+    // The simulation recorder becomes the sole disk mesh-cache writer.
+    m_DiskCacheEnabled = false;
+    return config;
+}
+
+Renderer::Renderer(const RecorderConfig& config)
+    : m_Font(std::make_unique<FontCache>())
+{
+    m_Recording = true;
+    m_RecordingSprites = config.sprites;
+    m_RecordingModels = config.models;
+    m_Width = config.width;
+    m_Height = config.height;
+    m_AtlasCapacity = config.atlasCapacity;
+    m_CacheDirectory = config.cacheDirectory;
+    m_DiskBytes = config.diskBytes;
+    m_DiskCacheEnabled = config.diskCache;
+    m_Post.settings = config.post;
+    m_Post.m_Ready = config.postAvailable;
+    m_SpriteRegions = config.regions;
+    m_UnitRigs = config.rigs;
+}
+
+void Renderer::Snapshot::Add(Kind kind, size_t index)
+{
+    if (commands.size() >= 131072)
+    {
+        throw std::length_error("Render snapshot exceeds 131072 commands");
+    }
+    commands.push_back({kind, index});
+}
+
+size_t Renderer::Snapshot::OwnedBytes() const
+{
+    size_t bytes = commands.size() * sizeof(Command) + meshes.size() * sizeof(MeshDraw)
+                   + modelCount * sizeof(ModelDraw) + vfx.size() * sizeof(FireVfxInstance);
+    for (size_t i = 0; i < modelCount; ++i)
+    {
+        bytes += models[i].model.nodes.size() * sizeof(int)
+                 + models[i].pose.world.size() * sizeof(Models::Matrix)
+                 + models[i].pose.morphWeights.size() * sizeof(Models::Vector);
+    }
+    return bytes;
+}
+
+void Renderer::StartSnapshot(Snapshot& snapshot)
+{
+    if (!m_Recording || m_Snapshot)
+    {
+        throw std::logic_error("Invalid snapshot recording ownership");
+    }
+    snapshot.commands.clear();
+    snapshot.meshes.clear();
+    snapshot.vfx.clear();
+    snapshot.modelCount = 0;
+    snapshot.vfxDropped = 0;
+    snapshot.generation = ++m_LastSnapshot;
+    m_Snapshot = &snapshot;
+}
+
+void Renderer::RecorderPresentation(int width,
+                                    int height,
+                                    const PostProcessSettings& post,
+                                    bool available,
+                                    const AssetList& failedModels)
+{
+    if (!m_Recording)
+    {
+        throw std::logic_error("Presentation metadata belongs to the recorder");
+    }
+    Resize(width, height);
+    m_Post.settings = post;
+    m_Post.m_Ready = available;
+    m_FailedModelAssets = failedModels;
+}
+
+void Renderer::FinishSnapshot()
+{
+    if (!m_Snapshot)
+    {
+        throw std::logic_error("No snapshot is being recorded");
+    }
+    // Publish cumulative I/O/build counters so replacing an unread frame cannot hide work.
+    m_RecordTotals.meshBuilds += m_Stats.meshBuilds;
+    m_RecordTotals.meshBuildMs += m_Stats.meshBuildMs;
+    m_RecordTotals.diskLoads += m_Stats.diskLoads;
+    m_RecordTotals.diskReadMs += m_Stats.diskReadMs;
+    m_RecordTotals.diskWrites += m_Stats.diskWrites;
+    m_RecordTotals.diskWriteMs += m_Stats.diskWriteMs;
+    m_RecordTotals.diskWriteSkips += m_Stats.diskWriteSkips;
+    m_RecordTotals.diskRejects += m_Stats.diskRejects;
+    m_Snapshot->preparation = m_RecordTotals;
+    for (size_t i = m_Snapshot->modelCount; i < m_Snapshot->models.size(); ++i)
+    {
+        m_Snapshot->models[i].model.asset.reset();
+        m_Snapshot->models[i].model.nodes.clear();
+    }
+    m_Snapshot = nullptr;
+}
+
+bool Renderer::RecordModel(const Models::ModelInstance& model,
+                           const Models::Pose* pose,
+                           Point feet,
+                           float scale,
+                           float yaw,
+                           bool character,
+                           Color tint,
+                           const ModelGroundMask* mask)
+{
+    if (!m_RecordingModels || !model || !m_Snapshot || m_Capturing || !std::isfinite(scale)
+        || scale <= 0 || !std::isfinite(yaw)
+        || (pose && pose->world.size() != model.asset->nodes.size()))
+    {
+        return false;
+    }
+    if (std::find(m_FailedModelAssets.begin(), m_FailedModelAssets.end(), model.asset)
+            != m_FailedModelAssets.end()
+        || std::any_of(model.nodes.begin(),
+                       model.nodes.end(),
+                       [&](int node)
+                       {
+                           return node < 0 || size_t(node) >= model.asset->nodes.size()
+                                  || model.asset->nodes[node].mesh < 0;
+                       }))
+    {
+        return false;
+    }
+    if (m_Snapshot->modelCount >= 8192)
+    {
+        throw std::length_error("Render snapshot exceeds 8192 models");
+    }
+    if (character)
+    {
+        DrawCachedMesh(
+            "model-ground-shadow/v1",
+            feet,
+            scale,
+            [&]()
+            {
+                Ellipse(feet, 19 * scale, 7 * scale, Color(.008f, .012f, .018f, .48f), 16);
+            });
+    }
+    const size_t index = m_Snapshot->modelCount++;
+    if (index == m_Snapshot->models.size())
+    {
+        m_Snapshot->models.emplace_back();
+    }
+    auto& draw = m_Snapshot->models[index];
+    draw.model = model;
+    draw.hasPose = pose != nullptr;
+    if (pose)
+    {
+        draw.pose.world = pose->world;
+        draw.pose.morphWeights = pose->morphWeights;
+    }
+    else
+    {
+        draw.pose.world.clear();
+        draw.pose.morphWeights.clear();
+    }
+    draw.feet = {feet.x + m_Translation.x, feet.y + m_Translation.y};
+    draw.scale = scale;
+    draw.yaw = yaw;
+    draw.character = character;
+    draw.tint = tint;
+    draw.hasMask = mask != nullptr;
+    draw.mask = mask ? *mask : ModelGroundMask{};
+    m_Snapshot->Add(Snapshot::Kind::Model, index);
+    return true;
+}
+
+void Renderer::Replay(const Snapshot& snapshot)
+{
+    if (m_Recording)
+    {
+        throw std::logic_error("Only the OpenGL renderer may replay snapshots");
+    }
+    Begin(snapshot.background);
+    if (m_LastSnapshot != snapshot.generation)
+    {
+        const auto& cpu = snapshot.preparation;
+        m_Stats.meshBuilds += cpu.meshBuilds - m_LastPreparation.meshBuilds;
+        m_Stats.meshBuildMs += cpu.meshBuildMs - m_LastPreparation.meshBuildMs;
+        m_Stats.diskLoads += cpu.diskLoads - m_LastPreparation.diskLoads;
+        m_Stats.diskReadMs += cpu.diskReadMs - m_LastPreparation.diskReadMs;
+        m_Stats.diskWrites += cpu.diskWrites - m_LastPreparation.diskWrites;
+        m_Stats.diskWriteMs += cpu.diskWriteMs - m_LastPreparation.diskWriteMs;
+        m_Stats.diskWriteSkips += cpu.diskWriteSkips - m_LastPreparation.diskWriteSkips;
+        m_Stats.diskRejects += cpu.diskRejects - m_LastPreparation.diskRejects;
+        m_LastPreparation = cpu;
+        m_LastSnapshot = snapshot.generation;
+    }
+    m_ReplayingSnapshot = true;
+    try
+    {
+        for (const auto& command : snapshot.commands)
+        {
+            switch (command.kind)
+            {
+            case Snapshot::Kind::Mesh:
+            {
+                const auto& draw = snapshot.meshes.at(command.index);
+                const auto mesh = GetMesh(
+                    draw.mesh->key,
+                    {0, 0},
+                    1,
+                    []()
+                    {
+                    },
+                    draw.mesh.get());
+                Submit(*mesh, draw.transform, draw.tint, draw.hasSprite ? &draw.sprite : nullptr);
+                break;
+            }
+            case Snapshot::Kind::Model:
+            {
+                const auto& draw = snapshot.models.at(command.index);
+                DrawModel(draw.model,
+                          draw.hasPose ? &draw.pose : nullptr,
+                          draw.feet,
+                          draw.scale,
+                          draw.yaw,
+                          draw.character,
+                          draw.tint,
+                          draw.hasMask ? &draw.mask : nullptr);
+                break;
+            }
+            case Snapshot::Kind::FireVfx:
+                DrawFireVfx(snapshot.vfx, snapshot.vfxDropped);
+                break;
+            case Snapshot::Kind::BeginUI:
+                BeginUI();
+                break;
+            case Snapshot::Kind::Flush:
+                Flush();
+                break;
+            }
+        }
+        EndFrame();
+    }
+    catch (...)
+    {
+        m_ReplayingSnapshot = false;
+        throw;
+    }
+    m_ReplayingSnapshot = false;
 }

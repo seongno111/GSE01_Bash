@@ -363,3 +363,23 @@ void Prototype::Draw(Renderer& r)
     DrawWorldMap(r);
     r.EndFrame();
 }
+
+void Prototype::SetViewport(int width, int height)
+{
+    m_Width = (std::max)(1, width);
+    m_Height = (std::max)(1, height);
+}
+
+Prototype::FrameInfo Prototype::FrameInformation() const
+{
+    FrameInfo info;
+    info.update = m_UpdateStats;
+    info.scene = m_Scene.RenderingStats();
+    info.camera = CameraPosition();
+    info.player = m_Player.WorldPosition();
+    info.zoom = m_Zoom;
+    info.grid = m_Grid;
+    info.actors = m_Scene.ActorCount();
+    info.chunks = m_Chunks.size();
+    return info;
+}

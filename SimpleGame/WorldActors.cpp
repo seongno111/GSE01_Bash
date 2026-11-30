@@ -180,6 +180,14 @@ void GameActor::ResetAnimation()
     m_AttackModelYaw = 0;
 }
 
+void GameActor::CancelAttackAnimation()
+{
+    // Keep locomotion phase and facing when combat is interrupted by sprinting.
+    m_AttackAnimationStart = -1;
+    m_AttackAnimationDuration = 0;
+    m_LockAttackHeading = false;
+}
+
 std::string GameActor::MovementClip(const std::string& prefix, bool running) const
 {
     return prefix + (SpritePose().moving ? (running ? "_Run" : "_Walk") : "_Idle");

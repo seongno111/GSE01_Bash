@@ -29,6 +29,10 @@ bool Prototype::ClearShot(double fromX, double fromY, double toX, double toY) co
 
 void Prototype::FireProjectile()
 {
+    if (!m_Player.CanUseWeapons())
+    {
+        return;
+    }
     double targetX = 0;
     double targetY = 0;
     if (!TargetPosition(targetX, targetY))
@@ -74,7 +78,8 @@ void Prototype::ResolvePlayerAttack()
 {
     // Simulation owns the contact event. Render frequency and visibility cannot duplicate hits.
     m_Player.attackReleaseAt = -1;
-    if (m_Player.health <= 0 || m_Player.attackWeapon != m_Player.weapon
+    if (!m_Player.CanUseWeapons() || m_Player.health <= 0
+        || m_Player.attackWeapon != m_Player.weapon
         || m_Player.attackMutant != (m_Player.corruption >= MutationThreshold))
     {
         return;
@@ -85,7 +90,9 @@ void Prototype::ResolvePlayerAttack()
                             m_Player.ModelYaw(),
                             weapon.range,
                             weapon.skill.width,
-                            false);
+                            false,
+                            0,
+                            m_Player.attackMutant);
     double targetX = 0;
     double targetY = 0;
     if (m_Player.attackTarget == InvalidActor

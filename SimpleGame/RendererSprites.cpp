@@ -804,8 +804,8 @@ bool Renderer::DrawSpriteRegion(const SpriteRegion& region,
                                 bool facingLeft,
                                 Color tint)
 {
-    if (!m_SpriteAtlas || !IsInitialized() || m_Capturing || region.aspect <= 0
-        || !std::isfinite(height) || height <= 0 || !std::isfinite(feet.x)
+    if ((!m_SpriteAtlas && !m_RecordingSprites) || !IsInitialized() || m_Capturing
+        || region.aspect <= 0 || !std::isfinite(height) || height <= 0 || !std::isfinite(feet.x)
         || !std::isfinite(feet.y))
     {
         return false;

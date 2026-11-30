@@ -117,9 +117,11 @@ void main()
     }
     float alpha = clamp(mask * v_Color.a, 0.0, 1.0);
     if (alpha < .002) discard;
-    vec3 rgb = mix(v_Color.rgb, vec3(7.0, 3.5, .7), core * .7);
+    // The instance color carries its emission palette, preserving a single mixed-color batch.
+    vec3 hotColor = v_Color.b > v_Color.r ? vec3(5.0, 1.4, 8.0) : vec3(7.0, 3.5, .7);
+    vec3 rgb = mix(v_Color.rgb, hotColor, core * .7);
     if (shape == 5) rgb = mix(vec3(.025, .012, .008), rgb, core);
     if (!u_LinearScene) rgb = vec3(1.0) - exp(-rgb);
-    // Premultiplied alpha preserves warm HDR edges without dark fringes.
+    // Premultiplied alpha preserves HDR edges without dark fringes.
     color = vec4(rgb * alpha, alpha);
 }

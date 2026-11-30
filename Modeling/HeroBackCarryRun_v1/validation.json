@@ -1,0 +1,87 @@
+{
+  "date": "2026-11-26",
+  "all_checks_passed": true,
+  "checks": {
+    "single_shared_clip_in_all_nine_glbs": true,
+    "all_33_bones_and_bind_compatible": true,
+    "one_complete_120_fps_loop": true,
+    "identical_animation_channels_for_eight_equipment_variants": true,
+    "normalized_weights_and_complete_equipment": true,
+    "original_lower_body_torso_and_cape_preserved": true,
+    "source_files_unchanged": true
+  },
+  "files": {
+    "hero_back_carry_run_animation.glb": {
+      "meshes": 0,
+      "triangles": 0,
+      "bone_nodes": 33,
+      "clips": 1,
+      "samples_per_channel": 81,
+      "maximum_inverse_bind_difference": 0.0
+    },
+    "equipped/hero_longsword_back_run.glb": {
+      "meshes": 26,
+      "triangles": 6329,
+      "bone_nodes": 33,
+      "clips": 1,
+      "samples_per_channel": 81,
+      "maximum_inverse_bind_difference": 0.0
+    },
+    "equipped/hero_staff_back_run.glb": {
+      "meshes": 25,
+      "triangles": 7259,
+      "bone_nodes": 33,
+      "clips": 1,
+      "samples_per_channel": 81,
+      "maximum_inverse_bind_difference": 0.0
+    },
+    "equipped/hero_bow_back_run.glb": {
+      "meshes": 26,
+      "triangles": 6931,
+      "bone_nodes": 33,
+      "clips": 1,
+      "samples_per_channel": 81,
+      "maximum_inverse_bind_difference": 0.0
+    },
+    "equipped/hero_mace_back_run.glb": {
+      "meshes": 25,
+      "triangles": 6971,
+      "bone_nodes": 33,
+      "clips": 1,
+      "samples_per_channel": 81,
+      "maximum_inverse_bind_difference": 0.0
+    },
+    "equipped/hero_axe_back_run.glb": {
+      "meshes": 25,
+      "triangles": 6755,
+      "bone_nodes": 33,
+      "clips": 1,
+      "samples_per_channel": 81,
+      "maximum_inverse_bind_difference": 0.0
+    },
+    "equipped/hero_warhammer_back_run.glb": {
+      "meshes": 25,
+      "triangles": 6875,
+      "bone_nodes": 33,
+      "clips": 1,
+      "samples_per_channel": 81,
+      "maximum_inverse_bind_difference": 0.0
+    },
+    "equipped/hero_spear_back_run.glb": {
+      "meshes": 25,
+      "triangles": 6739,
+      "bone_nodes": 33,
+      "clips": 1,
+      "samples_per_channel": 81,
+      "maximum_inverse_bind_difference": 0.0
+    },
+    "equipped/hero_dagger_back_run.glb": {
+      "meshes": 25,
+      "triangles": 6707,
+      "bone_nodes": 33,
+      "clips": 1,
+      "samples_per_channel": 81,
+      "maximum_inverse_bind_difference": 0.0
+    }
+  }
+}

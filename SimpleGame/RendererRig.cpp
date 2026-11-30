@@ -50,9 +50,9 @@ bool Renderer::DrawUnitRig(unsigned sprite,
                            const UnitSpritePose& pose,
                            Color tint)
 {
-    if (!m_SpriteAtlas || !IsInitialized() || m_Capturing || sprite >= m_UnitRigs.size()
-        || !m_UnitRigs[sprite].ready || !std::isfinite(height) || height <= 0
-        || !std::isfinite(feet.x) || !std::isfinite(feet.y))
+    if ((!m_SpriteAtlas && !m_RecordingSprites) || !IsInitialized() || m_Capturing
+        || sprite >= m_UnitRigs.size() || !m_UnitRigs[sprite].ready || !std::isfinite(height)
+        || height <= 0 || !std::isfinite(feet.x) || !std::isfinite(feet.y))
     {
         return false;
     }
