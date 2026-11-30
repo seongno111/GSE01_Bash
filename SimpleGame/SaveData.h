@@ -1,6 +1,12 @@
 #pragma once
 #include "NpcWorld.h"
+#include "Quests.h"
 #include <utility>
+
+namespace Quests
+{
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Progress, village, outpost, status, kills)
+}
 
 namespace Saves
 {
@@ -463,6 +469,8 @@ namespace Saves
         std::vector<Loot> loot;
         std::vector<Npc> npcs;
         NpcWorld::SavedProgress world;
+        // Optional extension in the v1 envelope; older saves have an empty journal.
+        std::vector<Quests::Progress> villageQuests;
         NLOHMANN_DEFINE_TYPE_INTRUSIVE(Snapshot,
                                        seed,
                                        time,

@@ -344,7 +344,7 @@ int main()
               << "WASD move | Hold Shift run | Hold Space auto aim | F auto fire | U upgrade | Q "
                  "potion | T "
                  "cleansing stone\n"
-              << "E sanctuary/report | Z weapon skill | R relic | K demo death\n"
+              << "E village quests/blacksmith/sanctuary | Z weapon skill | R relic | K demo death\n"
               << "NPC: C select | I inspector | J PK | Y trade | O blessing | L AI log\n"
               << "M map / click to travel | H help | G chunk grid | +/- zoom | F8 60/120 FPS\n"
               << "Esc close map/shop or exit\n"

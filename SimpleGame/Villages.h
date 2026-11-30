@@ -27,6 +27,14 @@ inline constexpr std::array<VillageDefinition, 6> Villages = {
      {"seekers", "잿빛 탐구촌", "탐험과 깨달음", {-VillageSpacing, VillageSpacing}},
      {"outlaws", "검은 이빨 소굴", "약탈과 힘의 숭배", {VillageSpacing, 0}}}};
 
+inline constexpr WorldPoint VillageMainBuildingOffset{-3, -3};
+
+inline WorldPoint VillageMainBuilding(size_t village)
+{
+    const auto center = Villages.at(village).center;
+    return {center.x + VillageMainBuildingOffset.x, center.y + VillageMainBuildingOffset.y};
+}
+
 inline WorldPoint VillageHome(size_t village, size_t resident)
 {
     const auto center = Villages[village].center;

@@ -177,6 +177,7 @@
     <ClInclude Include="Actor.h" />
     <ClInclude Include="FrameProfiler.h" />
     <ClInclude Include="SimulationHost.h" />
+    <ClInclude Include="Quests.h" />
     <ClInclude Include="SceneGraph.h" />
     <ClInclude Include="GameActors.h" />
     <ClInclude Include="UnitAnimation.h" />
@@ -220,6 +221,8 @@
     <ClCompile Include="Actor.cpp" />
     <ClCompile Include="FrameProfiler.cpp" />
     <ClCompile Include="SimulationHost.cpp" />
+    <ClCompile Include="Quests.cpp" />
+    <ClCompile Include="QuestInterface.cpp" />
     <ClCompile Include="SceneGraph.cpp" />
     <ClCompile Include="World.cpp" />
     <ClCompile Include="Combat.cpp" />

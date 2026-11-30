@@ -129,6 +129,20 @@ void Prototype::OpenWorldMap()
                    player.y + OverviewHeight / 2 - 36)};
     m_MapClickBlocked = false;
     m_WorldMapOpen = true;
+    const int tracked = TrackedQuest();
+    if (tracked >= 0)
+    {
+        const size_t village = size_t(tracked);
+        const int target = m_Quests.Target(village);
+        const auto goal = m_Quests.At(village).status == Quests::Status::Ready
+                              ? VillageMainBuilding(village)
+                          : target >= 0 ? Outposts[size_t(target)].center
+                                        : player;
+        if (!OverviewView(m_Width, m_Height, m_MapCenter).Contains(goal))
+        {
+            m_MapCenter = goal;
+        }
+    }
 }
 
 bool Prototype::CloseWorldMap()
@@ -140,6 +154,11 @@ bool Prototype::CloseWorldMap()
 
 void Prototype::Click(float x, float y)
 {
+    if (m_QuestVillage >= 0)
+    {
+        QuestBoardClick(x, y);
+        return;
+    }
     if (!m_WorldMapOpen)
     {
         WeaponShopClick(x, y);
@@ -161,10 +180,12 @@ void Prototype::Click(float x, float y)
     if (!CanOccupy(clicked.x, clicked.y, .2))
     {
         // Landmark markers can sit on buildings or other solid objects.
-        double closest = 2.5;
-        for (int dy = -5; dy <= 5; ++dy)
+        // Main buildings have a 2.15-unit collider; leave room for the player radius.
+        constexpr double SearchRadius = 3.5;
+        double closest = SearchRadius;
+        for (int dy = -7; dy <= 7; ++dy)
         {
-            for (int dx = -5; dx <= 5; ++dx)
+            for (int dx = -7; dx <= 7; ++dx)
             {
                 const double distance = Distance(dx, dy) * .5;
                 const WorldPoint candidate{clicked.x + dx * .5, clicked.y + dy * .5};
@@ -175,7 +196,7 @@ void Prototype::Click(float x, float y)
                 }
             }
         }
-        if (closest == 2.5)
+        if (closest == SearchRadius)
         {
             m_MapClickBlocked = true;
             return;
@@ -350,6 +371,7 @@ void Prototype::DrawWorldMap(Renderer& r) const
            "◆ 목적지",
            ExperienceColor,
            1.0f * ui);
+    r.Text(view.origin.x, end.y + 54 * ui, "금색 ◆ 토벌 목표 · 초록 ◆ 의뢰 보고", Gold, 1.0f * ui);
 }
 
 void Prototype::DrawMap(Renderer& r, const MapView& view, bool overview) const
@@ -402,9 +424,67 @@ void Prototype::DrawMap(Renderer& r, const MapView& view, bool overview) const
             view.Fill(r, {prop.x - .35, prop.y - .35}, {prop.x + .35, prop.y + .35}, Ink);
         }
     }
+    DrawQuestMapMarkers(r, view, overview);
     if (m_MapDestination)
     {
         DrawMarker(r, view, *m_MapDestination, overview ? 7.0f : 4.0f, ExperienceColor);
     }
     DrawMarker(r, view, m_Player.WorldPosition(), overview ? 6.0f : 4.0f, PlayerColor);
+}
+
+void Prototype::DrawQuestMapMarkers(Renderer& r, const MapView& view, bool overview) const
+{
+    std::array<bool, Outposts.size()> marked{};
+    const auto marker = [&](WorldPoint goal, const std::string& label, Color color)
+    {
+        const bool inside = view.Contains(goal);
+        if (overview && !inside)
+        {
+            return;
+        }
+        const auto end = view.Project(view.end);
+        auto p = view.Project(goal);
+        if (!inside)
+        {
+            // Keep the objective visible on the minimap edge while travelling toward it.
+            p.x = std::clamp(p.x, view.origin.x + 6, end.x - 6);
+            p.y = std::clamp(p.y, view.origin.y + 6, end.y - 6);
+        }
+        DrawMarker(r, view, view.Unproject(p), overview ? 8.0f : 3.5f, color);
+        if (overview)
+        {
+            const float scale = .85f;
+            const float width = r.TextWidth(label, scale);
+            const float high = (std::max)(view.origin.x + 4, end.x - width - 4);
+            const float x = std::clamp(p.x - width * .5f, view.origin.x + 4, high);
+            const float y = (std::max)(view.origin.y + 3, p.y - 25);
+            r.Rect(x - 2, y - 1, width + 4, 17, Color(.02f, .03f, .035f, .94f));
+            r.Text(x, y, label, color, scale);
+        }
+    };
+    for (size_t village = 0; village < m_Quests.Entries().size(); ++village)
+    {
+        const auto& entry = m_Quests.At(village);
+        if (entry.status == Quests::Status::Ready)
+        {
+            marker(VillageMainBuilding(village),
+                   std::string("보고 · ") + Villages[village].name,
+                   ExperienceColor);
+        }
+        else if (entry.status == Quests::Status::Active)
+        {
+            const int target = m_Quests.Target(village);
+            if (target < 0 || marked[size_t(target)])
+            {
+                continue;
+            }
+            marked[size_t(target)] = true;
+            const auto goal = Outposts[size_t(target)].center;
+            view.Fill(r,
+                      {goal.x - OutpostHalfExtent, goal.y - OutpostHalfExtent},
+                      {goal.x + OutpostHalfExtent, goal.y + OutpostHalfExtent},
+                      Color(.95f, .70f, .16f, .28f));
+            marker(goal, "토벌 목표", Gold);
+        }
+    }
 }

@@ -64,6 +64,7 @@ namespace
         CheckNumbers(payload);
         auto state = payload.get<Saves::Snapshot>();
         state.skillCooldown = payload.value("skillCooldown", 0.0f);
+        state.villageQuests = payload.value("villageQuests", std::vector<Quests::Progress>{});
         for (size_t i = 0; i < state.echoes.size(); ++i)
         {
             state.echoes[i].weapon = payload.at("echoes").at(i).value("weapon", -1);
@@ -178,6 +179,7 @@ Saves::Snapshot ProgressSave::Capture(const Prototype& game)
     state.nextEcho = game.m_NextEcho;
     state.player = Saves::Player::Capture(game.m_Player);
     state.skillCooldown = game.m_Player.skillCooldown;
+    state.villageQuests = game.m_Quests.Entries();
     for (const auto& enemy : game.m_Enemies)
     {
         state.enemies.push_back(Saves::Enemy::Capture(enemy));
@@ -224,6 +226,7 @@ void ProgressSave::Restore(Prototype& game)
         game.m_LevelOneComplete = state.levelComplete;
         game.m_GuardianAnnounced = state.guardianAnnounced;
         game.m_NextEcho = state.nextEcho;
+        game.m_Quests.Restore(state.villageQuests);
         state.player.Apply(game.m_Player);
         game.m_Player.skillCooldown = state.skillCooldown;
         game.m_Player.range = HeroWeapons[game.m_Player.weapon].range;
@@ -311,6 +314,7 @@ ProgressSave::Write(const std::filesystem::path& path, Saves::Snapshot state, bo
         Saves::Validate(state);
         Json payload = state;
         payload["skillCooldown"] = state.skillCooldown;
+        payload["villageQuests"] = state.villageQuests;
         for (size_t i = 0; i < state.echoes.size(); ++i)
         {
             payload["echoes"][i]["weapon"] = state.echoes[i].weapon;

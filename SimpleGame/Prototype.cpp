@@ -55,6 +55,7 @@ void Prototype::Notice(const std::string& text)
 void Prototype::Die(const ::Actor* killer, bool unlawful)
 {
     CloseWeaponShop();
+    CloseQuestBoard();
     CloseWorldMap();
     CancelMapTravel();
     if (m_NpcWorld)
@@ -131,7 +132,7 @@ void Prototype::Key(unsigned char key, bool down)
     {
         return;
     }
-    if (key == 'm' && !m_WeaponShopOpen)
+    if (key == 'm' && !m_WeaponShopOpen && m_QuestVillage < 0)
     {
         if (!CloseWorldMap())
         {
@@ -160,6 +161,23 @@ void Prototype::Key(unsigned char key, bool down)
     if (m_WeaponShopOpen)
     {
         return;
+    }
+    if (m_QuestVillage >= 0)
+    {
+        if (key == 'e')
+        {
+            CloseQuestBoard();
+        }
+        return;
+    }
+    if (key == 'e')
+    {
+        const int village = NearQuestVillage();
+        if (village >= 0)
+        {
+            OpenQuestBoard(size_t(village));
+            return;
+        }
     }
     if (key == 'z')
     {
@@ -198,7 +216,7 @@ void Prototype::Key(unsigned char key, bool down)
         }
         else if (m_Player.relics == 0)
         {
-            Notice("남은 성물이 없다. 시연을 다시 시작하면 하나를 지급받는다.");
+            Notice("남은 성물이 없다. 성당 마을의 토벌 의뢰를 완수하면 성물을 얻을 수 있다.");
         }
         else
         {
@@ -303,6 +321,10 @@ void Prototype::Update(float dt)
     {
         CloseWeaponShop();
     }
+    if (m_QuestVillage >= 0 && NearQuestVillage() != m_QuestVillage)
+    {
+        CloseQuestBoard();
+    }
     m_MessageTime = (std::max)(0.0f, m_MessageTime - dt);
     m_Scene.Update(dt, TickGroup::Player);
     m_ShrineX = NearestShrine(m_Player.WorldX());
@@ -360,6 +382,7 @@ void Prototype::Draw(Renderer& r)
     r.BeginUI();
     m_Scene.DrawUI(r);
     DrawWeaponShop(r);
+    DrawQuestInterface(r);
     DrawWorldMap(r);
     r.EndFrame();
 }

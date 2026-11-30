@@ -22,7 +22,7 @@ void PlayerActor::Update(float dt)
     shotCooldown = (std::max)(0.0f, shotCooldown - dt);
     skillCooldown = (std::max)(0.0f, skillCooldown - dt);
     magnetTime = (std::max)(0.0f, magnetTime - dt);
-    if (m_Game.m_WeaponShopOpen)
+    if (m_Game.m_WeaponShopOpen || m_Game.m_QuestVillage >= 0)
     {
         if (weaponAttackStart >= 0)
         {
@@ -253,13 +253,14 @@ bool PlayerActor::WantsToRun() const
 {
     const auto& keys = m_Game.m_Keys;
     return m_Game.m_RunHeld && !m_Game.m_WorldMapOpen && !m_Game.m_WeaponShopOpen
-           && (keys['d'] != keys['a'] || keys['s'] != keys['w']);
+           && m_Game.m_QuestVillage < 0 && (keys['d'] != keys['a'] || keys['s'] != keys['w']);
 }
 
 bool PlayerActor::CanUseWeapons() const
 {
     // Input callbacks can arrive before Update has refreshed the actual movement state.
-    return m_CarryPhase == CarryPhase::Ready && !running && !WantsToRun();
+    return !m_Game.m_WeaponShopOpen && m_Game.m_QuestVillage < 0
+           && m_CarryPhase == CarryPhase::Ready && !running && !WantsToRun();
 }
 
 float PlayerActor::UpdateBackCarry(float dt, bool sprint)

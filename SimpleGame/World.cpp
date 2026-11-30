@@ -191,7 +191,8 @@ void Prototype::Stream()
                     {
                         m_Scene.Spawn<PropActor>(terrain.Id(), *this, 6);
                         auto& chapel = m_Scene.Spawn<PropActor>(terrain.Id(), *this, 5);
-                        chapel.SetLocalPosition(-3, -3);
+                        chapel.SetLocalPosition(VillageMainBuildingOffset.x,
+                                                VillageMainBuildingOffset.y);
                     }
                 }
             }

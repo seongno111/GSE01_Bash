@@ -70,7 +70,7 @@ void Prototype::Interface(Renderer& r)
                "WASD   이동\nSHIFT 유지   달리기\nSPACE 유지   자동 조준\nZ   무기 스킬\nF   자동 "
                "사격 전환\nU   "
                "파편 3개로 무기 강화\nQ  "
-               " 회복약 사용\nT   정화석 사용\nE   대장간 교체·성소 회복\nR   성물 사용\nH   안내 "
+               " 회복약 사용\nT   정화석 사용\nE   마을 의뢰·대장간·성소\nR   성물 사용\nH   안내 "
                "숨기기",
                Paper,
                1.4f);

@@ -184,6 +184,7 @@ void Prototype::DefeatEnemy(EnemyActor& enemy, bool rewardPlayer)
                   enemy.WorldY(),
                   "경험치 +" + std::to_string(enemy.experience),
                   ExperienceColor);
+    RecordQuestKill(enemy.outpost);
 
     if (enemy.Id() == m_GuardianId)
     {

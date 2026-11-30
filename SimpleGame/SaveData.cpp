@@ -10,6 +10,7 @@ namespace Saves
 {
     void Validate(const Snapshot& state)
     {
+        Quests::Validate(state.villageQuests);
         const auto require = [](bool good, const char* text)
         {
             if (!good)

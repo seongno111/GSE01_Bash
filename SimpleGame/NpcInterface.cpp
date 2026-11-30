@@ -184,7 +184,7 @@ void NpcWorld::DrawHUD(Renderer& r)
            1.0f);
     r.Text(36,
            height - 153,
-           "E 대화/정화 · L 로그 · 플레이어 레벨 " + std::to_string(m_Game.Player().level)
+           "E 중심 건물 의뢰/대화/정화 · L 로그 · 레벨 " + std::to_string(m_Game.Player().level)
                + " / 경험치 " + std::to_string(m_Game.Player().experience),
            Muted,
            1.0f);

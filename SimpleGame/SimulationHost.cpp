@@ -212,7 +212,7 @@ void SimulationHost::ApplyInputs(Prototype& game,
             }
             break;
         case Input::Kind::Escape:
-            if (!game.CloseWorldMap() && !game.CloseWeaponShop())
+            if (!game.CloseWorldMap() && !game.CloseWeaponShop() && !game.CloseQuestBoard())
             {
                 m_Exit.store(true);
             }

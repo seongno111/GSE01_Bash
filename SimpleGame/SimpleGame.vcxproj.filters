@@ -51,6 +51,9 @@
     <ClInclude Include="SimulationHost.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="Quests.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
     <ClInclude Include="SceneGraph.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
@@ -140,6 +143,12 @@
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="SimulationHost.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Quests.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="QuestInterface.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="SceneGraph.cpp">

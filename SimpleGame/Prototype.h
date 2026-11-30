@@ -4,6 +4,7 @@
 #include "SceneGraph.h"
 #include "ModelLibrary.h"
 #include "WorldNavigation.h"
+#include "Quests.h"
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -26,6 +27,7 @@ public:
     void Click(float x, float y);
     bool CloseWorldMap();
     bool CloseWeaponShop();
+    bool CloseQuestBoard();
     void SaveOnExit();
 
     void SetRunHeld(bool held)
@@ -183,6 +185,18 @@ private:
     void DrawWeaponShop(Renderer& renderer);
     void WeaponShopClick(float x, float y);
     bool m_WeaponShopOpen = false;
+    int NearQuestVillage() const;
+    int TrackedQuest() const;
+    void OpenQuestBoard(size_t village);
+    void QuestBoardClick(float x, float y);
+    void DrawQuestInterface(Renderer& renderer);
+    void DrawQuestMapMarkers(Renderer& renderer, const MapView& view, bool overview) const;
+    void RecordQuestKill(int outpost);
+    void ClaimQuestReward(size_t village);
+    Quests::Journal m_Quests;
+    int m_QuestVillage = -1;
+    int m_TrackedQuest = -1;
+    std::string m_QuestFeedback;
     void OpenWorldMap();
     void DrawWorldMap(Renderer& renderer) const;
     void DrawMinimap(Renderer& renderer);
