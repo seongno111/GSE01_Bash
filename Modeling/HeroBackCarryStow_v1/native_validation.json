@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-30",
+  "all_checks_passed": true,
+  "variants": {
+    "longsword": {
+      "sampled_poses": 8,
+      "maximum_skin_matrix_error": 3.081560134887695e-05
+    },
+    "staff": {
+      "sampled_poses": 8,
+      "maximum_skin_matrix_error": 3.075599670410156e-05
+    },
+    "bow": {
+      "sampled_poses": 8,
+      "maximum_skin_matrix_error": 3.081560134887695e-05
+    },
+    "mace": {
+      "sampled_poses": 8,
+      "maximum_skin_matrix_error": 3.075599670410156e-05
+    },
+    "axe": {
+      "sampled_poses": 8,
+      "maximum_skin_matrix_error": 3.081560134887695e-05
+    },
+    "warhammer": {
+      "sampled_poses": 8,
+      "maximum_skin_matrix_error": 3.075599670410156e-05
+    },
+    "spear": {
+      "sampled_poses": 8,
+      "maximum_skin_matrix_error": 3.045797348022461e-05
+    },
+    "dagger": {
+      "sampled_poses": 8,
+      "maximum_skin_matrix_error": 3.0875205993652344e-05
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # 주인공 키프레임 애니메이션
 
+2026-11-30 이동 중 수납 개정: [수납 8종](../HeroBackCarryStow_v1/README.md)의 하체가 시작부터 가속하며, 수납 중에도 공통 Run을 유지한다. 게임 적용은 새 `movement_start`·`movement_full_speed` 마커를 사용한다.
+
 2026-11-27 상방 수납 개정: [무기 수납 8종](../HeroBackCarryStow_v1/README.md)을 머리 위로 들어 어깨 너머에서 내려 꽂도록 바꿨다. 길이는 1.3~1.6초이며 공통 `HERO_RunBackCarry`는 유지한다.
 
 2026-11-27 개정: [등 뒤 무기 수납 전환](../HeroBackCarryStow_v1/README.md)의 전완 회전 뒤집힘과 손목 꺾임을 줄였다. 전환 클립 8종과 동일한 공통 Run 연결을 유지하며, 손을 놓은 후의 복귀 구간을 늘렸다.

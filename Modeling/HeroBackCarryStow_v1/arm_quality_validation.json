@@ -1,62 +1,62 @@
 {
-  "date": "2026-11-27",
+  "date": "2026-11-30",
   "all_checks_passed": true,
   "variants": {
     "longsword": {
       "primary_forearm_peak_before_deg_s": 14095.227945622048,
-      "primary_forearm_peak_after_deg_s": 1140.3532346155125,
-      "primary_forearm_peak_reduction": 0.9190965028011694,
-      "maximum_single_frame_arm_rotation_degrees": 15.241682601915597,
-      "maximum_wrist_bend_during_transfer_degrees": 48.00224505286404
+      "primary_forearm_peak_after_deg_s": 1224.3881020568533,
+      "primary_forearm_peak_reduction": 0.9131345653450644,
+      "maximum_single_frame_arm_rotation_degrees": 14.929379683322235,
+      "maximum_wrist_bend_during_transfer_degrees": 48.0022074868236
     },
     "staff": {
       "primary_forearm_peak_before_deg_s": 14357.471545495531,
-      "primary_forearm_peak_after_deg_s": 906.2902549747374,
-      "primary_forearm_peak_reduction": 0.9368767507493982,
-      "maximum_single_frame_arm_rotation_degrees": 16.524927356569286,
-      "maximum_wrist_bend_during_transfer_degrees": 48.55282660185877
+      "primary_forearm_peak_after_deg_s": 1115.615720154842,
+      "primary_forearm_peak_reduction": 0.9222972013825894,
+      "maximum_single_frame_arm_rotation_degrees": 18.455127443499453,
+      "maximum_wrist_bend_during_transfer_degrees": 48.55294271507466
     },
     "bow": {
       "primary_forearm_peak_before_deg_s": 5518.092398472131,
-      "primary_forearm_peak_after_deg_s": 1318.7168755897944,
-      "primary_forearm_peak_reduction": 0.7610194283888894,
-      "maximum_single_frame_arm_rotation_degrees": 18.23588333324149,
-      "maximum_wrist_bend_during_transfer_degrees": 48.64614747648865
+      "primary_forearm_peak_after_deg_s": 1325.129719487595,
+      "primary_forearm_peak_reduction": 0.7598572796906226,
+      "maximum_single_frame_arm_rotation_degrees": 18.4021931600805,
+      "maximum_wrist_bend_during_transfer_degrees": 48.730029029685575
     },
     "mace": {
       "primary_forearm_peak_before_deg_s": 14333.034483410338,
-      "primary_forearm_peak_after_deg_s": 1206.608253810215,
-      "primary_forearm_peak_reduction": 0.9158162735736948,
-      "maximum_single_frame_arm_rotation_degrees": 16.52502241285607,
-      "maximum_wrist_bend_during_transfer_degrees": 48.552812941480425
+      "primary_forearm_peak_after_deg_s": 1298.2287425993225,
+      "primary_forearm_peak_reduction": 0.9094240131702782,
+      "maximum_single_frame_arm_rotation_degrees": 18.455042255513856,
+      "maximum_wrist_bend_during_transfer_degrees": 48.55293929998007
     },
     "axe": {
       "primary_forearm_peak_before_deg_s": 6641.910951420696,
-      "primary_forearm_peak_after_deg_s": 1183.0340958348445,
-      "primary_forearm_peak_reduction": 0.8218834753299733,
-      "maximum_single_frame_arm_rotation_degrees": 18.352919667200364,
-      "maximum_wrist_bend_during_transfer_degrees": 48.69929659351511
+      "primary_forearm_peak_after_deg_s": 1517.990731786632,
+      "primary_forearm_peak_reduction": 0.771452712496554,
+      "maximum_single_frame_arm_rotation_degrees": 18.639160581142455,
+      "maximum_wrist_bend_during_transfer_degrees": 48.757148295785115
     },
     "warhammer": {
       "primary_forearm_peak_before_deg_s": 5948.188176617412,
-      "primary_forearm_peak_after_deg_s": 1191.4080744308628,
-      "primary_forearm_peak_reduction": 0.7997023565740001,
-      "maximum_single_frame_arm_rotation_degrees": 12.729157475960049,
-      "maximum_wrist_bend_during_transfer_degrees": 48.00008671308631
+      "primary_forearm_peak_after_deg_s": 1316.5151819705877,
+      "primary_forearm_peak_reduction": 0.7786695472840173,
+      "maximum_single_frame_arm_rotation_degrees": 12.611798580633769,
+      "maximum_wrist_bend_during_transfer_degrees": 48.00009354327548
     },
     "spear": {
       "primary_forearm_peak_before_deg_s": 18150.170153677333,
-      "primary_forearm_peak_after_deg_s": 972.5786375084432,
-      "primary_forearm_peak_reduction": 0.9464149024899696,
-      "maximum_single_frame_arm_rotation_degrees": 18.222948310656864,
-      "maximum_wrist_bend_during_transfer_degrees": 48.5618151308065
+      "primary_forearm_peak_after_deg_s": 1086.3686898676563,
+      "primary_forearm_peak_reduction": 0.940145536891975,
+      "maximum_single_frame_arm_rotation_degrees": 18.060920649265128,
+      "maximum_wrist_bend_during_transfer_degrees": 48.52417054319598
     },
     "dagger": {
       "primary_forearm_peak_before_deg_s": 13083.902750697887,
-      "primary_forearm_peak_after_deg_s": 1273.9358876248568,
-      "primary_forearm_peak_reduction": 0.9026333417560058,
-      "maximum_single_frame_arm_rotation_degrees": 17.872524402071885,
-      "maximum_wrist_bend_during_transfer_degrees": 48.552273356536
+      "primary_forearm_peak_after_deg_s": 1460.5595335133155,
+      "primary_forearm_peak_reduction": 0.8883697348304267,
+      "maximum_single_frame_arm_rotation_degrees": 16.31307593492297,
+      "maximum_wrist_bend_during_transfer_degrees": 48.55630999833547
     }
   },
   "scope": "120 fps reimported keys, local and world arm rotations. Wrist window is phase .22 to .77; inherited Ready/Idle poses and final Run remain unchanged."

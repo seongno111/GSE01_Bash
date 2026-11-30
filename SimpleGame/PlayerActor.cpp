@@ -30,6 +30,8 @@ void PlayerActor::Update(float dt)
         }
         walking = false;
         running = false;
+        m_LastMoveScale = 0;
+        m_SprintRequested = false;
         return;
     }
     const auto& keys = m_Game.m_Keys;
@@ -49,6 +51,7 @@ void PlayerActor::Update(float dt)
     {
         walking = false;
         running = false;
+        m_LastMoveScale = 0;
         return;
     }
     const float right = manual ? float(keys['d']) - float(keys['a']) : 0;
@@ -73,8 +76,13 @@ void PlayerActor::Update(float dt)
     {
         m_Game.UpdateMapTravel(dt);
     }
-    walking = Distance(WorldX() - previous.x, WorldY() - previous.y) > 0.00001;
+    const double traveled = Distance(WorldX() - previous.x, WorldY() - previous.y);
+    walking = traveled > 0.00001;
     running = walking && sprint;
+    m_LastMoveScale =
+        dt > 0 ? static_cast<float>(
+                     std::clamp(traveled / (PlayerWalkSpeed * dt), 0.0, PlayerRunMultiplier))
+               : 0;
     if (weaponAttackStart >= 0 && attackMutant != (corruption >= MutationThreshold))
     {
         ResetAnimation();
@@ -181,20 +189,13 @@ void PlayerActor::Draw(Renderer& r)
     }
     const auto* carry =
         !mutant ? m_Game.ModelAssets().HeroBackCarry(HeroWeapons[weapon].key) : nullptr;
-    const bool carryModel =
-        carry && m_CarryPhase != CarryPhase::Ready && m_CarryPhase != CarryPhase::Preparing;
+    const bool carryModel = carry && m_CarryPhase != CarryPhase::Ready;
     float fade = progress >= 0 ? 0.0f : .12f;
     if (carry && m_CarryPhase != CarryPhase::Ready)
     {
         skillClip = nullptr;
         spinYaw = 0;
-        if (m_CarryPhase == CarryPhase::Preparing)
-        {
-            clip = carry->startPose;
-            progress = 0;
-            fade = carry->blendSeconds;
-        }
-        else if (m_CarryPhase == CarryPhase::Running)
+        if (m_CarryPhase == CarryPhase::Running)
         {
             clip = carry->run;
             progress = std::fmod(m_CarryRunTime, carry->runDuration) / carry->runDuration;
@@ -205,7 +206,8 @@ void PlayerActor::Draw(Renderer& r)
         {
             clip = carry->stow;
             progress = m_CarryTime / carry->duration;
-            fade = m_CarryPhase == CarryPhase::Drawing ? carry->blendSeconds : 0;
+            // ModelRenderPose blends the displayed body without delaying the stow clock.
+            fade = 0;
         }
     }
     if (DrawModel(
@@ -247,6 +249,10 @@ void PlayerActor::ResetAnimation()
     m_CarryPhase = CarryPhase::Ready;
     m_CarryTime = m_CarryRunTime = 0;
     m_CarryWeapon = -1;
+    m_SprintElapsed = m_SprintStartScale = m_LastMoveScale = 0;
+    m_SprintRequested = false;
+    m_CarryBlend.asset.reset();
+    m_CarryBlend.startedAt = -1;
 }
 
 bool PlayerActor::WantsToRun() const
@@ -269,21 +275,39 @@ float PlayerActor::UpdateBackCarry(float dt, bool sprint)
     const auto* visual = corruption < MutationThreshold
                              ? m_Game.ModelAssets().HeroBackCarry(HeroWeapons[weapon].key)
                              : nullptr;
-    if (!visual || m_CarryWeapon != weapon)
+    if (m_CarryWeapon != weapon)
     {
         m_CarryPhase = CarryPhase::Ready;
         m_CarryTime = m_CarryRunTime = 0;
         m_CarryWeapon = weapon;
-        if (!visual)
+        m_SprintRequested = false;
+    }
+    float movementScale = 1;
+    if (sprint)
+    {
+        if (!m_SprintRequested)
         {
-            return sprint ? RunScale : 1.0f;
+            m_SprintElapsed = 0;
+            // Preserve an existing walk instead of restarting acceleration from a standstill.
+            m_SprintStartScale = std::clamp(m_LastMoveScale, 0.0f, RunScale);
         }
+        m_SprintElapsed += dt;
+        const float t = std::clamp(m_SprintElapsed / .3f, 0.0f, 1.0f);
+        const float weight = visual ? visual->MovementWeight(m_SprintElapsed) : t * t * (3 - 2 * t);
+        movementScale = m_SprintStartScale + (RunScale - m_SprintStartScale) * weight;
+    }
+    m_SprintRequested = sprint;
+    if (!visual)
+    {
+        m_CarryPhase = CarryPhase::Ready;
+        m_CarryTime = m_CarryRunTime = 0;
+        return movementScale;
     }
     if (sprint)
     {
         if (m_CarryPhase == CarryPhase::Ready)
         {
-            m_CarryPhase = CarryPhase::Preparing;
+            m_CarryPhase = CarryPhase::Stowing;
             m_CarryTime = 0;
             CancelAttacks();
         }
@@ -292,11 +316,6 @@ float PlayerActor::UpdateBackCarry(float dt, bool sprint)
             // Reversing a cancelled stow resumes from its current pose.
             m_CarryPhase = CarryPhase::Stowing;
         }
-    }
-    else if (m_CarryPhase == CarryPhase::Preparing)
-    {
-        m_CarryPhase = CarryPhase::Ready;
-        m_CarryTime = 0;
     }
     else if (m_CarryPhase == CarryPhase::Stowing || m_CarryPhase == CarryPhase::Running)
     {
@@ -308,43 +327,29 @@ float PlayerActor::UpdateBackCarry(float dt, bool sprint)
     }
     switch (m_CarryPhase)
     {
-    case CarryPhase::Preparing:
-        m_CarryTime += dt;
-        if (m_CarryTime >= visual->blendSeconds)
-        {
-            m_CarryPhase = CarryPhase::Stowing;
-            m_CarryTime = 0;
-        }
-        return 0;
     case CarryPhase::Stowing:
-    {
         m_CarryTime = (std::min)(visual->duration, m_CarryTime + dt);
         if (m_CarryTime >= visual->duration)
         {
             m_CarryPhase = CarryPhase::Running;
             m_CarryRunTime = 0;
         }
-        const float t = std::clamp((m_CarryTime - visual->movementStart)
-                                       / (visual->runEnter - visual->movementStart),
-                                   0.0f,
-                                   1.0f);
-        return RunScale * t * t * (3 - 2 * t);
-    }
+        break;
     case CarryPhase::Running:
         m_CarryRunTime += dt;
-        return RunScale;
+        break;
     case CarryPhase::Drawing:
         // No separate draw clip was delivered; reverse the same authored attachment path.
         m_CarryTime = (std::max)(0.0f, m_CarryTime - dt);
         if (m_CarryTime <= 0)
         {
             m_CarryPhase = CarryPhase::Ready;
-            return 1;
         }
-        return 0;
+        break;
     default:
-        return 1;
+        break;
     }
+    return movementScale;
 }
 
 void PlayerActor::CancelAttacks()
@@ -363,6 +368,89 @@ void PlayerActor::CancelAttacks()
 
 const Models::Pose& PlayerActor::ModelRenderPose(const Models::ModelInstance& model,
                                                  const Models::Pose& pose)
+{
+    auto& blend = m_CarryBlend;
+    const auto& asset = *model.asset;
+    const auto* visual = corruption < MutationThreshold
+                             ? m_Game.ModelAssets().HeroBackCarry(HeroWeapons[weapon].key)
+                             : nullptr;
+    const Models::Pose* target = &FallbackBackCarryPose(model, pose);
+    if (visual && visual->model.asset == model.asset && m_CarryPhase == CarryPhase::Drawing)
+    {
+        blend.composed = *target;
+        const int gait = walking ? visual->walk : visual->idle;
+        const auto& clip = asset.animations.at(gait);
+        const float time = walking ? SpritePose().walkCycle * clip.duration : m_Game.Time();
+        Models::SamplePose(asset, gait, time, blend.gait);
+        for (int node : visual->lowerBody)
+        {
+            blend.composed.local[node] = blend.gait.local[node];
+        }
+        Models::UpdateWorldPose(asset, blend.composed);
+        target = &blend.composed;
+    }
+    const bool drawingGaitChanged = m_CarryPhase == CarryPhase::Drawing && blend.moving != walking;
+    if (blend.asset != model.asset || blend.phase != m_CarryPhase || blend.weapon != weapon
+        || drawingGaitChanged)
+    {
+        blend.startedAt = -1;
+        const bool stowEndpoint = blend.phase == CarryPhase::Stowing
+                                  && m_CarryPhase == CarryPhase::Running
+                                  && blend.asset == model.asset;
+        if (visual && blend.asset && blend.weapon == weapon && !stowEndpoint
+            && (blend.phase != CarryPhase::Ready || m_CarryPhase != CarryPhase::Ready))
+        {
+            if (blend.asset == model.asset)
+            {
+                blend.from = blend.displayed;
+            }
+            else
+            {
+                blend.from = *target;
+                // Variants share the body rig, but contain different mesh/bind corrections for gear.
+                // Keep target equipment transforms so the authored grip and lamp are not corrected twice.
+                for (int node : asset.skins.at(0).joints)
+                {
+                    const auto& name = asset.nodes[node].name;
+                    if (name == "weapon_l" || name == "weapon_r" || name == "lamp_pivot"
+                        || name == "lamp_body")
+                    {
+                        continue;
+                    }
+                    const auto source = blend.asset->nodeByName.find(name);
+                    if (source != blend.asset->nodeByName.end())
+                    {
+                        blend.from.local[node] = blend.displayed.local[source->second];
+                    }
+                }
+            }
+            blend.startedAt = m_Game.Time();
+        }
+    }
+    if (visual && blend.startedAt >= 0 && visual->blendSeconds > 0)
+    {
+        const float t = (m_Game.Time() - blend.startedAt) / visual->blendSeconds;
+        if (t < 1)
+        {
+            Models::BlendPose(asset, blend.from, *target, t * t * (3 - 2 * t), blend.composed);
+            target = &blend.composed;
+        }
+        else
+        {
+            blend.startedAt = -1;
+        }
+    }
+    // The simulation thread owns these reusable pose buffers; snapshots copy only the final pose.
+    blend.asset = model.asset;
+    blend.phase = m_CarryPhase;
+    blend.weapon = weapon;
+    blend.moving = walking;
+    blend.displayed = *target;
+    return blend.displayed;
+}
+
+const Models::Pose& PlayerActor::FallbackBackCarryPose(const Models::ModelInstance& model,
+                                                       const Models::Pose& pose)
 {
     if (!running || model.asset->animationByName.count("HERO_RunBackCarry"))
     {

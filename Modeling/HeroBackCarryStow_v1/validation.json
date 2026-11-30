@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-27",
+  "date": "2026-11-30",
   "all_checks_passed": true,
   "checks": {
     "eight_transfers_and_one_unchanged_shared_run": true,
@@ -26,8 +26,8 @@
       "bones": 33,
       "stow": "HERO_StowToRun_Staff",
       "unchanged_run": "HERO_RunBackCarry",
-      "initial_held_weapon_skin_matrix_error": 3.6517660728652146e-07,
-      "initial_body_matrix_error": 2.3622629471714663e-06
+      "initial_held_weapon_skin_matrix_error": 7.586537550396955e-07,
+      "initial_body_matrix_error": 2.3808051815821117e-06
     },
     "equipped/hero_bow_stow_to_run.glb": {
       "meshes": 26,
@@ -35,8 +35,8 @@
       "bones": 33,
       "stow": "HERO_StowToRun_Bow",
       "unchanged_run": "HERO_RunBackCarry",
-      "initial_held_weapon_skin_matrix_error": 6.091361559601438e-07,
-      "initial_body_matrix_error": 2.1675524481438005e-06
+      "initial_held_weapon_skin_matrix_error": 8.48167725220339e-07,
+      "initial_body_matrix_error": 2.16391399853116e-06
     },
     "equipped/hero_mace_stow_to_run.glb": {
       "meshes": 25,
@@ -44,8 +44,8 @@
       "bones": 33,
       "stow": "HERO_StowToRun_Mace",
       "unchanged_run": "HERO_RunBackCarry",
-      "initial_held_weapon_skin_matrix_error": 6.716725804434276e-07,
-      "initial_body_matrix_error": 2.4316459619070223e-06
+      "initial_held_weapon_skin_matrix_error": 5.123846133492371e-07,
+      "initial_body_matrix_error": 2.4061645631322187e-06
     },
     "equipped/hero_axe_stow_to_run.glb": {
       "meshes": 25,
@@ -53,8 +53,8 @@
       "bones": 33,
       "stow": "HERO_StowToRun_Axe",
       "unchanged_run": "HERO_RunBackCarry",
-      "initial_held_weapon_skin_matrix_error": 7.602588042443514e-07,
-      "initial_body_matrix_error": 2.501763414472796e-06
+      "initial_held_weapon_skin_matrix_error": 7.59132003147478e-07,
+      "initial_body_matrix_error": 2.4914857029301004e-06
     },
     "equipped/hero_warhammer_stow_to_run.glb": {
       "meshes": 25,
@@ -62,8 +62,8 @@
       "bones": 33,
       "stow": "HERO_StowToRun_Hammer",
       "unchanged_run": "HERO_RunBackCarry",
-      "initial_held_weapon_skin_matrix_error": 4.328164896483244e-07,
-      "initial_body_matrix_error": 2.40360334712039e-06
+      "initial_held_weapon_skin_matrix_error": 4.329633086497253e-07,
+      "initial_body_matrix_error": 2.403518969661556e-06
     },
     "equipped/hero_spear_stow_to_run.glb": {
       "meshes": 25,
@@ -71,8 +71,8 @@
       "bones": 33,
       "stow": "HERO_StowToRun_Spear",
       "unchanged_run": "HERO_RunBackCarry",
-      "initial_held_weapon_skin_matrix_error": 7.839992251448136e-07,
-      "initial_body_matrix_error": 2.6835719891795167e-06
+      "initial_held_weapon_skin_matrix_error": 7.613724923860588e-07,
+      "initial_body_matrix_error": 2.6868329610825475e-06
     },
     "equipped/hero_dagger_stow_to_run.glb": {
       "meshes": 25,
@@ -80,8 +80,8 @@
       "bones": 33,
       "stow": "HERO_StowToRun_Dagger",
       "unchanged_run": "HERO_RunBackCarry",
-      "initial_held_weapon_skin_matrix_error": 4.458801369788823e-07,
-      "initial_body_matrix_error": 2.843526374713079e-06
+      "initial_held_weapon_skin_matrix_error": 3.3088169593131767e-07,
+      "initial_body_matrix_error": 2.8512652431161498e-06
     }
   }
 }

@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 P = Path(__file__).resolve().parents[1]
-for name in ('validation.json', 'playback_validation.json', 'arm_quality_validation.json'):
+for name in ('validation.json', 'playback_validation.json', 'arm_quality_validation.json', 'native_validation.json'):
     assert json.loads((P / name).read_text('utf-8'))['all_checks_passed'], name
 catalog = json.loads((P / 'animation_catalog.json').read_text('utf-8'))
 assert len(catalog['clips']) == 8
@@ -18,7 +18,7 @@ for source in catalog['sources']:
 files = sorted(path for path in P.rglob('*') if path.is_file()
     and path.suffix in ('.blend', '.glb', '.json', '.md', '.py', '.png', '.jpg', '.gif')
     and path.name != 'delivery_files.json' and not path.name.startswith('playback_validation_')
-    and not any(part in ('_frames', '__pycache__', 'revisions') for part in path.parts))
+    and not any(part in ('_frames', '_frames_front', '__pycache__', 'revisions') for part in path.parts))
 manifest = dict(date=catalog['date'], files=[dict(path=path.relative_to(P).as_posix(), bytes=path.stat().st_size,
     sha256=hashlib.sha256(path.read_bytes()).hexdigest()) for path in files])
 (P / 'delivery_files.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')

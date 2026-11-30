@@ -148,6 +148,22 @@ for clip, variant in zip(catalog['clips'], catalog['variants']):
     sample(scene, 79)
     velocity = max(max(abs(before[b.name][row][column] - b.matrix[row][column]) for row in range(4) for column in range(4)) for b in rig.pose.bones)
     activate(rig, clip['name'])
+    sample(scene, 0)
+    first_feet = {side: rig.pose.bones['foot_' + side].head.copy() for side in ('l', 'r')}
+    early_motion = {}
+    for time in (.05, .10, .20):
+        sample(scene, time * catalog['fps'])
+        early_motion[str(time)] = max((rig.pose.bones['foot_' + side].head - first_feet[side]).length for side in ('l', 'r'))
+    lower_bones = ['hips'] + [prefix + side for prefix in ('thigh_', 'shin_', 'foot_', 'toe_') for side in ('l', 'r')]
+    gait_error = 0
+    for time in (.35, .55):
+        activate(rig, clip['name'])
+        sample(scene, time * catalog['fps'])
+        moving = {name: rig.pose.bones[name].matrix.copy() for name in lower_bones}
+        activate(rig, catalog['next_run']['name'])
+        sample(scene, ((time - clip['duration_seconds']) * catalog['fps']) % 80)
+        gait_error = max(gait_error, max(max(abs(moving[name][r][c] - rig.pose.bones[name].matrix[r][c]) for r in range(4) for c in range(4)) for name in lower_bones))
+    activate(rig, clip['name'])
     sample(scene, count * clip['overhead_phase'])
     hood = next(o for o in meshes if o.name.startswith('HERO_HEADGEAR_'))
     glove = next(o for o in meshes if o.name.startswith('HERO_HAND_' + primary.upper()))
@@ -172,7 +188,8 @@ for clip, variant in zip(catalog['clips'], catalog['variants']):
         forearm_hand_head_torso_surface_intersections=arm_intersections,
         overhead_glove_above_hood_m=glove_top - hood_top, overhead_elbow_rise_m=elbow_rise,
         downward_insertion_travel_m=insertion_distance, insertion_sideways_error_m=insertion_sideways,
-        authored_insertion_stroke_m=clip['insertion_stroke_m'])
+        authored_insertion_stroke_m=clip['insertion_stroke_m'],
+        startup_foot_displacement_m=early_motion, early_running_lower_body_matrix_error=gait_error)
     reports[kind] = report
     print('REVIEW', kind, json.dumps(report), flush=True)
     if render:
@@ -182,7 +199,7 @@ for clip, variant in zip(catalog['clips'], catalog['variants']):
             camera.data.ortho_scale = 3.9
         view(camera, target, primary)
         activate(rig, clip['name'])
-        poses = [('withdraw', .88)] if withdraw_only else [('held', 0), ('raise', clip['overhead_phase']), ('behind', .56), ('insert', clip['insertion_start_phase']), ('mounted', clip['insertion_end_phase']), ('withdraw', .88), ('run', 1)]
+        poses = [('withdraw', .88)] if withdraw_only else [('held', 0), ('start', .10 / clip['duration_seconds']), ('raise', clip['overhead_phase']), ('behind', .56), ('insert', clip['insertion_start_phase']), ('mounted', clip['insertion_end_phase']), ('withdraw', .88), ('run', 1)]
         for label, phase in poses:
             sample(scene, count * phase)
             scene.render.filepath = str(P / 'previews' / (kind + '_' + label + '.png'))
@@ -203,12 +220,23 @@ for clip, variant in zip(catalog['clips'], catalog['variants']):
                     sample(scene, (time - clip['duration_seconds']) * catalog['fps'])
                 scene.render.filepath = str(folder / f'{i:03d}.png')
                 bpy.ops.render.render(write_still=True)
+                if kind == 'longsword' and 'dual' in sys.argv:
+                    front = P / 'previews/_frames_front' / kind
+                    front.mkdir(parents=True, exist_ok=True)
+                    original_camera = camera.matrix_world.copy()
+                    camera.location = (-5, -4.2, 2.8)
+                    camera.rotation_euler = (target - camera.location).to_track_quat('-Z', 'Y').to_euler()
+                    scene.render.filepath = str(front / f'{i:03d}.png')
+                    bpy.ops.render.render(write_still=True)
+                    camera.matrix_world = original_camera
 
 passed = all(r['maximum_primary_grip_gap_m'] < .003 and r['maximum_limb_joint_gap_m'] < .001 and
     r['minimum_boot_height_m'] > -.003 and r['minimum_weapon_height_m'] > .015 and
     r['next_run_endpoint_matrix_error'] < .00002 and r['next_run_previous_frame_matrix_error'] < .00002 and
     r['overhead_glove_above_hood_m'] > .015 and r['overhead_elbow_rise_m'] > .12 and
     r['downward_insertion_travel_m'] > .9 * r['authored_insertion_stroke_m'] and r['insertion_sideways_error_m'] < .004 and
+    r['startup_foot_displacement_m']['0.1'] > .02 and r['startup_foot_displacement_m']['0.2'] > .06 and
+    r['early_running_lower_body_matrix_error'] < .00015 and
     not r['weapon_body_surface_intersections_at_61_phases'] and
     not r['forearm_hand_head_torso_surface_intersections'] for r in reports.values())
 output = dict(date=catalog['date'], all_checks_passed=passed, variants=reports,

@@ -3,6 +3,7 @@ import bpy
 import hashlib
 import json
 import math
+import runpy
 from pathlib import Path
 from mathutils import Matrix, Quaternion, Vector
 
@@ -222,13 +223,27 @@ slides = dict(staff=.34, spear=.58)
 clips = []
 actions = {}
 metrics = {}
+MOVE_FULL_SPEED = .30
+GAIT_SETTLED = .32
 
-def legs(start_world, run_world, phase):
+def movement_clock(time):
+    if time >= MOVE_FULL_SPEED:
+        return time - MOVE_FULL_SPEED / 2
+    phase = max(0, time / MOVE_FULL_SPEED)
+    return MOVE_FULL_SPEED * (phase ** 3 - .5 * phase ** 4)
+
+def gait_clock(time, duration):
+    return movement_clock(time) - movement_clock(duration)
+
+def legs(start_world, run_world, time, lead_side):
+    if time >= GAIT_SETTLED:
+        return
     targets = {}
-    for side, begin, finish in [('l', .48, .85), ('r', .61, .92)]:
-        weight = ease((phase - begin) / (finish - begin))
+    for side in ('l', 'r'):
+        begin = 0 if side == lead_side else .08
+        weight = ease((time - begin) / .24)
         foot = blend_matrix(start_world['foot_' + side], run_world['foot_' + side], weight)
-        foot.translation.z += .075 * math.sin(math.pi * weight)
+        foot.translation.z += .045 * math.sin(math.pi * weight)
         boot = bpy.data.objects['HERO_FOOT_' + side.upper() + '_00_TravelBoot']
         skin = foot @ rest['foot_' + side].inverted()
         lowest = min((skin @ v.co).z for v in boot.data.vertices)
@@ -273,6 +288,8 @@ for variant in catalog['variants']:
     adjustment = Matrix(variant['mesh_bind_adjustment_blender'])
     pose_basis(starts[kind])
     initial = {b.name: b.matrix.copy() for b in rig.pose.bones}
+    pose_basis(run_pose(gait_clock(.18, duration)))
+    lead_side = max(('l', 'r'), key=lambda foot_side: rig.pose.bones['foot_' + foot_side].head.z)
     arm_frames = {name: initial[name].to_quaternion() for name in rest if name.startswith(('upper_arm_', 'forearm_', 'hand_'))}
     arm_bends = {}
     for arm_side in ('l', 'r'):
@@ -303,11 +320,14 @@ for variant in catalog['variants']:
     insertion_axis = Quaternion(catalog['back_mount_blender_rest']['quaternion']) @ Vector((0, 0, 1))
     above_socket = end_grip.copy()
     above_socket.translation += insertion_axis * insertion_stroke
+    if kind in ('warhammer', 'mace'):
+        clearance_tilt = 15 if kind == 'warhammer' else 10
+        above_socket = transform(above_socket.translation, Quaternion((0, 1, 0), math.radians(clearance_tilt)) @ end_q)
     overhead_point = Vector((sign * .25, -.055, 2.0))
     keys = [(0, start_local), (.10, start_local),
         (.28, transform(Vector((sign * width, -.29, 1.50)), side_q)),
         (.44, transform(overhead_point, side_q if kind == 'bow' else end_q)),
-        (.56, transform(Vector((sign * .31, .30, 1.84)), side_q if kind == 'bow' else end_q)),
+        (.56, transform(Vector((sign * .31, .40, 1.84)), side_q if kind == 'bow' else end_q)),
         (.64, above_socket), (.78, end_grip), (1, end_grip)]
     support_relative = start_s.inverted() @ initial['hand_' + opposite]
     primary_relative = start_s.inverted() @ initial['hand_' + side]
@@ -330,19 +350,16 @@ for variant in catalog['variants']:
     for i in range(steps + 1):
         u = i / steps
         t = i / FPS
-        running = run_pose(t - duration)
+        running = run_pose(gait_clock(t, duration))
         pose_basis(running)
         run_world = {b.name: b.matrix.copy() for b in rig.pose.bones}
         if u >= .98:
             samples.append({b.name: b.matrix_basis.copy() for b in rig.pose.bones})
             continue
-        weight = ease((u - .50) / .36)
+        weight = ease(t / .24)
         values = {name: blend_matrix(starts[kind][name], running[name], weight) for name in rest}
         pose_basis(values)
-        hips = rig.pose.bones['hips'].matrix.copy()
-        hips.translation.z -= .025 * math.sin(math.pi * u) ** 2 * (1 - ease((u - .76) / .12))
-        world('hips', hips)
-        legs(initial, run_world, u)
+        legs(initial, run_world, t, lead_side)
         chest = rig.pose.bones['chest'].matrix @ rest['chest'].inverted()
         hip = rig.pose.bones['hips'].matrix @ rest['hips'].inverted()
         elevation = ease((u - .18) / .22) * (1 - ease((u - .64) / .14))
@@ -352,7 +369,7 @@ for variant in catalog['variants']:
         world(clavicle_name, transform(clavicle.translation, lift @ clavicle.to_quaternion()))
         run_chest = run_world['chest'] @ rest['chest'].inverted()
         run_targets = {name: chest @ run_chest.inverted() @ run_world[name] for name in arm_frames}
-        neutral_weight = ease((u - .53) / .28)
+        neutral_weight = ease(t / .24)
         run_free = {}
         run_poles = {}
         for arm_side in ('l', 'r'):
@@ -429,7 +446,7 @@ for variant in catalog['variants']:
                 matrix = rig.pose.bones[name].matrix.copy()
                 abduction, sweep = .25, 0
                 if arm_side == side:
-                    abduction, sweep = {'staff': (.52, .65), 'mace': (.44, .40), 'spear': (.35, .10)}.get(kind, (.25, 0))
+                    abduction, sweep = {'staff': (.52, .65), 'mace': (.44, .40), 'spear': (.55, .10)}.get(kind, (.25, 0))
                 arc = math.sin(math.pi * amount)
                 outward = Quaternion(chest.to_quaternion() @ Vector((0, 0, 1)), -arm_sign * sweep * arc) @ Quaternion(chest.to_quaternion() @ Vector((0, 1, 0)), -arm_sign * abduction * arc)
                 world(name, transform(matrix.translation, outward @ matrix.to_quaternion()))
@@ -461,13 +478,16 @@ for variant in catalog['variants']:
                 for fcurve in bag.fcurves:
                     for point in fcurve.keyframe_points:
                         point.interpolation = 'LINEAR'
-    events = [dict(name='weapon_overhead', time_seconds=.44 * duration),
+    events = [dict(name='movement_start', time_seconds=0.0),
+              dict(name='movement_full_speed', time_seconds=MOVE_FULL_SPEED),
+              dict(name='weapon_overhead', time_seconds=.44 * duration),
               dict(name='back_insertion_start', time_seconds=.64 * duration),
               dict(name='weapon_back_attach', time_seconds=.78 * duration),
               dict(name='hands_release', time_seconds=.81 * duration),
               dict(name='run_enter', time_seconds=.98 * duration)]
     if one_handed:
-        events.insert(0, dict(name='lamp_belt_attach', time_seconds=.25 * duration))
+        events.append(dict(name='lamp_belt_attach', time_seconds=.25 * duration))
+    events.sort(key=lambda event: event['time_seconds'])
     for event in events:
         event['frame'] = 1 + round(event['time_seconds'] * FPS)
         action.pose_markers.new(event['name']).frame = event['frame']
@@ -485,6 +505,10 @@ for variant in catalog['variants']:
         primary_hand_grip_rest_blender=list(grip_marker_rest),
         primary_release_end_seconds=.98 * duration,
         lamp_initial_state='held' if one_handed else 'belt',
+        locomotion_start_seconds=0.0, locomotion_full_speed_seconds=MOVE_FULL_SPEED,
+        locomotion_full_gait_seconds=GAIT_SETTLED, startup_lead_foot=lead_side,
+        movement_speed_curve=[dict(time_seconds=second, normalized_run_speed=ease(second / MOVE_FULL_SPEED))
+            for second in (0.0, .05, .10, .15, .20, .25, .30)],
         file='equipped/hero_' + kind + '_stow_to_run.glb'))
     metrics[kind] = dict(maximum_authored_reach_excess_m=worst_reach)
     print('BAKED', clip_name, duration, 'reach', worst_reach, flush=True)
@@ -520,6 +544,8 @@ for variant, clip in zip(catalog['variants'], clips):
     export(clip['file'], body + [bpy.data.objects[name] for name in variant['weapon_parts']])
 tracks([*actions.values(), run_action])
 export('hero_stow_to_run_animation_library.glb', [])
+library_tools = runpy.run_path(str(P / 'scripts/sync_animation_library.py'))
+library_tools['sync'](P, clips, run_action.name)
 for a in list(bpy.data.actions):
     if a not in set(actions.values()) | {run_action}:
         bpy.data.actions.remove(a)
@@ -536,8 +562,8 @@ for obj in bpy.data.objects:
 bpy.ops.wm.save_as_mainfile(filepath=str(P / 'hero_stow_to_run_v1.blend'))
 sources = [RUN / catalog['native_file'], RUN / 'animation_catalog.json', source_blend]
 sources += [RUN / v['file'] for v in catalog['variants']]
-result = dict(schema_version=1, date='2026-11-27', asset_id='HERO_BackCarryStow_v1',
-    animation_revision='20261127_overhead_back_insertion',
+result = dict(schema_version=1, date='2026-11-30', asset_id='HERO_BackCarryStow_v1',
+    animation_revision='20261130_running_overhead_stow',
     rig=rig.name, bone_count=33, fps=FPS, library_file='hero_stow_to_run_animation_library.glb',
     native_file='hero_stow_to_run_v1.blend', clips=clips, next_run=catalog['clip'],
     run_source='../HeroBackCarryRun_v1/animation_catalog.json',
@@ -548,6 +574,7 @@ result = dict(schema_version=1, date='2026-11-27', asset_id='HERO_BackCarryStow_
         mesh='Use the same adjusted equipment meshes throughout stow and run. Do not swap to the normal held bind at stow start.',
         next='At clip end continue HERO_RunBackCarry from time zero; complete end poses match.',
         locomotion='One shared run loop; eight weapon-specific transfers, no directional variants.',
+        movement='Start actor movement at movement_start and reach running speed at movement_full_speed. hands_release and run_enter describe the upper-body transfer, not the movement gate.',
         scope='Normal hero; corrupted weapon-fused arms are a separate appearance.'),
     authoring_metrics=metrics,
     sources=[dict(path=str(path.relative_to(BASE)), sha256=hashlib.sha256(path.read_bytes()).hexdigest()) for path in sources])

@@ -92,7 +92,9 @@ for clip, variant in zip(catalog['clips'], catalog['variants']):
     assert body_error < .0001, (kind, 'initial body pose', body_error,
         sorted(((name, float(np.max(abs(pose[name] - source_pose[name])))) for name in bone_names if name not in excluded),
                key=lambda row: row[1], reverse=True)[:5])
-    assert all(0 < event['time_seconds'] < clip['duration_seconds'] for event in clip['events'])
+    assert all(0 <= event['time_seconds'] < clip['duration_seconds'] for event in clip['events'])
+    assert {event['name']: event['time_seconds'] for event in clip['events']}['movement_start'] == 0
+    assert clip['locomotion_full_speed_seconds'] <= .30
     files[clip['file']] = dict(meshes=len(meshes), triangles=triangles, bones=33,
         stow=clip['name'], unchanged_run=catalog['next_run']['name'],
         initial_held_weapon_skin_matrix_error=initial_error, initial_body_matrix_error=body_error)
@@ -104,7 +106,8 @@ for clip in catalog['clips']:
     current = channels(doc, binary, clip['name'])
     before = channels(equipped, equipped_bin, clip['name'])
     for key in before:
-        assert all(np.array_equal(a, b) for a, b in zip(current[key][:2], before[key][:2]))
+        assert all(np.array_equal(a, b) for a, b in zip(current[key][:2], before[key][:2])), (
+            clip['weapon_kind'], key, [float(np.max(abs(a - b))) for a, b in zip(current[key][:2], before[key][:2])])
 for source_file in catalog['sources']:
     assert hashlib.sha256((BASE / source_file['path']).read_bytes()).hexdigest() == source_file['sha256']
 checks.update(eight_transfers_and_one_unchanged_shared_run=True, all_mesh_geometry_shared_with_back_run=True,

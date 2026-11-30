@@ -586,24 +586,99 @@ void Models::ModelLibrary::LoadHeroBackCarry(const std::filesystem::path& folder
             visual.duration = configure(entry, false);
             visual.runDuration = configure(runCatalog.at("clip"), true);
             visual.movementStart = -1;
-            visual.runEnter = -1;
+            visual.movementFullSpeed = -1;
             for (const auto& event :
                  asset->animations.at(asset->animationByName.at(visual.stow)).events)
             {
-                if (event.name == "hands_release")
+                if (event.name == "movement_start")
                 {
                     visual.movementStart = event.time;
                 }
-                else if (event.name == "run_enter")
+                else if (event.name == "movement_full_speed")
                 {
-                    visual.runEnter = event.time;
+                    visual.movementFullSpeed = event.time;
                 }
             }
-            if (visual.movementStart < 0 || visual.runEnter <= visual.movementStart
-                || visual.runEnter > visual.duration)
+            if (visual.movementStart < 0 || visual.movementFullSpeed <= visual.movementStart
+                || visual.movementFullSpeed > visual.duration)
             {
                 throw std::runtime_error("Invalid back-carry movement markers: " + key);
             }
+            for (const auto& point : entry.at("movement_speed_curve"))
+            {
+                HeroBackCarryVisual::SpeedKey sample;
+                sample.time = point.at("time_seconds");
+                sample.weight = point.at("normalized_run_speed");
+                if (!std::isfinite(sample.time) || !std::isfinite(sample.weight) || sample.time < 0
+                    || sample.time > visual.duration || sample.weight < 0 || sample.weight > 1
+                    || (!visual.movementCurve.empty()
+                        && (sample.time <= visual.movementCurve.back().time
+                            || sample.weight < visual.movementCurve.back().weight)))
+                {
+                    throw std::runtime_error("Invalid back-carry speed curve: " + key);
+                }
+                visual.movementCurve.push_back(sample);
+            }
+            if (visual.movementCurve.size() < 2
+                || std::abs(visual.movementCurve.front().time - visual.movementStart) > .001f
+                || visual.movementCurve.front().weight != 0
+                || std::abs(visual.movementCurve.back().time - visual.movementFullSpeed) > .001f
+                || visual.movementCurve.back().weight != 1)
+            {
+                throw std::runtime_error("Incomplete back-carry speed curve: " + key);
+            }
+            // Only the upper body reverses when drawing. Reuse forward locomotion below the spine.
+            for (const char* name : {"root",
+                                     "hips",
+                                     "skirt_back",
+                                     "skirt_front",
+                                     "skirt_l",
+                                     "skirt_r",
+                                     "tail",
+                                     "tail_tip",
+                                     "thigh_l",
+                                     "shin_l",
+                                     "foot_l",
+                                     "toe_l",
+                                     "thigh_r",
+                                     "shin_r",
+                                     "foot_r",
+                                     "toe_r"})
+            {
+                visual.lowerBody.push_back(asset->nodeByName.at(name));
+            }
+            const auto importGait = [&](const char* name, const char* target)
+            {
+                auto clip = equipped.asset->animations.at(equipped.asset->animationByName.at(name));
+                clip.name = target;
+                clip.events.clear();
+                clip.loop = true;
+                clip.channels.erase(
+                    std::remove_if(clip.channels.begin(),
+                                   clip.channels.end(),
+                                   [&](const Channel& channel)
+                                   {
+                                       const auto node = asset->nodeByName.find(
+                                           equipped.asset->nodes.at(channel.node).name);
+                                       return node == asset->nodeByName.end()
+                                              || std::find(visual.lowerBody.begin(),
+                                                           visual.lowerBody.end(),
+                                                           node->second)
+                                                     == visual.lowerBody.end();
+                                   }),
+                    clip.channels.end());
+                for (auto& channel : clip.channels)
+                {
+                    channel.node =
+                        asset->nodeByName.at(equipped.asset->nodes.at(channel.node).name);
+                }
+                const int index = int(asset->animations.size());
+                asset->animationByName.emplace(clip.name, index);
+                asset->animations.push_back(std::move(clip));
+                return index;
+            };
+            visual.walk = importGait("HERO_Walk", "HERO_BackCarryWalk");
+            visual.idle = importGait("HERO_Idle", "HERO_BackCarryIdle");
             if (asset->pointLights.empty() && asset->nodeByName.count("lamp_body"))
             {
                 for (auto light : m_Hero.asset->pointLights)
@@ -627,6 +702,8 @@ void Models::ModelLibrary::LoadHeroBackCarry(const std::filesystem::path& folder
             std::cout << "[HeroBackCarry] weapon=" << key
                       << " parts=" << visuals.at(key).model.nodes.size()
                       << " stowSeconds=" << visuals.at(key).duration
+                      << " accelerationSeconds=" << visuals.at(key).movementFullSpeed
+                      << " speedKeys=" << visuals.at(key).movementCurve.size()
                       << " runSeconds=" << visuals.at(key).runDuration << '\n';
         }
         if (visuals.size() != HeroWeapons.size())
@@ -639,6 +716,32 @@ void Models::ModelLibrary::LoadHeroBackCarry(const std::filesystem::path& folder
     {
         std::cerr << "[HeroBackCarry] unavailable: " << error.what() << '\n';
     }
+}
+
+float Models::HeroBackCarryVisual::MovementWeight(float seconds) const
+{
+    if (movementCurve.empty())
+    {
+        return 0;
+    }
+    const auto next = std::upper_bound(movementCurve.begin(),
+                                       movementCurve.end(),
+                                       seconds,
+                                       [](float time, const SpeedKey& key)
+                                       {
+                                           return time < key.time;
+                                       });
+    if (next == movementCurve.begin())
+    {
+        return next->weight;
+    }
+    if (next == movementCurve.end())
+    {
+        return movementCurve.back().weight;
+    }
+    const auto& previous = *(next - 1);
+    const float t = (seconds - previous.time) / (next->time - previous.time);
+    return previous.weight + (next->weight - previous.weight) * t;
 }
 
 const Models::Animation* Models::ModelLibrary::HeroWeaponSkill(const HeroWeapon& weapon) const

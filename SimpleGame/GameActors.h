@@ -157,11 +157,12 @@ private:
     float UpdateBackCarry(float dt, bool sprint);
     const Models::Pose& ModelRenderPose(const Models::ModelInstance& model,
                                         const Models::Pose& pose) override;
+    const Models::Pose& FallbackBackCarryPose(const Models::ModelInstance& model,
+                                              const Models::Pose& pose);
 
     enum class CarryPhase
     {
         Ready,
-        Preparing,
         Stowing,
         Running,
         Drawing
@@ -171,6 +172,25 @@ private:
     float m_CarryTime = 0;
     float m_CarryRunTime = 0;
     int m_CarryWeapon = -1;
+    float m_SprintElapsed = 0;
+    float m_SprintStartScale = 0;
+    float m_LastMoveScale = 0;
+    bool m_SprintRequested = false;
+
+    struct CarryBlend
+    {
+        std::shared_ptr<const Models::Asset> asset;
+        Models::Pose displayed;
+        Models::Pose from;
+        Models::Pose composed;
+        Models::Pose gait;
+        CarryPhase phase = CarryPhase::Ready;
+        int weapon = -1;
+        float startedAt = -1;
+        bool moving = false;
+    };
+
+    CarryBlend m_CarryBlend;
 
     struct BackCarry
     {

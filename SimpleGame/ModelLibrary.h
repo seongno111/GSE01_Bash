@@ -82,6 +82,12 @@ namespace Models
 
     struct HeroBackCarryVisual
     {
+        struct SpeedKey
+        {
+            float time = 0;
+            float weight = 0;
+        };
+
         ModelInstance model;
         std::string stow;
         std::string run;
@@ -89,8 +95,14 @@ namespace Models
         float duration = 0;
         float runDuration = 0;
         float movementStart = 0;
-        float runEnter = 0;
+        float movementFullSpeed = .3f;
         float blendSeconds = .12f;
+        std::vector<SpeedKey> movementCurve;
+        std::vector<int> lowerBody;
+        int walk = -1;
+        int idle = -1;
+
+        float MovementWeight(float seconds) const;
     };
 
     // Main-thread resource service. File I/O happens on load/reload, never on animation advance.
