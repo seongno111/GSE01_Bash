@@ -230,8 +230,8 @@ void NpcWorld::DrawHUD(Renderer& r)
                                            : " / 이동"),
              Gold);
     }
-    line("체력 " + std::to_string(int(v.health)) + "/" + std::to_string(int(v.maxHealth))
-         + " · 금화 " + std::to_string(v.gold));
+    line("Lv." + std::to_string(npc->scalingLevel) + " · 체력 " + std::to_string(int(v.health))
+         + "/" + std::to_string(int(v.maxHealth)) + " · 금화 " + std::to_string(v.gold));
     line("무력 " + std::to_string(int(v.strength)) + " · 성력 " + std::to_string(int(v.holyPower))
          + " · 깨달음 " + std::to_string(int(v.wisdom)));
     line("오염 " + std::to_string(int(v.corruption)) + (v.frenzy ? " / 광폭" : " / 자아 유지"),

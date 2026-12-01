@@ -2,6 +2,7 @@
 #include "SaveData.h"
 #include "HeroWeapons.h"
 #include "Outposts.h"
+#include "LevelScaling.h"
 #include <cmath>
 #include <set>
 #include <stdexcept>
@@ -24,6 +25,8 @@ namespace Saves
                         && std::abs(point.x) <= 100000000 && std::abs(point.y) <= 100000000,
                     "Invalid saved position");
         };
+        require(state.worldScalingLevel >= 1 && state.worldScalingLevel <= GameRules::MaximumLevel,
+                "Invalid saved world scaling level");
         require(state.time >= 0 && std::isfinite(state.time) && state.world.Time >= 0,
                 "Invalid saved world clock");
         require(!state.npcs.empty() && state.npcs.size() < 10000 && !state.enemies.empty()

@@ -77,7 +77,7 @@ function renderResidents() {
     if (!data) return;
     const rows = filteredNpcs();
     $('npcs').innerHTML = rows.map(npc => `<tr class="${selected === npc.id ? 'selected' : ''}">
-        <td><button class="name-button" data-id="${escape(npc.id)}">${escape(npc.name)}</button><small>#${escape(npc.id)} · ${npc.alive ? '생존' : '사망'}</small></td>
+        <td><button class="name-button" data-id="${escape(npc.id)}">${escape(npc.name)}</button><small>Lv.${number(npc.level ?? 1)} · #${escape(npc.id)} · ${npc.alive ? '생존' : '사망'}</small></td>
         <td>${escape(npc.role)}<small>${escape(npc.goal)} · ${escape(npc.alignment?.label || '성향 미수신')}</small></td>
         <td>${escape(villageName(npc.currentVillageId))}<small>${position(npc.position)}</small></td>
         <td>${number(npc.health)} / ${number(npc.maxHealth)}<progress max="${Math.max(1, npc.maxHealth || 1)}" value="${Math.max(0, npc.health || 0)}" aria-label="체력"></progress></td>
@@ -98,6 +98,7 @@ function renderDetail() {
     }
     const candidates = [...npc.candidates].sort((a, b) => b.probability - a.probability);
     $('detail').innerHTML = `<h2>${escape(npc.name)} · ${escape(npc.weapon)}</h2>${stats([
+        ['레벨', number(npc.level ?? 1)],
         ['소속 마을', npc.homeVillageId ? villageName(npc.homeVillageId) : '소속 없음'],
         ['성향 / 점수', npc.alignment ? `${npc.alignment.label} / ${number(npc.alignment.score, 1)}` : '이전 데이터'],
         ['돌봄·토벌 / 불법 폭력', npc.alignment ? `${npc.alignment.careEvents} / ${npc.alignment.violentEvents}` : '—'],
@@ -233,7 +234,7 @@ function renderSnapshot(value) {
     options('event-village', data.villages.map(v => [v.id, v.name]), '<option value="">모든 장소</option><option value="outside">마을 밖</option>');
     const recent = data.schemaVersion >= 2 ? structuredEvents().slice(-5).map(event => `${number(event.time, 1)}초 · ${eventNames[event.type] || event.type} · ${event.text}`) : data.events;
     $('events').innerHTML = [...recent].reverse().map(event => `<li>${escape(event)}</li>`).join('') || '<li>최근 사건 없음</li>';
-    $('monsters').innerHTML = data.monsters.map(m => `<tr><td>${escape(m.name)}<small>${escape(m.id)}</small></td><td>${escape(m.family || m.kind)}<small>${escape(m.state || '')}${m.enraged ? ' · 광폭화' : ''}</small></td><td>${!m.enabled ? '비활성' : m.alive ? '활성' : '사망'}</td><td>${number(m.health)} / ${number(m.maxHealth)}</td><td>${position(m.position)}</td></tr>`).join('');
+    $('monsters').innerHTML = data.monsters.map(m => `<tr><td>${escape(m.name)}<small>Lv.${number(m.level ?? 1)} · ${escape(m.id)}</small></td><td>${escape(m.family || m.kind)}<small>${escape(m.state || '')}${m.enraged ? ' · 광폭화' : ''}</small></td><td>${!m.enabled ? '비활성' : m.alive ? '활성' : '사망'}</td><td>${number(m.health)} / ${number(m.maxHealth)}</td><td>${position(m.position)}</td></tr>`).join('');
     renderResidents();
     renderEvents();
 }

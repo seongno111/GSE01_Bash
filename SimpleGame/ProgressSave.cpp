@@ -2,6 +2,7 @@
 #include "ProgressSave.h"
 #include "Prototype.h"
 #include "HeroWeapons.h"
+#include "LevelScaling.h"
 #include <Windows.h>
 #include <fstream>
 #include <iostream>
@@ -64,6 +65,7 @@ namespace
         CheckNumbers(payload);
         auto state = payload.get<Saves::Snapshot>();
         state.skillCooldown = payload.value("skillCooldown", 0.0f);
+        state.worldScalingLevel = payload.value("worldScalingLevel", 1);
         state.villageQuests = payload.value("villageQuests", std::vector<Quests::Progress>{});
         for (size_t i = 0; i < state.echoes.size(); ++i)
         {
@@ -179,6 +181,7 @@ Saves::Snapshot ProgressSave::Capture(const Prototype& game)
     state.nextEcho = game.m_NextEcho;
     state.player = Saves::Player::Capture(game.m_Player);
     state.skillCooldown = game.m_Player.skillCooldown;
+    state.worldScalingLevel = LevelScaling::ForLevel(game.m_Player.level).level;
     state.villageQuests = game.m_Quests.Entries();
     for (const auto& enemy : game.m_Enemies)
     {
@@ -237,6 +240,8 @@ void ProgressSave::Restore(Prototype& game)
         {
             auto& actor = game.SpawnEnemy(saved.kind);
             saved.Apply(actor);
+            actor.scalingLevel = state.worldScalingLevel;
+            actor.ApplyLevelScaling(game.m_Player.level);
             ids.emplace(saved.actor, actor.Id());
         }
         game.m_GuardianId = ids.at(state.guardian);
@@ -281,6 +286,8 @@ void ProgressSave::Restore(Prototype& game)
                                                      saved.profile,
                                                      saved.home);
             saved.Apply(npc);
+            npc.scalingLevel = state.worldScalingLevel;
+            npc.ApplyLevelScaling(game.m_Player.level);
             npc.mode = npc.vitals.alive ? NpcMode::Daily : NpcMode::Dead;
             npc.execution.phase = NpcPhase::Complete;
             // Replan interrupted actions and paths; never replay an already applied transaction.
@@ -289,6 +296,8 @@ void ProgressSave::Restore(Prototype& game)
             world.m_Actors.push_back(npc.Id());
         }
         world.RestoreProgress(std::move(state.world), ids);
+        game.m_WorldScalingLevel = 0;
+        game.SyncWorldLevel();
         game.m_Scene.CollectGarbage();
         game.Notice(m_FromBackup ? "이전 자동저장 백업에서 진행상황을 복구했습니다."
                                  : "저장된 진행상황을 불러왔습니다. 2분마다 자동저장됩니다.");
@@ -314,6 +323,7 @@ ProgressSave::Write(const std::filesystem::path& path, Saves::Snapshot state, bo
         Saves::Validate(state);
         Json payload = state;
         payload["skillCooldown"] = state.skillCooldown;
+        payload["worldScalingLevel"] = state.worldScalingLevel;
         payload["villageQuests"] = state.villageQuests;
         for (size_t i = 0; i < state.echoes.size(); ++i)
         {

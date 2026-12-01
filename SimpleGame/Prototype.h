@@ -223,6 +223,7 @@ private:
     float WeaponCooldown(int weapon) const;
     void DefeatEnemy(EnemyActor& enemy, bool rewardPlayer = true);
     void AddExperience(int amount);
+    void SyncWorldLevel();
     void AddCombatText(double x, double y, const std::string& text, Color color);
     void CompleteLevelOne();
     float MaxHealth() const;
@@ -302,6 +303,7 @@ private:
     double m_ShrineX = 0;
     double m_ShrineY = 0;
     float m_Time = 0;
+    int m_WorldScalingLevel = 0;
     float m_Zoom = 1.0f;
     float m_MessageTime = 10;
     int m_Width = 1280;

@@ -315,6 +315,7 @@ void Prototype::Update(float dt)
     m_UpdateStats = {};
     const auto updateStart = std::chrono::steady_clock::now();
     InitializeLevelOne();
+    SyncWorldLevel();
     m_Time += dt;
     m_FireVfx.Update(dt);
     if (m_WeaponShopOpen && (!NearBlacksmith() || m_Player.health <= 0))

@@ -464,6 +464,9 @@ namespace Saves
         std::uint64_t nextEcho = 1;
         Player player;
         float skillCooldown = 0;
+        // Actual stat values in this snapshot already include this level's multipliers.
+        // Missing in pre-scaling v1 saves, whose actor stats are level-one values.
+        int worldScalingLevel = 1;
         std::vector<Enemy> enemies;
         std::vector<Echo> echoes;
         std::vector<Loot> loot;

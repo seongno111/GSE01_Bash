@@ -2,6 +2,7 @@
 #include "Prototype.h"
 #include "GameRules.h"
 #include "NpcWorld.h"
+#include "LevelScaling.h"
 
 #include <algorithm>
 #include <cmath>
@@ -28,6 +29,38 @@ EnemyActor::EnemyActor(Prototype& game, MonsterKind species)
     speed = stats.moveSpeed;
     experience = stats.experience;
     specialCooldown = stats.specialCooldown * .5f;
+    ApplyLevelScaling(m_Game.Player().level);
+}
+
+void EnemyActor::ApplyLevelScaling(int playerLevel)
+{
+    const auto next = LevelScaling::ForLevel(playerLevel);
+    if (scalingLevel == next.level)
+    {
+        return;
+    }
+    const auto previous = LevelScaling::ForLevel(scalingLevel);
+    LevelScaling::RescaleHealth(health, maxHealth, next.health / previous.health);
+    damage *= next.damage / previous.damage;
+    experience = static_cast<int>(std::lround(Definition().experience * next.experience));
+    scalingLevel = next.level;
+}
+
+float EnemyActor::Armor() const
+{
+    return Definition().armor * LevelScaling::ForLevel(scalingLevel).armor;
+}
+
+float EnemyActor::DamageMultiplier() const
+{
+    return LevelScaling::ForLevel(scalingLevel).damage;
+}
+
+float EnemyActor::SpecialPower() const
+{
+    const auto scale = LevelScaling::ForLevel(scalingLevel);
+    return Definition().specialDamage
+           * (Definition().ability == MonsterAbility::Mend ? scale.health : scale.damage);
 }
 
 void EnemyActor::Update(float dt)
@@ -142,7 +175,7 @@ void EnemyActor::Update(float dt)
                                                     enemy.WorldY(),
                                                     std::cos(angle),
                                                     std::sin(angle),
-                                                    enraged ? 18.0f : 14.0f,
+                                                    (enraged ? 18.0f : 14.0f) * DamageMultiplier(),
                                                     8.0f,
                                                     true);
                 }
@@ -279,7 +312,7 @@ void EnemyActor::DrawOverlay(Renderer& r)
     const auto* model = m_Game.ModelAssets().MonsterSpecies(enemy.Definition().modelKey);
     const float height =
         (std::max)(enemy.Definition().visualHeight, model ? model->height * 40 : 0.0f) + 24;
-    const std::string name = enemy.Definition().name;
+    const std::string name = "Lv." + std::to_string(scalingLevel) + " " + enemy.Definition().name;
     r.Text(p.x - r.TextWidth(name, 1.0f) * 0.5f, p.y - height * m_Game.m_Zoom, name, text, 1.0f);
     r.Rect(p.x - 24 * m_Game.m_Zoom,
            p.y - (height - 17) * m_Game.m_Zoom,

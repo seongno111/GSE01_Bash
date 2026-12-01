@@ -235,6 +235,7 @@ class NpcActor final : public GameActor
 public:
 
     NpcActor(Prototype& game, NpcWorld& world, NpcProfile profile, WorldPoint home);
+    void ApplyLevelScaling(int playerLevel);
     bool DrawNpcModel(Renderer& renderer);
     void Update(float dt) override;
     void Draw(Renderer& renderer) override;
@@ -253,6 +254,7 @@ public:
     NpcProfile profile;
     NpcVitals vitals;
     NpcBirthStats birth{};
+    int scalingLevel = 1;
     NpcMission mission;
     double nextMigration = 45;
     unsigned migrations = 0;

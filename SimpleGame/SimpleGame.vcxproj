@@ -182,6 +182,7 @@
     <ClInclude Include="GameActors.h" />
     <ClInclude Include="UnitAnimation.h" />
     <ClInclude Include="GameRules.h" />
+    <ClInclude Include="LevelScaling.h" />
     <ClInclude Include="Prototype.h" />
     <ClInclude Include="WorldNavigation.h" />
     <ClInclude Include="PostProcessing.h" />

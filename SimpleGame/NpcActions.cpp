@@ -2,6 +2,7 @@
 #include "NpcWorld.h"
 #include "Prototype.h"
 #include "GameRules.h"
+#include "LevelScaling.h"
 #include <algorithm>
 #include <cmath>
 
@@ -381,7 +382,9 @@ bool NpcWorld::Apply(NpcActor& npc)
         {
             v.holyPower -= 8;
         }
-        health = (std::min)(maximum, health + 32);
+        const auto healingScale =
+            LevelScaling::ForLevel(patient ? patient->scalingLevel : m_Game.Player().level);
+        health = (std::min)(maximum, health + 32 * healingScale.health);
         if (canCleanse)
         {
             patient->vitals.corruption = (std::max)(0.0f, patient->vitals.corruption - 8);
@@ -488,7 +491,8 @@ bool NpcWorld::Apply(NpcActor& npc)
         break;
     case NpcAction::Rest:
         v.fatigue = (std::max)(0.0f, v.fatigue - 0.3f);
-        v.health = (std::min)(v.maxHealth, v.health + 15);
+        v.health = (std::min)(v.maxHealth,
+                              v.health + 15 * LevelScaling::ForLevel(npc.scalingLevel).health);
         npc.lastResult = "휴식으로 체력과 피로를 회복했다";
         break;
     case NpcAction::Eat:
@@ -505,11 +509,14 @@ bool NpcWorld::Apply(NpcActor& npc)
         npc.lastResult = "기도로 성력이 자랐다";
         break;
     case NpcAction::Train:
-        v.strength = (std::min)(35.0f, v.strength + 0.6f);
-        v.maxHealth = (std::min)(180.0f, v.maxHealth + 0.5f);
+    {
+        const auto scale = LevelScaling::ForLevel(npc.scalingLevel);
+        v.strength = (std::min)(35 * scale.damage, v.strength + .6f * scale.damage);
+        v.maxHealth = (std::min)(180 * scale.health, v.maxHealth + .5f * scale.health);
         v.fatigue = (std::min)(1.0f, v.fatigue + 0.12f);
         npc.lastResult = "훈련으로 무력과 최대 체력이 자랐다";
         break;
+    }
     case NpcAction::Reflect:
         v.wisdom = (std::min)(100.0f, v.wisdom + 1);
         v.morale = (std::min)(1.0f, v.morale + 0.1f);
@@ -712,7 +719,9 @@ void NpcWorld::Damage(NpcEntity attacker, NpcEntity target, float amount, bool r
                     VillageIncident(source->profile.village, size_t(village), 2);
                 }
                 ++source->vitals.goods;
-                source->vitals.strength = (std::min)(35.0f, source->vitals.strength + 0.3f);
+                const auto scale = LevelScaling::ForLevel(source->scalingLevel);
+                source->vitals.strength =
+                    (std::min)(35 * scale.damage, source->vitals.strength + .3f * scale.damage);
                 Event(source->profile.name + "가 토벌 전리품을 얻었다");
             }
         }

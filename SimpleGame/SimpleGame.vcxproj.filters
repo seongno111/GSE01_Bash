@@ -22,6 +22,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="MonsterDefinitions.h"><Filter>헤더 파일</Filter></ClInclude>
+    <ClInclude Include="LevelScaling.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="ModelAsset.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="ModelLibrary.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="WorldTerrain.h"><Filter>헤더 파일</Filter></ClInclude>

@@ -3,6 +3,7 @@
 #include "Prototype.h"
 #include "Outposts.h"
 #include "GameRules.h"
+#include "LevelScaling.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -252,7 +253,9 @@ bool NpcWorld::UpdateOutpostEnemy(EnemyActor& enemy, float dt)
     if (!target && enemy.raidVillage < 0
         && Length(enemy.WorldX() - enemy.homeX, enemy.WorldY() - enemy.homeY) < 3)
     {
-        enemy.health = (std::min)(enemy.maxHealth, enemy.health + dt * 2);
+        enemy.health =
+            (std::min)(enemy.maxHealth,
+                       enemy.health + dt * 2 * LevelScaling::ForLevel(enemy.scalingLevel).health);
     }
     if (enemy.UsesMonsterTactics())
     {

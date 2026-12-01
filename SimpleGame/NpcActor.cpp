@@ -2,6 +2,7 @@
 #include "NpcWorld.h"
 #include "Prototype.h"
 #include "GameRules.h"
+#include "LevelScaling.h"
 #include <algorithm>
 #include <utility>
 #include <cmath>
@@ -26,6 +27,21 @@ NpcActor::NpcActor(Prototype& game, NpcWorld& world, NpcProfile value, WorldPoin
     vitals.moveSpeed = birth.speed;
     vitals.gold = birth.gold;
     vitals.goods = profile.role == NpcRole::Merchant ? 3 : 0;
+    ApplyLevelScaling(m_Game.Player().level);
+}
+
+void NpcActor::ApplyLevelScaling(int playerLevel)
+{
+    const auto next = LevelScaling::ForLevel(playerLevel);
+    if (scalingLevel == next.level)
+    {
+        return;
+    }
+    const auto previous = LevelScaling::ForLevel(scalingLevel);
+    LevelScaling::RescaleHealth(vitals.health, vitals.maxHealth, next.health / previous.health);
+    vitals.strength *= next.damage / previous.damage;
+    vitals.armor *= next.armor / previous.armor;
+    scalingLevel = next.level;
 }
 
 void NpcActor::Update(float dt)
@@ -133,7 +149,7 @@ void NpcActor::DrawOverlay(Renderer& r)
     const Color color = vitals.frenzy ? GameRules::Violet : GameRules::Paper;
     const float height = vitals.corruption >= GameRules::MutationThreshold ? 78.0f : 72.0f;
     const std::string title =
-        profile.name
+        "Lv." + std::to_string(scalingLevel) + " " + profile.name
         + (!vitals.alive ? " · 사망"
                          : " · "
                                + std::string(mission.type != VillageMission::None

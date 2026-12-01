@@ -2,6 +2,7 @@
 #include "NpcWorld.h"
 #include "Prototype.h"
 #include "Outposts.h"
+#include "LevelScaling.h"
 #include <Windows.h>
 #include <cmath>
 #include <fstream>
@@ -257,6 +258,7 @@ struct NpcWorld::MonitorSnapshot
         NpcProfile profile;
         NpcVitals vitals;
         NpcBirthStats birth{};
+        int level = 1;
         NpcMission mission;
         NpcExecution execution;
         WorldPoint home;
@@ -289,6 +291,9 @@ struct NpcWorld::MonitorSnapshot
         bool alive = false;
         float health = 0;
         float maxHealth = 0;
+        int level = 1;
+        float armor = 0;
+        float specialPower = 0;
         MonsterKind kind = MonsterKind::WitheredHollow;
         ActorId combatTarget = InvalidActor;
         MonsterState state = MonsterState::Patrol;
@@ -337,6 +342,7 @@ struct NpcWorld::MonitorSnapshot
     std::uint64_t nextWorldEvent = 0;
     std::uint64_t seed = 0;
     double time = 0;
+    int playerLevel = 1;
     long long timestamp = 0;
     size_t spatialBuckets = 0;
     bool diagnosticLog = false;
@@ -365,6 +371,7 @@ std::shared_ptr<NpcWorld::MonitorSnapshot> NpcWorld::CaptureMonitorSnapshot()
     snapshot->session = m_MonitorSession;
     snapshot->sequence = ++m_MonitorSequence;
     snapshot->time = m_Time;
+    snapshot->playerLevel = m_Game.Player().level;
     snapshot->seed = m_Seed;
     snapshot->nextWorldEvent = m_NextWorldEvent;
     snapshot->directory = m_LogDirectory;
@@ -397,6 +404,7 @@ std::shared_ptr<NpcWorld::MonitorSnapshot> NpcWorld::CaptureMonitorSnapshot()
         record.profile = npc->profile;
         record.vitals = npc->vitals;
         record.birth = npc->birth;
+        record.level = npc->scalingLevel;
         record.mission = npc->mission;
         record.execution = npc->execution;
         record.home = npc->home;
@@ -431,6 +439,9 @@ std::shared_ptr<NpcWorld::MonitorSnapshot> NpcWorld::CaptureMonitorSnapshot()
         record.alive = enemy.alive;
         record.health = enemy.health;
         record.maxHealth = enemy.maxHealth;
+        record.level = enemy.scalingLevel;
+        record.armor = enemy.Armor();
+        record.specialPower = enemy.SpecialPower();
         record.kind = enemy.kind;
         record.combatTarget = enemy.combatTarget;
         record.state = enemy.state;
@@ -460,6 +471,7 @@ std::shared_ptr<NpcWorld::MonitorSnapshot> NpcWorld::CaptureMonitorSnapshot()
         record.alive = echo.alive;
         record.health = echo.health;
         record.maxHealth = echo.maxHealth;
+        record.level = echo.level;
         snapshot->monsters.push_back(std::move(record));
     }
     for (const auto& post : m_CarrierPosts)
@@ -714,6 +726,7 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                {"distant", B(npc->distant)},
                {"mode", S(NpcModeName(npc->mode))},
                {"health", N(v.health)},
+               {"level", N(npc->level)},
                {"maxHealth", N(v.maxHealth)},
                {"gold", N(v.gold)},
                {"corruption", N(v.corruption)},
@@ -807,7 +820,9 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                                                   : MonsterStateName(enemy->state))
                     : S("추격")},
              {"damage", enemy ? N(enemy->damage) : "null"},
-             {"armor", enemy ? N(MonsterStats(enemy->kind).armor) : "null"},
+             {"level", N(actor.level)},
+             {"armor", enemy ? N(enemy->armor) : "null"},
+             {"specialPower", enemy ? N(enemy->specialPower) : "null"},
              {"moveSpeed", enemy ? N(enemy->speed * (enemy->enraged ? 1.3f : 1)) : "null"},
              {"experience", enemy ? N(enemy->experience) : "null"},
              {"attackRange", enemy ? N(MonsterStats(enemy->kind).attackRange) : "null"},
@@ -1058,6 +1073,7 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                    {"walkingSeconds", N(GameRules::VillageRoadGap / GameRules::PlayerWalkSpeed)}}));
         }
     }
+    const auto scaling = LevelScaling::ForLevel(snapshot.playerLevel);
     const auto json =
         O({{"schemaVersion", N(4)},
            {"type", S("world.snapshot")},
@@ -1067,6 +1083,13 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
            {"simulationTime", N(snapshot.time)},
            {"worldSeed", S(std::to_string(snapshot.seed))},
            {"scope", S("현재 등록된 Actor")},
+           {"levelScaling",
+            O({{"playerLevel", N(snapshot.playerLevel)},
+               {"worldLevel", N(scaling.level)},
+               {"healthMultiplier", N(scaling.health)},
+               {"damageMultiplier", N(scaling.damage)},
+               {"armorMultiplier", N(scaling.armor)},
+               {"experienceMultiplier", N(scaling.experience)}})},
            {"totals",
             O({{"npcs", N(double(npcs.size()))},
                {"aliveNpcs", N(npcAlive)},

@@ -2,9 +2,12 @@
 #include "Prototype.h"
 #include "GameRules.h"
 #include "HeroWeapons.h"
+#include "LevelScaling.h"
+#include "NpcWorld.h"
 
 #include <algorithm>
 #include <cmath>
+#include <iostream>
 
 using namespace GameRules;
 
@@ -116,4 +119,37 @@ void Prototype::AddExperience(int amount)
     {
         m_Player.experience = 0;
     }
+    SyncWorldLevel();
+}
+
+void Prototype::SyncWorldLevel()
+{
+    const auto scale = LevelScaling::ForLevel(m_Player.level);
+    if (m_WorldScalingLevel == scale.level)
+    {
+        return;
+    }
+    size_t monsters = 0;
+    size_t npcs = 0;
+    for (auto& enemy : m_Enemies)
+    {
+        enemy.ApplyLevelScaling(scale.level);
+        ++monsters;
+    }
+    if (m_NpcWorld)
+    {
+        for (ActorId id : m_NpcWorld->Actors())
+        {
+            if (auto* npc = dynamic_cast<NpcActor*>(m_Scene.Find(id)))
+            {
+                npc->ApplyLevelScaling(scale.level);
+                ++npcs;
+            }
+        }
+    }
+    m_WorldScalingLevel = scale.level;
+    std::cout << "[LevelScaling] level=" << scale.level << " hpMultiplier=" << scale.health
+              << " damageMultiplier=" << scale.damage << " armorMultiplier=" << scale.armor
+              << " xpMultiplier=" << scale.experience << " npcs=" << npcs
+              << " monsters=" << monsters << " preserveHealthRatio=1\n";
 }

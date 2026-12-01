@@ -45,8 +45,7 @@ float EnemyActor::ReceiveDamage(float amount, ActorId attacker)
     {
         return 0;
     }
-    const float applied =
-        amount * 100 / (100 + Definition().armor) * (guardRemaining > 0 ? .35f : 1.0f);
+    const float applied = amount * 100 / (100 + Armor()) * (guardRemaining > 0 ? .35f : 1.0f);
     health = (std::max)(0.0f, health - applied);
     lastHurtTime = m_Game.Time();
     if (attacker != InvalidActor)
@@ -128,7 +127,7 @@ void EnemyActor::ResolveMonsterSpecial()
     }
     else if (stats.ability == MonsterAbility::Slam || stats.ability == MonsterAbility::Rift)
     {
-        DamageInArea(specialAim, stats.specialRadius, stats.specialDamage * power);
+        DamageInArea(specialAim, stats.specialRadius, SpecialPower() * power);
         recovery = stats.attackRecovery;
     }
     else if (stats.ability == MonsterAbility::Ward)
@@ -143,7 +142,7 @@ void EnemyActor::ResolveMonsterSpecial()
             && Length(ally->WorldX() - WorldX(), ally->WorldY() - WorldY()) <= stats.specialRange
             && m_Game.ClearShot(WorldX(), WorldY(), ally->WorldX(), ally->WorldY()))
         {
-            const float restored = (std::min)(stats.specialDamage, ally->maxHealth - ally->health);
+            const float restored = (std::min)(SpecialPower(), ally->maxHealth - ally->health);
             ally->health += restored;
             if (restored > 0 && m_Game.m_NpcWorld)
             {
@@ -229,7 +228,7 @@ bool EnemyActor::UpdateMonsterTactics(float dt, Actor* target, bool forcedReturn
             {
                 if (m_Game.m_NpcWorld)
                 {
-                    m_Game.m_NpcWorld->MonsterDamage(*target, stats.specialDamage, this);
+                    m_Game.m_NpcWorld->MonsterDamage(*target, SpecialPower(), this);
                 }
                 chargeHit = true;
                 chargeRemaining = 0;

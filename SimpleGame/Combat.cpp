@@ -179,10 +179,12 @@ void Prototype::DefeatEnemy(EnemyActor& enemy, bool rewardPlayer)
         drop(0, 0.4, 80, LootType::Essence);
         drop(0, -0.4, 1, LootType::Purification);
     }
-    AddExperience(enemy.experience);
+    // Level-up rescales every enemy, including this corpse. Keep the awarded value stable.
+    const int experience = enemy.experience;
+    AddExperience(experience);
     AddCombatText(enemy.WorldX(),
                   enemy.WorldY(),
-                  "경험치 +" + std::to_string(enemy.experience),
+                  "경험치 +" + std::to_string(experience),
                   ExperienceColor);
     RecordQuestKill(enemy.outpost);
 

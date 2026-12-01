@@ -233,6 +233,10 @@ public:
     }
 
     float ReceiveDamage(float amount, ActorId attacker = InvalidActor);
+    void ApplyLevelScaling(int playerLevel);
+    float Armor() const;
+    float DamageMultiplier() const;
+    float SpecialPower() const;
     void ResetCombat();
     bool UpdateMonsterTactics(float dt, Actor* target, bool forcedReturn);
     void ResolveMonsterSpecial();
@@ -241,6 +245,7 @@ public:
     bool DrawSpeciesModel(Renderer& renderer);
 
     MonsterKind kind = MonsterKind::WitheredHollow;
+    int scalingLevel = 1;
     MonsterState state = MonsterState::Patrol;
     float specialCooldown = 0;
     float specialWindup = 0;
