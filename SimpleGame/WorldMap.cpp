@@ -222,8 +222,12 @@ void Prototype::CancelMapTravel()
     m_MapTravelRetried = false;
 }
 
-void Prototype::UpdateMapTravel(float dt)
+void Prototype::UpdateMapTravel(float dt, float movementScale)
 {
+    if (!m_MapDestination || dt <= 0 || movementScale <= 0)
+    {
+        return;
+    }
     const auto destination = *m_MapDestination;
     const double distance =
         Distance(destination.x - m_Player.WorldX(), destination.y - m_Player.WorldY());
@@ -251,24 +255,39 @@ void Prototype::UpdateMapTravel(float dt)
         m_MapRouteIndex = 0;
     }
 
-    double remaining = PlayerWalkSpeed * dt;
+    const double speed = PlayerWalkSpeed * movementScale;
+    double remaining = speed * dt;
     while (remaining > 0 && m_MapRouteIndex < m_MapRoute.size())
     {
+        const auto from = m_Player.WorldPosition();
         const auto point = m_MapRoute[m_MapRouteIndex];
-        const double dx = point.x - m_Player.WorldX();
-        const double dy = point.y - m_Player.WorldY();
+        const double dx = point.x - from.x;
+        const double dy = point.y - from.y;
         const double length = Distance(dx, dy);
-        if (length < .025)
+        if (length < .00001)
         {
             ++m_MapRouteIndex;
             continue;
         }
         const double step = (std::min)({remaining, length, PlayerMoveStep});
-        MoveActor(m_Player, dx / length * step, dy / length * step, PlayerRadius);
+        const WorldPoint position =
+            step == length ? point
+                           : WorldPoint{from.x + dx / length * step, from.y + dy / length * step};
+        // Follow the same straight segment that navigation checked. Axis sliding can
+        // pull the player off that segment and alternate headings beside a collider.
+        if (!ClearMovement(from, position, PlayerRadius))
+        {
+            m_MapTravelStalledTime += remaining / speed;
+            break;
+        }
+        m_Player.SetWorldPosition(position.x, position.y);
+        m_Player.RecordMovement(position.x - from.x, position.y - from.y);
         remaining -= step;
-        const double left = Distance(point.x - m_Player.WorldX(), point.y - m_Player.WorldY());
-        m_MapTravelStalledTime =
-            length - left < step * .1 ? m_MapTravelStalledTime + step / PlayerWalkSpeed : 0;
+        m_MapTravelStalledTime = 0;
+        if (step == length)
+        {
+            ++m_MapRouteIndex;
+        }
     }
 
     if (m_MapTravelStalledTime > .75)
@@ -280,6 +299,7 @@ void Prototype::UpdateMapTravel(float dt)
             Notice("장애물 때문에 자동 이동을 멈췄습니다.");
             return;
         }
+        CancelRoute(m_Player.Id());
         m_MapRoute.clear();
         m_MapRouteIndex = 0;
         m_MapTravelStalledTime = 0;

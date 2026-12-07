@@ -202,7 +202,7 @@ private:
     void DrawMinimap(Renderer& renderer);
     void DrawMap(Renderer& renderer, const MapView& view, bool overview) const;
     bool MinimapBesideStatus() const;
-    void UpdateMapTravel(float dt);
+    void UpdateMapTravel(float dt, float movementScale);
     void CancelMapTravel();
     void ProcessNavigation();
     void InitializeLevelOne();

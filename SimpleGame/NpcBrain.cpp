@@ -75,6 +75,10 @@ const char* NpcActionId(NpcAction action)
 
 const char* NpcActivityName(NpcRole role, NpcAction action)
 {
+    if (role == NpcRole::Priest && action == NpcAction::Bless)
+    {
+        return "치유의 기도";
+    }
     if (action == NpcAction::Attack)
     {
         return NpcWeaponFor(role).name;

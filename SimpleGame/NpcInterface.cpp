@@ -42,7 +42,8 @@ bool NpcWorld::RequestInteraction(NpcAction action)
         return false;
     }
     if (action == NpcAction::Bless
-        && (npc->profile.role != NpcRole::Priest || npc->vitals.holyPower < 8))
+        && (npc->profile.role != NpcRole::Priest
+            || npc->vitals.holyPower < NpcRules::PriestHealCost))
     {
         m_Game.Notice("축복은 성력이 8 이상인 성직자에게 요청하세요.");
         return false;
@@ -234,6 +235,15 @@ void NpcWorld::DrawHUD(Renderer& r)
          + "/" + std::to_string(int(v.maxHealth)) + " · 금화 " + std::to_string(v.gold));
     line("무력 " + std::to_string(int(v.strength)) + " · 성력 " + std::to_string(int(v.holyPower))
          + " · 깨달음 " + std::to_string(int(v.wisdom)));
+    if (npc->profile.role == NpcRole::Priest)
+    {
+        const double readyIn = (std::max)(0.0, npc->cooldown[size_t(NpcAction::Bless)] - m_Time);
+        std::ostringstream cooldown;
+        cooldown << std::fixed << std::setprecision(1) << readyIn;
+        line("치유의 기도 · 사거리 " + std::to_string(int(NpcRules::PriestHealRange)) + " · 대기 "
+                 + cooldown.str() + "초",
+             Gold);
+    }
     line("오염 " + std::to_string(int(v.corruption)) + (v.frenzy ? " / 광폭" : " / 자아 유지"),
          v.frenzy ? Violet : Muted);
     line("약탈 성향 " + std::to_string(int(npc->profile.raidWeight * 100)) + "% · 오염 공격 성향 "

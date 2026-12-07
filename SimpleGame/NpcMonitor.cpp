@@ -259,6 +259,7 @@ struct NpcWorld::MonitorSnapshot
         NpcVitals vitals;
         NpcBirthStats birth{};
         int level = 1;
+        double priestHealReadyAt = 0;
         NpcMission mission;
         NpcExecution execution;
         WorldPoint home;
@@ -405,6 +406,7 @@ std::shared_ptr<NpcWorld::MonitorSnapshot> NpcWorld::CaptureMonitorSnapshot()
         record.vitals = npc->vitals;
         record.birth = npc->birth;
         record.level = npc->scalingLevel;
+        record.priestHealReadyAt = npc->cooldown[size_t(NpcAction::Bless)];
         record.mission = npc->mission;
         record.execution = npc->execution;
         record.home = npc->home;
@@ -732,6 +734,17 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                {"corruption", N(v.corruption)},
                {"frenzy", B(v.frenzy)},
                {"holyPower", N(v.holyPower)},
+               {"healingSkill",
+                p.role == NpcRole::Priest
+                    ? O({{"name", S("치유의 기도")},
+                         {"range", N(NpcRules::PriestHealRange)},
+                         {"castSeconds", N(NpcRules::PriestHealCastSeconds)},
+                         {"cooldownSeconds", N(NpcRules::PriestHealCooldown)},
+                         {"cooldownRemaining",
+                          N((std::max)(0.0, npc->priestHealReadyAt - snapshot.time))},
+                         {"holyCost", N(NpcRules::PriestHealCost)},
+                         {"holyRegeneration", N(NpcRules::PriestHolyRegeneration)}})
+                    : "null"},
                {"strength", N(v.strength)},
                {"wisdom", N(v.wisdom)},
                {"fatigue", N(v.fatigue)},

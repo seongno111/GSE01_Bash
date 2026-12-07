@@ -157,6 +157,16 @@ bool NpcActor::DrawNpcModel(Renderer& renderer)
                                                  : 1 - remaining / duration);
         progress = std::clamp(progress, 0.0f, 1.0f);
     }
+    else if (performing && execution.action == NpcAction::Bless && profile.role == NpcRole::Priest
+             && vitals.alive && !mutant)
+    {
+        // Reuse the complete delivered blessing motion within the healing cast time.
+        progress = std::clamp(
+            static_cast<float>(
+                1 - (execution.phaseUntil - m_World.Time()) / NpcRules::PriestHealCastSeconds),
+            0.0f,
+            1.0f);
+    }
     else if (performing && action && action->visualEventsOnly && vitals.alive && !mutant)
     {
         const auto& weapon = NpcWeaponFor(profile.role);

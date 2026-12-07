@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <chrono>
+#include <iostream>
 
 namespace
 {
@@ -145,6 +146,7 @@ void Prototype::ProcessNavigation()
     int operations = 0;
     constexpr double RouteRadius = .2;
     constexpr int MaxOperations = 192;
+    constexpr size_t SmoothingLookahead = 64;
     while (operations < MaxOperations && Clock::now() < deadline)
     {
         auto& search = navigation.search;
@@ -189,6 +191,62 @@ void Prototype::ProcessNavigation()
 
         auto& request = navigation.requests.at(search.actor);
         ++operations;
+        if (search.smoothing)
+        {
+            const auto candidate = search.rawPath[search.smoothCandidate];
+            if (search.lineSteps == 0)
+            {
+                search.lineSteps =
+                    (std::max)(1,
+                               int(std::ceil(GameRules::Length(candidate.x - search.smoothFrom.x,
+                                                               candidate.y - search.smoothFrom.y)
+                                             / .2)));
+                search.lineIndex = 1;
+            }
+            const double t = double(search.lineIndex) / search.lineSteps;
+            ++search.smoothingChecks;
+            bool finished = false;
+            if (CanOccupy(search.smoothFrom.x + (candidate.x - search.smoothFrom.x) * t,
+                          search.smoothFrom.y + (candidate.y - search.smoothFrom.y) * t,
+                          RouteRadius))
+            {
+                if (++search.lineIndex > search.lineSteps)
+                {
+                    request.path.push_back(candidate);
+                    search.smoothFrom = candidate;
+                    search.smoothNext = search.smoothCandidate + 1;
+                    finished = search.smoothNext == search.rawPath.size();
+                    if (!finished)
+                    {
+                        search.smoothCandidate =
+                            (std::min)(search.rawPath.size() - 1,
+                                       search.smoothNext + SmoothingLookahead - 1);
+                        search.lineSteps = 0;
+                    }
+                }
+            }
+            else if (search.smoothCandidate > search.smoothNext)
+            {
+                --search.smoothCandidate;
+                search.lineSteps = 0;
+            }
+            else
+            {
+                // Streaming or a moved collider invalidated even the original adjacent edge.
+                request.path.clear();
+                finished = true;
+            }
+            if (finished)
+            {
+                std::cout << "[MapTravel] smooth rawWaypoints=" << search.rawPath.size()
+                          << " waypoints=" << request.path.size()
+                          << " visibilitySamples=" << search.smoothingChecks << '\n';
+                request.complete = true;
+                ++m_UpdateStats.pathCompleted;
+                search.actor = InvalidActor;
+            }
+            continue;
+        }
         if (!search.searching)
         {
             const double t = double(search.lineIndex) / search.lineSteps;
@@ -288,6 +346,17 @@ void Prototype::ProcessNavigation()
                 {
                     request.path.push_back(search.target);
                 }
+            }
+            if (search.actor == m_Player.Id() && !request.path.empty())
+            {
+                search.rawPath = std::move(request.path);
+                request.path.clear();
+                search.smoothFrom = search.from;
+                search.smoothNext = 0;
+                search.smoothCandidate = (std::min)(search.rawPath.size(), SmoothingLookahead) - 1;
+                search.lineSteps = 0;
+                search.smoothing = true;
+                continue;
             }
             request.complete = true;
             ++m_UpdateStats.pathCompleted;

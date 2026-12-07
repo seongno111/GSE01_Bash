@@ -109,6 +109,7 @@ function renderDetail() {
         ['태생 지혜 / 금화', npc.birth ? `${number(npc.birth.wisdom)} / ${number(npc.birth.gold)}` : '—'],
         ['방어 / 이동 속도', `${number(npc.armor)} / ${number(npc.moveSpeed, 2)}`],
         ['성력 / 무력 / 지혜', `${number(npc.holyPower)} / ${number(npc.strength)} / ${number(npc.wisdom)}`],
+        ['회복 스킬', npc.healingSkill ? `${npc.healingSkill.name} · 사거리 ${number(npc.healingSkill.range)} · 재사용 ${number(npc.healingSkill.cooldownRemaining, 1)}초 · 성력 ${number(npc.healingSkill.holyCost)}` : '없음'],
         ['피로 / 허기 / 사기', `${number(npc.fatigue * 100)}% / ${number(npc.hunger * 100)}% / ${number(npc.morale * 100)}%`],
         ['식량 / 약품 / 전리품', `${number(npc.food)} / ${number(npc.medicine)} / ${number(npc.goods)}`],
         ['동일 장소 체류', `${number(npc.stationarySeconds, 1)}초`],

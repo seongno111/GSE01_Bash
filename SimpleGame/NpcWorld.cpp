@@ -492,6 +492,10 @@ void NpcWorld::UpdateActor(NpcActor& npc, float dt)
     v.hunger = (std::min)(1.0f, v.hunger + dt * 0.002f);
     v.fatigue = (std::min)(1.0f, v.fatigue + dt * 0.001f);
     v.morale = (std::min)(1.0f, v.morale + dt * 0.001f);
+    if (npc.profile.role == NpcRole::Priest && !v.frenzy)
+    {
+        v.holyPower = (std::min)(100.0f, v.holyPower + dt * NpcRules::PriestHolyRegeneration);
+    }
     if (!InVillage(npc.WorldPosition()))
     {
         const float resistance = std::clamp(v.holyPower * 0.005f + v.wisdom * 0.002f, 0.0f, 0.75f);
@@ -546,7 +550,11 @@ void NpcWorld::UpdateActor(NpcActor& npc, float dt)
     {
         npc.nextDecision = (std::min)(npc.nextDecision, m_Time);
     }
-    if (UpdateMission(npc, dt))
+    TryPriestHealing(npc);
+    const bool healing = npc.profile.role == NpcRole::Priest
+                         && npc.execution.action == NpcAction::Bless
+                         && npc.execution.phase != NpcPhase::Complete;
+    if (!healing && UpdateMission(npc, dt))
     {
         return;
     }
@@ -710,7 +718,8 @@ void NpcWorld::BuildCandidates(NpcActor& npc)
             victimPoint = memory.position;
             victimDistance = distance;
         }
-        if (!memory.hostile && memory.healthRatio < patientRatio && role == NpcRole::Priest)
+        if (!memory.hostile && memory.healthRatio < patientRatio && role == NpcRole::Priest
+            && HealingAlly(npc, memory.entity))
         {
             patient = memory.entity;
             patientPoint = memory.position;
@@ -783,7 +792,7 @@ void NpcWorld::BuildCandidates(NpcActor& npc)
             c.base = 20;
             c.target = patient;
             c.destination = patientPoint;
-            require(role == NpcRole::Priest && patient && v.holyPower >= 8,
+            require(role == NpcRole::Priest && patient && v.holyPower >= NpcRules::PriestHealCost,
                     "성직자/부상자/성력 8 필요");
             break;
         case NpcAction::Pray:
@@ -822,18 +831,23 @@ void NpcWorld::BuildCandidates(NpcActor& npc)
             break;
         case NpcAction::Flee:
             c.destination = ActivityPoint(npc, c.action);
-            require(combat
-                        && (npc.mode == NpcMode::Evacuate
-                            || (role == NpcRole::Priest && v.holyPower < 4)
-                            || (role == NpcRole::Merchant && v.health < v.maxHealth * 0.6f)),
-                    "대피가 필요한 부상/자원 고갈 없음");
+            require(
+                combat
+                    && (npc.mode == NpcMode::Evacuate
+                        || (role == NpcRole::Priest
+                            && v.holyPower < NpcRules::PriestHealCost + NpcRules::PriestAttackCost)
+                        || (role == NpcRole::Merchant && v.health < v.maxHealth * 0.6f)),
+                "대피가 필요한 부상/자원 고갈 없음");
             break;
         case NpcAction::Attack:
             c.base = 60;
             c.target = foe;
             c.destination = foePoint;
-            require(foe && (role != NpcRole::Priest || v.holyPower >= 4),
-                    "관측한 적대 대상/공격 능력 필요");
+            require(
+                foe
+                    && (role != NpcRole::Priest
+                        || v.holyPower >= NpcRules::PriestHealCost + NpcRules::PriestAttackCost),
+                "관측한 적대 대상/공격 능력 필요");
             break;
         case NpcAction::Guard:
             c.base = 5;
@@ -853,7 +867,8 @@ void NpcWorld::BuildCandidates(NpcActor& npc)
         if (npc.mode == NpcMode::Evacuate)
         {
             require(c.action == NpcAction::Flee || c.action == NpcAction::Heal
-                        || c.action == NpcAction::Guard,
+                        || c.action == NpcAction::Guard
+                        || (role == NpcRole::Priest && c.action == NpcAction::Bless),
                     "낮은 체력: 생존 행동 우선");
         }
         require(m_Time >= npc.cooldown[index], "쿨다운");

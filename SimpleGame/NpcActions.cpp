@@ -8,6 +8,114 @@
 
 using namespace GameRules;
 
+bool NpcWorld::HealingAlly(const NpcActor& npc, NpcEntity entity) const
+{
+    if (npc.vitals.frenzy || !Alive(entity) || Hostile(npc, entity))
+    {
+        return false;
+    }
+    if (entity == PlayerEntity)
+    {
+        return true;
+    }
+    const auto* other = Npc(entity);
+    if (!other || other->vitals.frenzy || Hostile(*other, npc.Entity()))
+    {
+        return false;
+    }
+    const size_t home = npc.profile.village;
+    const size_t theirs = other->profile.village;
+    return home == theirs
+           || (m_Societies[home].relations[theirs] >= 0
+               && m_Societies[theirs].relations[home] >= 0);
+}
+
+bool NpcWorld::TryPriestHealing(NpcActor& npc)
+{
+    if (npc.profile.role != NpcRole::Priest || npc.vitals.frenzy
+        || npc.vitals.holyPower < NpcRules::PriestHealCost
+        || m_Time < npc.cooldown[size_t(NpcAction::Bless)] || m_Time < npc.nextPriestHealCheck)
+    {
+        return false;
+    }
+    const auto& run = npc.execution;
+    const bool active = run.phase != NpcPhase::Complete;
+    const bool attack = run.action == NpcAction::Attack || run.action == NpcAction::Raid;
+    if (active
+        && (run.action == NpcAction::Bless || run.action == NpcAction::Heal
+            || run.phase == NpcPhase::Recover || (attack && run.phase == NpcPhase::Perform)))
+    {
+        return false;
+    }
+    npc.nextPriestHealCheck = m_Time + NpcRules::PriestHealScanInterval;
+    NpcEntity patient = NoNpcEntity;
+    WorldPoint patientPoint;
+    float lowestRatio = 1;
+    double closest = NpcRules::PriestHealRange;
+    const auto consider = [&](const Actor& actor, NpcEntity entity, float health, float maximum)
+    {
+        if (maximum <= 0 || maximum - health < .5f || !HealingAlly(npc, entity))
+        {
+            return;
+        }
+        const double distance =
+            Length(actor.WorldX() - npc.WorldX(), actor.WorldY() - npc.WorldY());
+        const float ratio = health / maximum;
+        if (distance > NpcRules::PriestHealRange || ratio > lowestRatio
+            || (patient && ratio == lowestRatio && distance >= closest))
+        {
+            return;
+        }
+        const auto failed = npc.failedUntil.find({NpcAction::Bless, entity});
+        if ((failed != npc.failedUntil.end() && failed->second > m_Time)
+            || !CanReserve(Resource(npc, NpcAction::Bless, entity), npc.Entity())
+            || !m_Game.ClearShot(npc.WorldX(), npc.WorldY(), actor.WorldX(), actor.WorldY()))
+        {
+            return;
+        }
+        patient = entity;
+        patientPoint = actor.WorldPosition();
+        lowestRatio = ratio;
+        closest = distance;
+    };
+    consider(npc, npc.Entity(), npc.vitals.health, npc.vitals.maxHealth);
+    consider(m_Game.Player(), PlayerEntity, m_Game.Player().health, m_Game.MaxHealth());
+    for (ActorId id : NearbyNpcs(npc.WorldPosition(), NpcRules::PriestHealRange))
+    {
+        const auto* other = dynamic_cast<const NpcActor*>(m_Game.Scene().Find(id));
+        if (other && other != &npc)
+        {
+            consider(*other, other->Entity(), other->vitals.health, other->vitals.maxHealth);
+        }
+    }
+    if (!patient)
+    {
+        return false;
+    }
+    NpcCandidate choice;
+    choice.action = NpcAction::Bless;
+    choice.target = patient;
+    choice.destination = patientPoint;
+    choice.allowed = true;
+    choice.reason = "주변 부상 아군 우선 치유";
+    choice.base = choice.weight = 100;
+    choice.probability = 1;
+    if (active)
+    {
+        Finish(npc, false, "부상 아군 치유를 위해 행동 전환");
+    }
+    if (!Start(npc, choice))
+    {
+        return false;
+    }
+    ++npc.decisions;
+    npc.lastRoll = 0;
+    npc.candidates = {choice};
+    npc.lastResult = "치유의 기도로 부상 아군 지원";
+    LogDecision(npc);
+    return true;
+}
+
 bool NpcWorld::Walkable(double x, double y) const
 {
     return !m_Game.Blocked(x - 0.2, y) && !m_Game.Blocked(x + 0.2, y) && !m_Game.Blocked(x, y - 0.2)
@@ -198,14 +306,27 @@ void NpcWorld::Execute(NpcActor& npc, float dt)
         return;
     }
     const bool attack = run.action == NpcAction::Attack || run.action == NpcAction::Raid;
+    const bool priestHealing =
+        run.action == NpcAction::Bless && npc.profile.role == NpcRole::Priest;
     const auto& weapon = NpcWeaponFor(npc.profile.role);
     const double reach = run.action == NpcAction::Attack ? weapon.range * 0.85
                          : run.action == NpcAction::Raid ? 1.0
+                         : priestHealing                 ? NpcRules::PriestHealRange
                          : run.target                    ? 1.5
                                                          : 0.7;
     if (run.phase == NpcPhase::Approach)
     {
-        if (run.target && run.target != npc.Entity())
+        if (priestHealing)
+        {
+            const auto* patient = Resolve(run.target);
+            if (!patient || !HealingAlly(npc, run.target) || !Visible(npc, run.target))
+            {
+                Finish(npc, false, "치유할 아군을 놓쳤다");
+                return;
+            }
+            run.destination = patient->WorldPosition();
+        }
+        else if (run.target && run.target != npc.Entity())
         {
             const auto memory = std::find_if(npc.knowledge.begin(),
                                              npc.knowledge.end(),
@@ -224,7 +345,7 @@ void NpcWorld::Execute(NpcActor& npc, float dt)
             Length(npc.WorldX() - run.destination.x, npc.WorldY() - run.destination.y);
         const bool mustLeaveSanctuary = attack && InsideSanctuary(npc.WorldX(), npc.WorldY());
         const bool obstructed =
-            attack
+            (attack || priestHealing)
             && !m_Game.ClearShot(npc.WorldX(), npc.WorldY(), run.destination.x, run.destination.y);
         if (distance > reach || mustLeaveSanctuary || obstructed)
         {
@@ -236,7 +357,8 @@ void NpcWorld::Execute(NpcActor& npc, float dt)
         }
         m_Game.CancelRoute(npc.Id());
         run.phase = NpcPhase::Perform;
-        const double duration = attack ? weapon.windup
+        const double duration = attack          ? weapon.windup
+                                : priestHealing ? NpcRules::PriestHealCastSeconds
                                 : run.action == NpcAction::Rest || run.action == NpcAction::Pray
                                         || run.action == NpcAction::Reflect
                                     ? 4.0
@@ -259,6 +381,7 @@ void NpcWorld::Execute(NpcActor& npc, float dt)
         }
         run.applied = true;
         const double cooldown = run.action == NpcAction::Raid      ? 12
+                                : priestHealing                    ? NpcRules::PriestHealCooldown
                                 : run.action == NpcAction::Heal    ? 8
                                 : run.action == NpcAction::Pray    ? 18
                                 : run.action == NpcAction::Reflect ? 22
@@ -293,7 +416,9 @@ bool NpcWorld::Apply(NpcActor& npc)
     }
     Actor* target = Resolve(run.target);
     const auto& weapon = NpcWeaponFor(npc.profile.role);
-    const double effectRange = action == NpcAction::Attack ? weapon.range : 1.6;
+    const double effectRange = action == NpcAction::Attack  ? weapon.range
+                               : action == NpcAction::Bless ? NpcRules::PriestHealRange
+                                                            : 1.6;
     if (run.target
         && (!Alive(run.target) || !target
             || Length(npc.WorldX() - target->WorldX(), npc.WorldY() - target->WorldY())
@@ -326,11 +451,11 @@ bool NpcWorld::Apply(NpcActor& npc)
         {
             if (npc.profile.role == NpcRole::Priest)
             {
-                if (v.holyPower < 4)
+                if (v.holyPower < NpcRules::PriestHealCost + NpcRules::PriestAttackCost)
                 {
                     return false;
                 }
-                v.holyPower -= 4;
+                v.holyPower -= NpcRules::PriestAttackCost;
             }
             m_Game.Scene().Spawn<NpcMissileActor>(m_Game.m_EffectsRoot,
                                                   m_Game,
@@ -352,11 +477,12 @@ bool NpcWorld::Apply(NpcActor& npc)
     }
     if (action == NpcAction::Heal || action == NpcAction::Bless)
     {
-        if (!target || Hostile(npc, run.target))
+        if (!target || !HealingAlly(npc, run.target))
         {
             return false;
         }
-        if (action == NpcAction::Bless && (npc.profile.role != NpcRole::Priest || v.holyPower < 8))
+        if (action == NpcAction::Bless
+            && (npc.profile.role != NpcRole::Priest || v.holyPower < NpcRules::PriestHealCost))
         {
             return false;
         }
@@ -380,11 +506,24 @@ bool NpcWorld::Apply(NpcActor& npc)
         }
         else
         {
-            v.holyPower -= 8;
+            v.holyPower -= NpcRules::PriestHealCost;
         }
         const auto healingScale =
             LevelScaling::ForLevel(patient ? patient->scalingLevel : m_Game.Player().level);
-        health = (std::min)(maximum, health + 32 * healingScale.health);
+        const float amount = action == NpcAction::Bless
+                                 ? NpcRules::PriestHealFlat * healingScale.health
+                                       + maximum * NpcRules::PriestHealFraction
+                                 : 32 * healingScale.health;
+        const float restored = (std::max)(0.0f, (std::min)(amount, maximum - health));
+        health += restored;
+        const std::string restoredText = std::to_string(int(std::lround(restored)));
+        if (restored > 0)
+        {
+            m_Game.AddCombatText(target->WorldX(),
+                                 target->WorldY(),
+                                 "+" + restoredText,
+                                 Color(.57f, .92f, .64f));
+        }
         if (canCleanse)
         {
             patient->vitals.corruption = (std::max)(0.0f, patient->vitals.corruption - 8);
@@ -395,13 +534,14 @@ bool NpcWorld::Apply(NpcActor& npc)
             patient->relations[npc.Entity()].trust =
                 (std::min)(1.0f, patient->relations[npc.Entity()].trust + 0.15f);
         }
-        npc.lastResult = canCleanse ? "축복으로 상처와 변이 이전의 오염을 덜었다"
-                                    : "상처를 보살폈다. 과거의 원한은 남아 있다";
+        npc.lastResult = (action == NpcAction::Bless ? "치유의 기도" : "치료제") + std::string(": ")
+                         + (patient ? patient->profile.name : "플레이어") + " 체력 +" + restoredText
+                         + (canCleanse ? " / 변이 이전 오염 완화" : "");
         Event(
             npc.profile.name
             + (action == NpcAction::Bless ? "가 성력을 사용해 축복했다" : "가 치료제를 사용했다"));
-        RecordWorldEvent(action == NpcAction::Bless ? "blessing" : "heal",
-                         npc.profile.name + "의 " + NpcActionName(action),
+        RecordWorldEvent(restored > 0 ? "heal" : "blessing",
+                         npc.profile.name + "의 " + npc.lastResult,
                          target->WorldPosition(),
                          &npc,
                          target);
@@ -511,8 +651,10 @@ bool NpcWorld::Apply(NpcActor& npc)
     case NpcAction::Train:
     {
         const auto scale = LevelScaling::ForLevel(npc.scalingLevel);
-        v.strength = (std::min)(35 * scale.damage, v.strength + .6f * scale.damage);
-        v.maxHealth = (std::min)(180 * scale.health, v.maxHealth + .5f * scale.health);
+        v.strength = (std::min)(NpcRules::TrainingStrengthCap * scale.damage,
+                                v.strength + .6f * scale.damage);
+        v.maxHealth = (std::min)(NpcRules::TrainingHealthCap * scale.health,
+                                 v.maxHealth + .5f * scale.health);
         v.fatigue = (std::min)(1.0f, v.fatigue + 0.12f);
         npc.lastResult = "훈련으로 무력과 최대 체력이 자랐다";
         break;
@@ -720,8 +862,8 @@ void NpcWorld::Damage(NpcEntity attacker, NpcEntity target, float amount, bool r
                 }
                 ++source->vitals.goods;
                 const auto scale = LevelScaling::ForLevel(source->scalingLevel);
-                source->vitals.strength =
-                    (std::min)(35 * scale.damage, source->vitals.strength + .3f * scale.damage);
+                source->vitals.strength = (std::min)(NpcRules::TrainingStrengthCap * scale.damage,
+                                                     source->vitals.strength + .3f * scale.damage);
                 Event(source->profile.name + "가 토벌 전리품을 얻었다");
             }
         }

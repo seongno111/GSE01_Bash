@@ -7,6 +7,18 @@
 #include <utility>
 #include <cmath>
 
+namespace
+{
+    NpcBirthStats BirthStats(const NpcProfile& profile, std::uint64_t seed)
+    {
+        auto stats = NpcBirthByRole[static_cast<size_t>(profile.role)];
+        const float variation = .96f + float(GameRules::Hash(profile.id, 2, seed) % 9) * .01f;
+        stats.health *= variation;
+        stats.strength *= variation;
+        return stats;
+    }
+} // namespace
+
 NpcActor::NpcActor(Prototype& game, NpcWorld& world, NpcProfile value, WorldPoint origin)
     : GameActor(game, value.name, TickGroup::Npc, ActorLayer::World),
       profile(std::move(value)),
@@ -15,10 +27,7 @@ NpcActor::NpcActor(Prototype& game, NpcWorld& world, NpcProfile value, WorldPoin
 {
     SetLocalPosition(home.x, home.y);
     activityAnchor = home;
-    birth = NpcBirthByRole[static_cast<size_t>(profile.role)];
-    const float variation = 0.96f + float(GameRules::Hash(profile.id, 2, world.Seed()) % 9) * .01f;
-    birth.health *= variation;
-    birth.strength *= variation;
+    birth = BirthStats(profile, world.Seed());
     vitals.health = vitals.maxHealth = birth.health;
     vitals.strength = birth.strength;
     vitals.holyPower = birth.holyPower;
@@ -28,6 +37,34 @@ NpcActor::NpcActor(Prototype& game, NpcWorld& world, NpcProfile value, WorldPoin
     vitals.gold = birth.gold;
     vitals.goods = profile.role == NpcRole::Merchant ? 3 : 0;
     ApplyLevelScaling(m_Game.Player().level);
+    nextPriestHealCheck = world.Time() + double(profile.id % 7) * .05;
+}
+
+bool NpcActor::RefreshBirthStats()
+{
+    const auto next = BirthStats(profile, m_World.Seed());
+    if (birth.health == next.health && birth.strength == next.strength
+        && birth.holyPower == next.holyPower && birth.wisdom == next.wisdom
+        && birth.armor == next.armor && birth.speed == next.speed && birth.gold == next.gold)
+    {
+        return false;
+    }
+    const auto scale = LevelScaling::ForLevel(scalingLevel);
+    const float ratio =
+        vitals.maxHealth > 0 ? std::clamp(vitals.health / vitals.maxHealth, 0.0f, 1.0f) : 0;
+    // Only replace the birth contribution. Training, spent resources and injury remain meaningful.
+    vitals.maxHealth =
+        (std::max)(1.0f, vitals.maxHealth + (next.health - birth.health) * scale.health);
+    vitals.health = vitals.maxHealth * ratio;
+    vitals.strength =
+        (std::max)(1.0f, vitals.strength + (next.strength - birth.strength) * scale.damage);
+    vitals.armor = (std::max)(0.0f, vitals.armor + (next.armor - birth.armor) * scale.armor);
+    vitals.holyPower =
+        std::clamp(vitals.holyPower + next.holyPower - birth.holyPower, 0.0f, 100.0f);
+    vitals.wisdom = std::clamp(vitals.wisdom + next.wisdom - birth.wisdom, 0.0f, 100.0f);
+    vitals.moveSpeed = (std::max)(.5f, vitals.moveSpeed + next.speed - birth.speed);
+    birth = next;
+    return true;
 }
 
 void NpcActor::ApplyLevelScaling(int playerLevel)

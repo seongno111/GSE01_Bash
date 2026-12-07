@@ -25,6 +25,13 @@ struct NavigationSearch
     int lineSteps = 1;
     bool searching = false;
     bool goalReached = false;
+    bool smoothing = false;
+    // Player detours are simplified incrementally under the existing search budget.
+    std::vector<WorldPoint> rawPath;
+    WorldPoint smoothFrom;
+    size_t smoothNext = 0;
+    size_t smoothCandidate = 0;
+    size_t smoothingChecks = 0;
     std::array<int, Count> previous{};
     std::array<int, Count> cost{};
     std::array<signed char, Count> passable{};

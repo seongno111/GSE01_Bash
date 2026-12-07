@@ -278,6 +278,7 @@ void ProgressSave::Restore(Prototype& game)
             game.m_Scene.Destroy(id);
         }
         world.m_Actors.clear();
+        size_t updatedBirthStats = 0;
         for (const auto& saved : state.npcs)
         {
             auto& npc = game.m_Scene.Spawn<NpcActor>(world.m_VillageRoots[saved.profile.village],
@@ -287,7 +288,9 @@ void ProgressSave::Restore(Prototype& game)
                                                      saved.home);
             saved.Apply(npc);
             npc.scalingLevel = state.worldScalingLevel;
+            updatedBirthStats += npc.RefreshBirthStats() ? 1 : 0;
             npc.ApplyLevelScaling(game.m_Player.level);
+            npc.nextPriestHealCheck = state.world.Time + double(npc.profile.id % 7) * .05;
             npc.mode = npc.vitals.alive ? NpcMode::Daily : NpcMode::Dead;
             npc.execution.phase = NpcPhase::Complete;
             // Replan interrupted actions and paths; never replay an already applied transaction.
@@ -296,6 +299,11 @@ void ProgressSave::Restore(Prototype& game)
             world.m_Actors.push_back(npc.Id());
         }
         world.RestoreProgress(std::move(state.world), ids);
+        if (updatedBirthStats > 0)
+        {
+            std::cout << "[NpcBalance] updatedBirthStats=" << updatedBirthStats
+                      << " preserveTraining=1 preserveHealthRatio=1\n";
+        }
         game.m_WorldScalingLevel = 0;
         game.SyncWorldLevel();
         game.m_Scene.CollectGarbage();

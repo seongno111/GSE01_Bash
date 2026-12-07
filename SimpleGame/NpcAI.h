@@ -139,11 +139,26 @@ struct NpcBirthStats
     int gold;
 };
 
-inline constexpr std::array<NpcBirthStats, 5> NpcBirthByRole = {{{85, 8, 80, 24, 2, 1.9f, 25},
-                                                                 {150, 19, 25, 8, 8, 1.8f, 35},
-                                                                 {110, 14, 18, 18, 3, 2.35f, 40},
-                                                                 {105, 18, 8, 6, 4, 2.5f, 20},
-                                                                 {90, 7, 15, 22, 1, 2.1f, 100}}};
+inline constexpr std::array<NpcBirthStats, 5> NpcBirthByRole = {{{135, 12, 90, 28, 4, 1.9f, 25},
+                                                                 {225, 27, 30, 10, 12, 1.8f, 35},
+                                                                 {165, 20, 22, 22, 5, 2.35f, 40},
+                                                                 {160, 25, 10, 8, 6, 2.5f, 20},
+                                                                 {140, 11, 20, 26, 3, 2.1f, 100}}};
+
+namespace NpcRules
+{
+    inline constexpr float TrainingHealthCap = 300;
+    inline constexpr float TrainingStrengthCap = 50;
+    inline constexpr float PriestHealRange = 6;
+    inline constexpr float PriestHealCost = 8;
+    inline constexpr float PriestAttackCost = 4;
+    inline constexpr float PriestHolyRegeneration = 3;
+    inline constexpr double PriestHealScanInterval = .35;
+    inline constexpr double PriestHealCastSeconds = 1;
+    inline constexpr double PriestHealCooldown = 4;
+    inline constexpr float PriestHealFlat = 20;
+    inline constexpr float PriestHealFraction = .22f;
+} // namespace NpcRules
 
 enum class VillageMission
 {
@@ -236,6 +251,7 @@ public:
 
     NpcActor(Prototype& game, NpcWorld& world, NpcProfile profile, WorldPoint home);
     void ApplyLevelScaling(int playerLevel);
+    bool RefreshBirthStats();
     bool DrawNpcModel(Renderer& renderer);
     void Update(float dt) override;
     void Draw(Renderer& renderer) override;
@@ -255,6 +271,7 @@ public:
     NpcVitals vitals;
     NpcBirthStats birth{};
     int scalingLevel = 1;
+    double nextPriestHealCheck = 0;
     NpcMission mission;
     double nextMigration = 45;
     unsigned migrations = 0;

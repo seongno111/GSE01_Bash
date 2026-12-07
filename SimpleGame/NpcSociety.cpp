@@ -207,7 +207,7 @@ void NpcWorld::UpdateSociety()
                             [](const NpcActor* npc)
                             {
                                 return npc->profile.role == NpcRole::Priest
-                                       && npc->vitals.holyPower >= 8;
+                                       && npc->vitals.holyPower >= NpcRules::PriestHealCost;
                             }))
         {
             mission = VillageMission::Support;
@@ -552,7 +552,8 @@ bool NpcWorld::UpdateMission(NpcActor& npc, float dt)
             choice.action = NpcAction::Raid;
         }
         else if (mission.type == VillageMission::Blessing && npc.profile.role == NpcRole::Priest
-                 && !Hostile(npc, memory.entity) && npc.vitals.holyPower >= 8
+                 && HealingAlly(npc, memory.entity)
+                 && npc.vitals.holyPower >= NpcRules::PriestHealCost
                  && m_Time >= npc.cooldown[size_t(NpcAction::Bless)]
                  && (other->vitals.health < other->vitals.maxHealth * .95f
                      || other->vitals.corruption > 5))

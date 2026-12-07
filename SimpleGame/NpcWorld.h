@@ -133,6 +133,8 @@ private:
     bool Alive(NpcEntity entity) const;
     bool Visible(const NpcActor& npc, NpcEntity entity) const;
     bool Hostile(const NpcActor& npc, NpcEntity entity) const;
+    bool HealingAlly(const NpcActor& npc, NpcEntity entity) const;
+    bool TryPriestHealing(NpcActor& npc);
     void Sense(NpcActor& npc);
     void Decide(NpcActor& npc);
     void BuildCandidates(NpcActor& npc);

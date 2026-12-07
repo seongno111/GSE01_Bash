@@ -74,7 +74,7 @@ void PlayerActor::Update(float dt)
     }
     else if (m_Game.m_MapDestination && movementScale > 0)
     {
-        m_Game.UpdateMapTravel(dt);
+        m_Game.UpdateMapTravel(dt, movementScale);
     }
     const double traveled = Distance(WorldX() - previous.x, WorldY() - previous.y);
     walking = traveled > 0.00001;
@@ -257,9 +257,15 @@ void PlayerActor::ResetAnimation()
 
 bool PlayerActor::WantsToRun() const
 {
+    if (m_Game.m_WeaponShopOpen || m_Game.m_QuestVillage >= 0)
+    {
+        return false;
+    }
     const auto& keys = m_Game.m_Keys;
-    return m_Game.m_RunHeld && !m_Game.m_WorldMapOpen && !m_Game.m_WeaponShopOpen
-           && m_Game.m_QuestVillage < 0 && (keys['d'] != keys['a'] || keys['s'] != keys['w']);
+    // Map travel uses the same stow, acceleration and attack lock as manual sprinting.
+    return m_Game.m_MapDestination.has_value()
+           || (m_Game.m_RunHeld && !m_Game.m_WorldMapOpen
+               && (keys['d'] != keys['a'] || keys['s'] != keys['w']));
 }
 
 bool PlayerActor::CanUseWeapons() const
