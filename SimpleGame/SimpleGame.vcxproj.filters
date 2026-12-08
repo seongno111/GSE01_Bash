@@ -107,6 +107,7 @@
     </ClCompile>
     <ClCompile Include="NpcSociety.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="NpcHeroes.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="NpcDefense.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="NpcCommunication.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="NpcMigration.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="NpcOutposts.cpp"><Filter>소스 파일</Filter></ClCompile>

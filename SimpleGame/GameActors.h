@@ -235,6 +235,7 @@ public:
     float ReceiveDamage(float amount, ActorId attacker = InvalidActor);
     void ApplyLevelScaling(int playerLevel);
     float Armor() const;
+    void PromoteOutpostBoss(MonsterKind species);
     float DamageMultiplier() const;
     float SpecialPower() const;
     void ResetCombat();

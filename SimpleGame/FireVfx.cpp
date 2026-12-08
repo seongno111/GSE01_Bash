@@ -532,7 +532,8 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
                    .15f + phase * .18f,
                    true);
         }
-        if (boss.specialWindup > 0 && stats.ability == MonsterAbility::Rift
+        if (boss.specialWindup > 0
+            && (stats.ability == MonsterAbility::Rift || stats.ability == MonsterAbility::Slam)
             && Visible(game, boss.specialAim, stats.specialRadius))
         {
             const float phase = charge(boss.specialWindup, stats.specialWindup);
@@ -546,6 +547,25 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
                    .24f + phase * .20f,
                    corrupted);
             ground(origin, -game.Time(), .65f, 1.1f, 4, phase, Pi, .25f, corrupted);
+        }
+        if (boss.specialWindup > 0
+            && (stats.ability == MonsterAbility::Charge || stats.ability == MonsterAbility::Pounce))
+        {
+            const float range = stats.ability == MonsterAbility::Pounce ? 3.0f : 6.0f;
+            if (Visible(game, origin, range))
+            {
+                const double aimYaw =
+                    std::atan2(boss.specialAim.x - origin.x, boss.specialAim.y - origin.y);
+                const float phase = charge(boss.specialWindup, stats.specialWindup);
+                ground(origin, aimYaw, range, .03f, 12, phase, .12f, .20f + phase * .20f, false);
+            }
+        }
+        if (stats.ability == MonsterAbility::Ward
+            && (boss.specialWindup > 0 || boss.guardRemaining > 0) && Visible(game, origin, radius))
+        {
+            const float phase =
+                boss.guardRemaining > 0 ? 1.0f : charge(boss.specialWindup, stats.specialWindup);
+            ground(origin, 0, radius * .85f, .6f, 4, phase, Pi, .2f + phase * .15f, false);
         }
     }
 

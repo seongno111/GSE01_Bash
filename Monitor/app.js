@@ -9,6 +9,15 @@ let selected = null;
 let paused = false;
 const eventNames = { murder: '살인', kill: '인간 격퇴', death: '사망', rumor: '소문 전달', hunt: '토벌', raid: '약탈', heal: '치료', blessing: '축복', trade: '거래', frenzy: '광폭화' };
 Object.assign(eventNames, { hero_succession: '영웅 계승', hero_journey: '영웅 원정', hero_skill: '영웅 스킬', hero_revive: '부활' });
+eventNames.support_call = '전투 지원 요청';
+Object.assign(eventNames, {
+    boss_hunt_departure: '보스 토벌 원정 출발',
+    boss_hunt_hero_joined: '원정대 영웅 합류',
+    boss_hunt_reinforcement: '토벌 원정 지원군 출발',
+    boss_hunt_complete: '보스 토벌 원정 성공',
+    outpost_boss_down: '거점 보스 사망',
+    outpost_boss_return: '거점 보스 복귀',
+});
 Object.assign(eventNames, { monster_ability: '몬스터 특수 행동', monster_heal: '오염 봉합', monster_enrage: '몬스터 광폭화', expedition: '원정 출발', expedition_arrival: '원정 도착', expedition_return: '원정 귀환', expedition_failed: '원정 중단', village_rumor: '마을 소문 교환', outpost: '적 거점 형성', outpost_spawn: '거점 증원', outpost_expansion: '행동 반경 확대', monster_wave: '집단 습격', wave_retreat: '습격 철수', pigeon_departure: '전서구 발송', pigeon_arrival: '전서구 도착', pigeon_rumor: '전서구 소식', migration_departure: '이사 출발', migration_arrival: '이사 완료', migration_failed: '이사 보류' });
 
 function structuredEvents() {
@@ -46,6 +55,16 @@ function renderEvents() {
 
 function villageName(id) {
     return data?.villages.find(v => v.id === id)?.name || '마을 밖';
+}
+
+function missionLabel(mission) {
+    const prefix = `${mission.name} · ${mission.stage}`;
+    if (mission.outpostId) {
+        const camp = data?.outposts?.find(c => c.id === mission.outpostId);
+        const target = camp?.name || mission.outpostId;
+        return `${prefix} · ${target} · 보스 사살 및 ${mission.survivorLimit}마리 이하`;
+    }
+    return `${prefix} · ${villageName(mission.villageId)}`;
 }
 
 function metric(label, value, note) {
@@ -110,10 +129,11 @@ function renderDetail() {
         ['돌봄·토벌 / 불법 폭력', npc.alignment ? `${npc.alignment.careEvents} / ${npc.alignment.violentEvents}` : '—'],
         ['현재 목표', npc.goal], ['목적지', position(npc.destination)], ['대상 ID', npc.target === '0' ? '없음' : npc.target],
         ['이사 완료 / 사유', `${number(npc.migration?.completed)}회 · ${npc.migration?.reason || '없음'}`],
-        ['마을 임무', npc.mission?.active ? `${npc.mission.name} · ${npc.mission.stage} · ${villageName(npc.mission.villageId)}` : '마을 일상'],
+        ['마을 임무', npc.mission?.active ? missionLabel(npc.mission) : '마을 일상'],
         ['태생 체력 / 무력 / 성력', npc.birth ? `${number(npc.birth.health)} / ${number(npc.birth.strength, 1)} / ${number(npc.birth.holyPower)}` : '—'],
         ['태생 지혜 / 금화', npc.birth ? `${number(npc.birth.wisdom)} / ${number(npc.birth.gold)}` : '—'],
-        ['방어 / 이동 속도', `${number(npc.armor)} / ${number(npc.moveSpeed, 2)}`],
+        ['방어 / 이동 속도 / 적 감지 범위', `${number(npc.armor)} / ${number(npc.moveSpeed, 2)} / ${number(npc.sightRange ?? 8)}칸`],
+        ...(npc.combatSupport ? [['지원 요청 위치', position(npc.combatSupport.position)]] : []),
         ['성력 / 무력 / 지혜', `${number(npc.holyPower)} / ${number(npc.strength)} / ${number(npc.wisdom)}`],
         ['회복 스킬', npc.healingSkill ? `${npc.healingSkill.name} · 사거리 ${number(npc.healingSkill.range)} · 재사용 ${number(npc.healingSkill.cooldownRemaining, 1)}초 · 성력 ${number(npc.healingSkill.holyCost)}` : '없음'],
         ['피로 / 허기 / 사기', `${number(npc.fatigue * 100)}% / ${number(npc.hunger * 100)}% / ${number(npc.morale * 100)}%`],
@@ -222,11 +242,16 @@ function renderSnapshot(value) {
     ])}</article>`).join('') || '<p>등록된 마을이 없습니다.</p>';
     $('outposts').innerHTML = (data.outposts || []).map(c => `<article class="village-card"><h3>${escape(c.name)}</h3>${stats([
         ['위치', position(c.position)], ['생존 / 정원', `${c.alive} / ${c.capacity}`],
+        ['거점 보스', c.bossName ? `${c.bossName} · ${c.bossAlive ? '생존' : '사망'}` : '—'],
         ['주둔 / 출격 임계치', `${c.garrison} / ${c.threshold}`], ['습격 중', c.raiding],
         ['거점 너비 / 출격 규모', `${number((c.halfExtent || 5) * 2)}칸 / ${number(c.waveSize || 6)}마리`],
         ['순찰 반경', c.radius], ['누적 웨이브 / 증원', `${c.waves} / ${c.spawned}`],
         ['습격 대상', c.targetVillageId ? villageName(c.targetVillageId) : '없음'],
-        ['다음 증원까지', `${number(Math.max(0, c.nextSpawn - data.simulationTime), 1)}초`],
+        ['거점 증원', c.expeditionMembers > 0 ? '원정 중 리스폰 정지' : c.bossAlive === false ? '보스 복귀 대기' : `${number(Math.max(0, c.nextSpawn - data.simulationTime), 1)}초`],
+        ...(c.expeditionMembers > 0 ? [
+            ['원정대 인원', c.expeditionMembers],
+            ['마을 지원군', c.nextReinforcement > data.simulationTime ? `${number(c.nextReinforcement - data.simulationTime, 1)}초 뒤 파견 검토` : '파견 대기'],
+        ] : []),
     ])}</article>`).join('') || '<p>적 거점 데이터 수신 대기</p>';
     $('carrier-posts').innerHTML = (data.carrierPosts || []).map(p => `<article class="village-card"><h3>전서구 #${escape(p.id)}</h3>${stats([
         ['출발 → 도착', `${villageName(p.sourceVillageId)} → ${villageName(p.destinationVillageId)}`],

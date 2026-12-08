@@ -2,6 +2,7 @@
 #include "NpcWorld.h"
 #include "Prototype.h"
 #include "GameRules.h"
+#include "Outposts.h"
 #include <algorithm>
 #include <sstream>
 #include <iomanip>
@@ -224,12 +225,20 @@ void NpcWorld::DrawHUD(Renderer& r)
     const auto& v = npc->vitals;
     if (npc->mission.type != VillageMission::None)
     {
+        const auto destination = npc->mission.destination;
+        const bool bossHunt = npc->mission.type == VillageMission::BossHunt;
         line(std::string(VillageMissionName(npc->mission.type)) + " → "
-                 + Villages[npc->mission.destination].name
+                 + (bossHunt ? Outposts[destination].name : Villages[destination].name)
                  + (npc->mission.returning ? " / 귀환"
                     : npc->mission.arrived ? " / 활동"
                                            : " / 이동"),
              Gold);
+        if (bossHunt && !npc->mission.returning)
+        {
+            line("보스 사살 · 남은 개체 " + std::to_string(npc->mission.survivorLimit)
+                     + "마리 이하",
+                 Gold);
+        }
     }
     line("Lv." + std::to_string(npc->scalingLevel) + " · 체력 " + std::to_string(int(v.health))
          + "/" + std::to_string(int(v.maxHealth)) + " · 금화 " + std::to_string(v.gold));

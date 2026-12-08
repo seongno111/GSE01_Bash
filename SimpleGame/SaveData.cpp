@@ -112,8 +112,12 @@ namespace Saves
                         && int(npc.profile.goal) >= 0
                         && int(npc.profile.goal) <= int(NpcGoal::Power) && npc.vitals.maxHealth > 0
                         && npc.vitals.moveSpeed > 0 && int(npc.mission.type) >= 0
-                        && int(npc.mission.type) <= int(VillageMission::Relocate)
-                        && npc.mission.destination < Villages.size(),
+                        && int(npc.mission.type) <= int(VillageMission::BossHunt)
+                        && npc.mission.destination < (npc.mission.type == VillageMission::BossHunt
+                                                          ? Outposts.size()
+                                                          : Villages.size())
+                        && npc.mission.survivorLimit >= 0
+                        && npc.mission.survivorLimit <= OutpostHuntSurvivorLimit(OutpostCapacity),
                     "Invalid saved NPC");
             position(npc.home);
             position(npc.migrationHome);

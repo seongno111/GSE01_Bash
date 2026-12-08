@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "method": "Python GLB inspection: every accessor, primitive, skin, inverse bind, clip/channel, loop seam and event. No game code or build.",
+  "checks": {
+    "AshCaptain_structure_skin_animation_and_timing": true,
+    "ThornCrown_structure_skin_animation_and_timing": true,
+    "QuarryBehemoth_structure_skin_animation_and_timing": true,
+    "FangAlpha_structure_skin_animation_and_timing": true,
+    "original_monster_sources_unchanged": true
+  },
+  "files": [
+    {
+      "file": "C:\\GameSoftWare\\Modeling\\Bosses_20261208\\AshCaptain.glb",
+      "sha256": "55ee6c73eee29d9f27b02bc09f3b3b3dc975b780a5f4342e0528e62d14f3a134",
+      "bytes": 2659524,
+      "meshes": 6,
+      "nodes": 38,
+      "vertices": 26817,
+      "triangles": 10769,
+      "weighted_vertices": 26817,
+      "skins": 1,
+      "clips": 14,
+      "maximum_bind_palette_identity_error": 5.023632904289553e-06,
+      "minimum_triangle_area": 1.4541136298658875e-08,
+      "degenerate_triangles": 0
+    },
+    {
+      "file": "C:\\GameSoftWare\\Modeling\\Bosses_20261208\\ThornCrown.glb",
+      "sha256": "8201478a1f48a63e315ad51d50bb6fd905034a472daac659ef433a6b0e16ddfe",
+      "bytes": 1931688,
+      "meshes": 5,
+      "nodes": 32,
+      "vertices": 21485,
+      "triangles": 8878,
+      "weighted_vertices": 21485,
+      "skins": 1,
+      "clips": 13,
+      "maximum_bind_palette_identity_error": 3.7927029905571175e-07,
+      "minimum_triangle_area": 1.537344083224566e-08,
+      "degenerate_triangles": 0
+    },
+    {
+      "file": "C:\\GameSoftWare\\Modeling\\Bosses_20261208\\QuarryBehemoth.glb",
+      "sha256": "78013541175d43370b1c799d4e6c6609c42542a8de0a84f3d96be5e7c6431c80",
+      "bytes": 2199924,
+      "meshes": 5,
+      "nodes": 32,
+      "vertices": 25260,
+      "triangles": 10764,
+      "weighted_vertices": 25260,
+      "skins": 1,
+      "clips": 13,
+      "maximum_bind_palette_identity_error": 4.341238255822777e-07,
+      "minimum_triangle_area": 1.4478311125706856e-07,
+      "degenerate_triangles": 0
+    },
+    {
+      "file": "C:\\GameSoftWare\\Modeling\\Bosses_20261208\\FangAlpha.glb",
+      "sha256": "01567014b29bec4c1e6bbedbc6ad74bbea91e286f6d373520355fe13d77a5d18",
+      "bytes": 2365648,
+      "meshes": 5,
+      "nodes": 31,
+      "vertices": 31071,
+      "triangles": 12737,
+      "weighted_vertices": 31071,
+      "skins": 1,
+      "clips": 14,
+      "maximum_bind_palette_identity_error": 3.672256150277775e-07,
+      "minimum_triangle_area": 2.30789426741638e-08,
+      "degenerate_triangles": 0
+    }
+  ]
+}

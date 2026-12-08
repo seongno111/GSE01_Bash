@@ -171,7 +171,7 @@ void NpcWorld::UpdateMigrationChoices()
             destination,
             false,
             false,
-            m_Time + JourneyBudget(chosen->WorldPosition(), newHome, chosen->vitals.moveSpeed),
+            m_Time + JourneyBudget(chosen->WorldPosition(), newHome, chosen->MoveSpeed()),
             0,
             0,
             0};

@@ -7,8 +7,17 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <limits>
 
 using namespace GameRules;
+
+namespace
+{
+    constexpr int BossHuntInitialLimit = 8;
+    constexpr int BossHuntReinforcementSize = 4;
+    constexpr int BossHuntActiveLimit = 16;
+    constexpr double BossHuntReinforcementInterval = 60;
+} // namespace
 
 void NpcWorld::InitializeOutposts()
 {
@@ -19,7 +28,8 @@ void NpcWorld::InitializeOutposts()
         camp.nextSpawn = 12 + index * 2;
         camp.nextExpansion = 40 + index * 3;
         camp.radius = OutpostInitialPatrolRadius;
-        for (int slot = 0; slot < OutpostCapacity; ++slot)
+        EnsureOutpostBoss(index);
+        for (int slot = 1; slot < OutpostCapacity; ++slot)
         {
             const int location = (slot * 7) % OutpostCapacity;
             const auto center = Outposts[index].center;
@@ -43,6 +53,7 @@ void NpcWorld::InitializeOutposts()
             camp.members.push_back(enemy.Id());
             m_Enemies.push_back(enemy.Id());
         }
+        EnsureOutpostBoss(index);
         RecordWorldEvent("outpost",
                          std::string(Outposts[index].name) + " 형성: 초기 병력 "
                              + std::to_string(camp.spawned) + " / 정원 "
@@ -51,13 +62,536 @@ void NpcWorld::InitializeOutposts()
     }
 }
 
+EnemyActor* NpcWorld::EnsureOutpostBoss(size_t index)
+{
+    auto& camp = m_Outposts[index];
+    if (auto* existing = static_cast<EnemyActor*>(m_Game.Scene().Find(camp.boss)))
+    {
+        return existing;
+    }
+    const MonsterKind kind = OutpostBossKind(index);
+    const auto center = Outposts[index].center;
+    EnemyActor* replacement = nullptr;
+    double best = 1e9;
+    for (auto id : camp.members)
+    {
+        auto* enemy = static_cast<EnemyActor*>(m_Game.Scene().Find(id));
+        if (!enemy)
+        {
+            continue;
+        }
+        if (enemy->kind == kind)
+        {
+            camp.boss = id;
+            return enemy;
+        }
+        const double distance = Length(enemy->homeX - center.x, enemy->homeY - center.y);
+        if (!enemy->Definition().boss && distance < best)
+        {
+            replacement = enemy;
+            best = distance;
+        }
+    }
+    // Upgrade an existing roster slot on older saves, keeping the actor ID and roster capacity.
+    if (replacement)
+    {
+        const bool addedToPopulation = !replacement->alive;
+        replacement->PromoteOutpostBoss(kind);
+        replacement->SetWorldPosition(replacement->homeX, replacement->homeY);
+        camp.boss = replacement->Id();
+        camp.spawned += addedToPopulation ? 1 : 0;
+        return replacement;
+    }
+    WorldPoint home;
+    if (!m_Game.FindMonsterSpawn(center, home))
+    {
+        return nullptr;
+    }
+    auto& boss = m_Game.SpawnEnemy(kind);
+    boss.outpost = int(index);
+    boss.homeX = home.x;
+    boss.homeY = home.y;
+    boss.patrolRadius = camp.radius;
+    boss.SetWorldPosition(home.x, home.y);
+    camp.boss = boss.Id();
+    camp.members.push_back(boss.Id());
+    m_Enemies.push_back(boss.Id());
+    ++camp.spawned;
+    return &boss;
+}
+
+void NpcWorld::RestoreOutpostBosses()
+{
+    bool legacy = true;
+    for (size_t index = 0; index < m_Outposts.size(); ++index)
+    {
+        if (OutpostBossKind(index) == MonsterKind::HighDemon)
+        {
+            continue;
+        }
+        for (ActorId id : m_Outposts[index].members)
+        {
+            const auto* enemy = static_cast<const EnemyActor*>(m_Game.Scene().Find(id));
+            if (enemy && enemy->kind == OutpostBossKind(index))
+            {
+                legacy = false;
+            }
+        }
+    }
+    for (size_t index = 0; index < m_Outposts.size(); ++index)
+    {
+        auto* boss = EnsureOutpostBoss(index);
+        if (legacy && boss && !boss->alive)
+        {
+            boss->respawn = (std::max)(boss->respawn, OutpostBossRespawn);
+            OnEnemyDefeated(*boss);
+        }
+    }
+}
+
+int NpcWorld::OutpostPopulation(size_t index) const
+{
+    int alive = 0;
+    for (ActorId id : m_Outposts[index].members)
+    {
+        const auto* enemy = static_cast<const EnemyActor*>(m_Game.Scene().Find(id));
+        alive += enemy && enemy->alive && enemy->EnabledInHierarchy() ? 1 : 0;
+    }
+    return alive;
+}
+
+bool NpcWorld::CanJoinBossHunt(const NpcActor& npc) const
+{
+    const bool hero = npc.HeroTitle() != nullptr;
+    return npc.vitals.alive && npc.EnabledInHierarchy() && !npc.IsStunned() && !npc.vitals.frenzy
+           && npc.mode == NpcMode::Daily && npc.mission.type == VillageMission::None
+           && npc.heroJourney < 0 && npc.heroCast == VillageHeroSkill::None
+           && npc.vitals.health >= npc.vitals.maxHealth * .8f && npc.vitals.morale >= .5f
+           && npc.vitals.fatigue <= (hero ? .75f : .55f)
+           && VillageAt(npc.WorldPosition()) == int(npc.profile.village)
+           && (!npc.execution.playerRequest || npc.execution.phase == NpcPhase::Complete);
+}
+
+std::vector<NpcActor*> NpcWorld::BossHuntVolunteers(size_t village, int maximum, int reserved)
+{
+    std::vector<NpcActor*> fighters;
+    NpcActor* priest = nullptr;
+    int residents = 0;
+    int away = 0;
+    for (ActorId id : m_Actors)
+    {
+        auto* member = static_cast<NpcActor*>(m_Game.Scene().Find(id));
+        if (!member || member->profile.village != village || !member->vitals.alive)
+        {
+            continue;
+        }
+        ++residents;
+        away += member->mission.type != VillageMission::None ? 1 : 0;
+        if (member->HeroTitle() || !CanJoinBossHunt(*member))
+        {
+            continue;
+        }
+        if (member->profile.role == NpcRole::Priest)
+        {
+            if (!priest || member->vitals.holyPower > priest->vitals.holyPower)
+            {
+                priest = member;
+            }
+        }
+        else if (member->profile.role != NpcRole::Merchant)
+        {
+            fighters.push_back(member);
+        }
+    }
+    const int count = (std::min)({maximum,
+                                  residents / 2 - away - reserved,
+                                  int(fighters.size()) + (priest ? 1 : 0)});
+    if (count <= 0)
+    {
+        return {};
+    }
+    std::stable_sort(fighters.begin(),
+                     fighters.end(),
+                     [](const auto* a, const auto* b)
+                     {
+                         return a->vitals.strength > b->vitals.strength;
+                     });
+    fighters.resize(size_t(count - (priest ? 1 : 0)));
+    if (priest)
+    {
+        fighters.push_back(priest);
+    }
+    return fighters;
+}
+
+void NpcWorld::AssignBossHunt(NpcActor& npc, size_t target, int survivorLimit, double deadline)
+{
+    ResetNpcAction(npc);
+    npc.mission = {};
+    npc.mission.type = VillageMission::BossHunt;
+    npc.mission.destination = target;
+    npc.mission.survivorLimit = survivorLimit;
+    npc.mission.deadline = deadline;
+    npc.lastResult = std::string(Outposts[target].name) + " 토벌 원정";
+}
+
+bool NpcWorld::DispatchBossHunt(size_t village, int residents)
+{
+    auto* hero = Npc(m_Heroes[village].holder);
+    if (m_Outposts.empty() || residents < 12 || !hero || hero->heroVillage != int(village)
+        || hero->profile.village != village || !CanJoinBossHunt(*hero))
+    {
+        return false;
+    }
+    std::array<bool, Outposts.size()> occupied{};
+    for (ActorId id : m_Actors)
+    {
+        const auto* member = static_cast<const NpcActor*>(m_Game.Scene().Find(id));
+        if (!member || !member->vitals.alive || !member->EnabledInHierarchy()
+            || member->mission.type != VillageMission::BossHunt || member->mission.returning)
+        {
+            continue;
+        }
+        if (member->profile.village == village)
+        {
+            return false;
+        }
+        occupied[member->mission.destination] = true;
+    }
+    size_t target = m_Outposts.size();
+    double nearest = std::numeric_limits<double>::max();
+    for (size_t i = 0; i < m_Outposts.size(); ++i)
+    {
+        const auto* boss = static_cast<const EnemyActor*>(m_Game.Scene().Find(m_Outposts[i].boss));
+        if (occupied[i] || !boss || !boss->alive || !boss->EnabledInHierarchy())
+        {
+            continue;
+        }
+        const double distance = Length(Outposts[i].center.x - Villages[village].center.x,
+                                       Outposts[i].center.y - Villages[village].center.y);
+        if (distance < nearest)
+        {
+            nearest = distance;
+            target = i;
+        }
+    }
+    if (target == m_Outposts.size())
+    {
+        return false;
+    }
+    auto fighters = BossHuntVolunteers(village, BossHuntInitialLimit - 1, 1);
+    if (fighters.size() < 4)
+    {
+        return false;
+    }
+    fighters.push_back(hero);
+    const int initial = OutpostPopulation(target);
+    const int survivorLimit = OutpostHuntSurvivorLimit(initial);
+    const auto center = Outposts[target].center;
+    auto& camp = m_Outposts[target];
+    const auto* boss = static_cast<const EnemyActor*>(m_Game.Scene().Find(camp.boss));
+    double budget = 0;
+    for (const auto* member : fighters)
+    {
+        budget =
+            (std::max)(budget, JourneyBudget(member->WorldPosition(), center, member->MoveSpeed()));
+    }
+    const double deadline = m_Time + budget + 180;
+    for (auto* member : fighters)
+    {
+        AssignBossHunt(*member, target, survivorLimit, deadline);
+    }
+    camp.nextReinforcement = m_Time + BossHuntReinforcementInterval;
+    camp.expeditionHeroDispatched = true;
+    RecordWorldEvent("boss_hunt_departure",
+                     std::string(Villages[village].name) + " → " + Outposts[target].name + " · "
+                         + std::to_string(fighters.size()) + "명 · 지휘 " + hero->HeroTitle()->title
+                         + " " + hero->profile.name + " · " + boss->Definition().name + " 및 병력 "
+                         + std::to_string(initial) + " → " + std::to_string(survivorLimit)
+                         + "마리 이하",
+                     Villages[village].center,
+                     hero,
+                     boss);
+    return true;
+}
+
+void NpcWorld::UpdateBossHuntSupport(size_t target, const NpcActor& expedition, int activeMembers)
+{
+    auto& camp = m_Outposts[target];
+    const auto village = expedition.profile.village;
+    const auto& mission = expedition.mission;
+    if (m_Time >= mission.deadline)
+    {
+        return;
+    }
+    if (camp.nextReinforcement == 0)
+    {
+        camp.nextReinforcement = m_Time + BossHuntReinforcementInterval;
+    }
+    if (!camp.expeditionHeroDispatched && activeMembers < BossHuntActiveLimit)
+    {
+        // Expeditions saved before the hero requirement can receive their commander on reload.
+        auto* hero = Npc(m_Heroes[village].holder);
+        if (hero && hero->heroVillage == int(village) && hero->profile.village == village
+            && CanJoinBossHunt(*hero))
+        {
+            AssignBossHunt(*hero, target, mission.survivorLimit, mission.deadline);
+            camp.expeditionHeroDispatched = true;
+            ++activeMembers;
+            RecordWorldEvent("boss_hunt_hero_joined",
+                             std::string(hero->HeroTitle()->title) + " " + hero->profile.name
+                                 + " · " + Outposts[target].name + " 원정에 합류",
+                             hero->WorldPosition(),
+                             hero);
+        }
+    }
+    if (m_Time < camp.nextReinforcement || activeMembers >= BossHuntActiveLimit
+        || m_Societies[village].threatened)
+    {
+        return;
+    }
+
+    auto volunteers = BossHuntVolunteers(
+        village,
+        (std::min)(BossHuntReinforcementSize, BossHuntActiveLimit - activeMembers),
+        0);
+    const auto center = Outposts[target].center;
+    const auto tooLate = [&](const NpcActor* member)
+    {
+        const double distance = Length(member->WorldX() - center.x, member->WorldY() - center.y);
+        return m_Time + distance / member->MoveSpeed() >= mission.deadline;
+    };
+    volunteers.erase(std::remove_if(volunteers.begin(), volunteers.end(), tooLate),
+                     volunteers.end());
+    if (volunteers.empty())
+    {
+        camp.nextReinforcement = m_Time + 10;
+        return;
+    }
+    for (auto* member : volunteers)
+    {
+        AssignBossHunt(*member, target, mission.survivorLimit, mission.deadline);
+    }
+    camp.nextReinforcement = m_Time + BossHuntReinforcementInterval;
+    RecordWorldEvent("boss_hunt_reinforcement",
+                     std::string(Villages[village].name) + " → " + Outposts[target].name
+                         + " · 지원군 " + std::to_string(volunteers.size()) + "명 출발",
+                     Villages[village].center,
+                     volunteers.front());
+}
+
+bool NpcWorld::UpdateBossHunt(NpcActor& npc, float dt)
+{
+    auto& mission = npc.mission;
+    const auto& camp = m_Outposts[mission.destination];
+    const auto& site = Outposts[mission.destination];
+    const auto* boss = static_cast<const EnemyActor*>(m_Game.Scene().Find(camp.boss));
+    const auto returnHome = [&](NpcActor& member, const char* reason)
+    {
+        ResetNpcAction(member);
+        member.heroCast = VillageHeroSkill::None;
+        member.mission.returning = true;
+        member.mission.pathFailures = 0;
+        member.mission.nextService = 0;
+        member.mission.deadline =
+            m_Time + JourneyBudget(member.WorldPosition(), member.home, member.MoveSpeed());
+        member.lastResult = reason;
+    };
+    if (!mission.returning && boss && !boss->alive)
+    {
+        const int survivors = OutpostPopulation(mission.destination);
+        if (survivors <= mission.survivorLimit)
+        {
+            RecordWorldEvent("boss_hunt_complete",
+                             std::string(site.name) + " · 보스 사살 및 생존 개체 "
+                                 + std::to_string(survivors) + "마리로 감소",
+                             npc.WorldPosition(),
+                             &npc,
+                             boss);
+            for (ActorId id : m_Actors)
+            {
+                auto* member = static_cast<NpcActor*>(m_Game.Scene().Find(id));
+                if (member && member->vitals.alive && member->profile.village == npc.profile.village
+                    && member->mission.type == VillageMission::BossHunt
+                    && !member->mission.returning
+                    && member->mission.destination == mission.destination)
+                {
+                    returnHome(*member, "거점 토벌 완료, 귀환 중");
+                }
+            }
+        }
+    }
+    if (!mission.returning
+        && (m_Time >= mission.deadline || mission.pathFailures >= 4
+            || npc.vitals.health < npc.vitals.maxHealth * .24f || npc.vitals.frenzy))
+    {
+        returnHome(npc, "거점 토벌 중단, 귀환 중");
+        RecordWorldEvent("expedition_failed",
+                         npc.profile.name + " · " + npc.lastResult,
+                         npc.WorldPosition(),
+                         &npc);
+    }
+    if (mission.returning
+        && (m_Time >= mission.deadline
+            || Length(npc.WorldX() - npc.home.x, npc.WorldY() - npc.home.y) < 1))
+    {
+        const bool arrived = m_Time < mission.deadline;
+        ResetNpcAction(npc);
+        mission = {};
+        RecordWorldEvent(arrived ? "expedition_return" : "expedition_failed",
+                         npc.profile.name + (arrived ? " · 토벌 원정 귀환" : " · 귀환로 차단"),
+                         npc.WorldPosition(),
+                         &npc);
+        return false;
+    }
+    if (!mission.returning
+        && (npc.mode != NpcMode::Daily || npc.execution.phase != NpcPhase::Complete))
+    {
+        return false;
+    }
+    if (m_Time < mission.nextService)
+    {
+        return true;
+    }
+    WorldPoint goal = npc.home;
+    if (!mission.returning)
+    {
+        if (!mission.arrived
+            && Length(npc.WorldX() - site.center.x, npc.WorldY() - site.center.y)
+                   <= OutpostGarrisonRadius)
+        {
+            mission.arrived = true;
+        }
+        // Approach the known command post. Once there, search surviving garrison positions.
+        goal = boss ? WorldPoint{boss->homeX, boss->homeY} : site.center;
+        if (mission.arrived)
+        {
+            const EnemyActor* chosen = boss && boss->alive ? boss : nullptr;
+            if (!chosen)
+            {
+                double nearest = std::numeric_limits<double>::max();
+                for (ActorId id : camp.members)
+                {
+                    const auto* enemy = static_cast<const EnemyActor*>(m_Game.Scene().Find(id));
+                    if (!enemy || !enemy->alive || !enemy->EnabledInHierarchy())
+                    {
+                        continue;
+                    }
+                    const double distance =
+                        Length(npc.WorldX() - enemy->WorldX(), npc.WorldY() - enemy->WorldY());
+                    if (distance < nearest)
+                    {
+                        nearest = distance;
+                        chosen = enemy;
+                    }
+                }
+            }
+            if (chosen)
+            {
+                goal = chosen->WorldPosition();
+            }
+        }
+    }
+    if (Length(npc.WorldX() - goal.x, npc.WorldY() - goal.y) < .7)
+    {
+        npc.nextSense = m_Time;
+        mission.nextService = m_Time + .5;
+        return true;
+    }
+    const auto travel = Travel(npc, goal, dt);
+    if (travel == TravelResult::Unreachable)
+    {
+        ++mission.pathFailures;
+        mission.nextService = m_Time + 1.5;
+        npc.nextPath = 0;
+    }
+    else if (travel == TravelResult::Moving)
+    {
+        mission.pathFailures = 0;
+    }
+    return true;
+}
+
+void NpcWorld::OnEnemyDefeated(const EnemyActor& enemy)
+{
+    if (enemy.outpost < 0 || size_t(enemy.outpost) >= m_Outposts.size())
+    {
+        return;
+    }
+    const size_t index = size_t(enemy.outpost);
+    auto& camp = m_Outposts[index];
+    if (enemy.Id() != camp.boss)
+    {
+        return;
+    }
+    const float previous = camp.radius;
+    camp.radius = (std::max)(OutpostSuppressedRadius, previous * OutpostRadiusRetention);
+    camp.nextExpansion = m_Time + OutpostBossRespawn + 40;
+    camp.nextWave = (std::max)(camp.nextWave, m_Time + OutpostBossRespawn);
+    for (ActorId id : camp.members)
+    {
+        if (auto* member = static_cast<EnemyActor*>(m_Game.Scene().Find(id)))
+        {
+            member->patrolRadius = camp.radius;
+            if (member->alive)
+            {
+                member->returningHome = member->raidVillage >= 0
+                                        || Length(member->WorldX() - Outposts[index].center.x,
+                                                  member->WorldY() - Outposts[index].center.y)
+                                               > camp.radius;
+                member->raidVillage = -1;
+                m_Game.CancelRoute(id);
+                member->route.clear();
+                member->nextRoute = 0;
+            }
+        }
+    }
+    RecordWorldEvent("outpost_boss_down",
+                     std::string(Outposts[index].name) + " · " + enemy.Definition().name
+                         + " 사망 · 순찰 " + std::to_string(int(previous)) + " → "
+                         + std::to_string(int(camp.radius)) + "칸",
+                     enemy.WorldPosition(),
+                     &enemy);
+}
+
 void NpcWorld::UpdateOutposts()
 {
+    std::array<const NpcActor*, Outposts.size()> expeditions{};
+    std::array<int, Outposts.size()> activeMembers{};
+    for (ActorId id : m_Actors)
+    {
+        const auto* member = static_cast<const NpcActor*>(m_Game.Scene().Find(id));
+        if (!member || !member->vitals.alive || !member->EnabledInHierarchy()
+            || member->mission.type != VillageMission::BossHunt || member->mission.returning)
+        {
+            continue;
+        }
+        const auto target = member->mission.destination;
+        ++activeMembers[target];
+        if (!expeditions[target]
+            || member->mission.deadline > expeditions[target]->mission.deadline)
+        {
+            expeditions[target] = member;
+        }
+    }
     for (size_t index = 0; index < m_Outposts.size(); ++index)
     {
         auto& camp = m_Outposts[index];
         const auto center = Outposts[index].center;
-        if (m_Time >= camp.nextExpansion)
+        const auto* expedition = expeditions[index];
+        if (expedition)
+        {
+            UpdateBossHuntSupport(index, *expedition, activeMembers[index]);
+        }
+        else
+        {
+            camp.nextReinforcement = 0;
+            camp.expeditionHeroDispatched = false;
+        }
+        auto* boss = expedition ? static_cast<EnemyActor*>(m_Game.Scene().Find(camp.boss))
+                                : EnsureOutpostBoss(index);
+        const bool commanded = boss && boss->alive;
+        if (commanded && m_Time >= camp.nextExpansion)
         {
             camp.nextExpansion = m_Time + 40;
             if (camp.radius < OutpostMaximumPatrolRadius)
@@ -79,7 +613,8 @@ void NpcWorld::UpdateOutposts()
                 continue;
             }
             enemy->patrolRadius = camp.radius;
-            if (!enemy->alive && enemy->respawn <= 0 && !vacant)
+            if (commanded && !enemy->Definition().boss && !enemy->alive && enemy->respawn <= 0
+                && !vacant)
             {
                 vacant = enemy;
             }
@@ -90,9 +625,13 @@ void NpcWorld::UpdateOutposts()
                 garrison.push_back(enemy);
             }
         }
-        if (m_Time >= camp.nextSpawn)
+        if (!expedition && m_Time >= camp.nextSpawn)
         {
             camp.nextSpawn = m_Time + OutpostSpawnInterval;
+            if (!commanded && boss && boss->respawn <= 0)
+            {
+                vacant = boss;
+            }
             if (vacant && Walkable(vacant->homeX, vacant->homeY))
             {
                 vacant->SetWorldPosition(vacant->homeX, vacant->homeY);
@@ -110,6 +649,14 @@ void NpcWorld::UpdateOutposts()
                 vacant->route.clear();
                 vacant->nextRoute = 0;
                 ++camp.spawned;
+                if (vacant == boss)
+                {
+                    camp.nextExpansion = m_Time + 40;
+                    RecordWorldEvent("outpost_boss_return",
+                                     std::string(Outposts[index].name) + " · 지휘관 복귀",
+                                     center,
+                                     boss);
+                }
                 garrison.push_back(vacant);
                 RecordWorldEvent("outpost_spawn",
                                  std::string(Outposts[index].name) + " 병력 증원",
@@ -117,7 +664,7 @@ void NpcWorld::UpdateOutposts()
                                  vacant);
             }
         }
-        if (garrison.size() < OutpostWaveThreshold || m_Time < camp.nextWave)
+        if (!commanded || garrison.size() < OutpostWaveThreshold || m_Time < camp.nextWave)
         {
             continue;
         }
@@ -150,7 +697,7 @@ void NpcWorld::UpdateOutposts()
         std::vector<EnemyActor*> raiders;
         for (auto* enemy : garrison)
         {
-            if (enemy->kind != MonsterKind::HighDemon)
+            if (!enemy->Definition().boss)
             {
                 raiders.push_back(enemy);
             }
@@ -189,15 +736,15 @@ bool NpcWorld::UpdateOutpostEnemy(EnemyActor& enemy, float dt)
     {
         return false;
     }
-    if (enemy.IsStunned())
-    {
-        return true;
-    }
     if (!enemy.alive)
     {
         enemy.respawn = (std::max)(0.0f, enemy.respawn - dt);
         enemy.raidVillage = -1;
         enemy.returningHome = false;
+        return true;
+    }
+    if (enemy.IsStunned())
+    {
         return true;
     }
     if (enemy.raidVillage >= 0
@@ -213,17 +760,28 @@ bool NpcWorld::UpdateOutpostEnemy(EnemyActor& enemy, float dt)
         enemy.route.clear();
         enemy.nextRoute = 0;
     }
-    const auto center = Outposts[size_t(enemy.outpost)].center;
+    const size_t index = size_t(enemy.outpost);
+    const auto center = Outposts[index].center;
+    WorldPoint returnPoint{enemy.homeX, enemy.homeY};
+    if (Length(returnPoint.x - center.x, returnPoint.y - center.y) > enemy.patrolRadius)
+    {
+        if (const auto* boss =
+                static_cast<const EnemyActor*>(m_Game.Scene().Find(m_Outposts[index].boss)))
+        {
+            returnPoint = {boss->homeX, boss->homeY};
+        }
+    }
     if (enemy.returningHome
-        && Length(enemy.WorldX() - enemy.homeX, enemy.WorldY() - enemy.homeY) < 1.2)
+        && Length(enemy.WorldX() - returnPoint.x, enemy.WorldY() - returnPoint.y) < 1.2)
     {
         enemy.returningHome = false;
     }
     const bool beyondLeash =
         enemy.raidVillage < 0
         && Length(enemy.WorldX() - center.x, enemy.WorldY() - center.y)
-               > (enemy.kind == MonsterKind::HighDemon ? enemy.Definition().leashRange
-                                                       : enemy.patrolRadius)
+               > (enemy.Definition().boss
+                      ? (std::min)(enemy.Definition().leashRange, enemy.patrolRadius)
+                      : enemy.patrolRadius)
                      + 2;
     if (beyondLeash && !enemy.returningHome)
     {
@@ -294,7 +852,7 @@ bool NpcWorld::UpdateOutpostEnemy(EnemyActor& enemy, float dt)
                                    enemy.attackWindup + enemy.Definition().attackRecovery);
         return true;
     }
-    WorldPoint destination{enemy.homeX, enemy.homeY};
+    WorldPoint destination = returnPoint;
     if (target)
     {
         destination = target->WorldPosition();
@@ -309,9 +867,9 @@ bool NpcWorld::UpdateOutpostEnemy(EnemyActor& enemy, float dt)
     {
         const double phase =
             double(Hash(enemy.Id(), std::int64_t(m_Time / 12), m_Seed) % 6283) * .001;
-        const double radius = enemy.kind == MonsterKind::HighDemon ? 9.0
-                              : enemy.Id() % 3 == 0                ? enemy.patrolRadius
-                                                                   : 9.0;
+        const double radius = !enemy.Definition().boss && enemy.Id() % 3 == 0
+                                  ? enemy.patrolRadius
+                                  : (std::min)(9.0, double(enemy.patrolRadius));
         const WorldPoint patrol{center.x + std::cos(phase) * radius,
                                 center.y + std::sin(phase) * radius};
         if (Walkable(patrol.x, patrol.y) && !InsideSanctuary(patrol.x, patrol.y))

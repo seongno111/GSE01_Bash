@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "checks": {
+    "validation.json": {
+      "AshCaptain_structure_skin_animation_and_timing": true,
+      "ThornCrown_structure_skin_animation_and_timing": true,
+      "QuarryBehemoth_structure_skin_animation_and_timing": true,
+      "FangAlpha_structure_skin_animation_and_timing": true,
+      "original_monster_sources_unchanged": true
+    },
+    "pose_validation.json": {
+      "AshCaptain_native_glb_skinning_parity": true,
+      "AshCaptain_finite_animated_skinning": true,
+      "AshCaptain_sampled_floor_contact": true,
+      "ThornCrown_native_glb_skinning_parity": true,
+      "ThornCrown_finite_animated_skinning": true,
+      "ThornCrown_sampled_floor_contact": true,
+      "QuarryBehemoth_native_glb_skinning_parity": true,
+      "QuarryBehemoth_finite_animated_skinning": true,
+      "QuarryBehemoth_sampled_floor_contact": true,
+      "FangAlpha_native_glb_skinning_parity": true,
+      "FangAlpha_finite_animated_skinning": true,
+      "FangAlpha_sampled_floor_contact": true
+    }
+  },
+  "files": {
+    "AshCaptain.glb": {
+      "bytes": 2659524,
+      "sha256": "55ee6c73eee29d9f27b02bc09f3b3b3dc975b780a5f4342e0528e62d14f3a134"
+    },
+    "boss_catalog.json": {
+      "bytes": 134003,
+      "sha256": "1f7bcfe518f84cda3be4eb85589a563c869a86c397fd2c25f0634e6d9dad4176"
+    },
+    "bosses_20261208.blend": {
+      "bytes": 4983355,
+      "sha256": "e6e738b79d8f1c888ab9e3ec6d4c03e2ae0b598a11e9755c3441e510ff4fdfd2"
+    },
+    "FangAlpha.glb": {
+      "bytes": 2365648,
+      "sha256": "01567014b29bec4c1e6bbedbc6ad74bbea91e286f6d373520355fe13d77a5d18"
+    },
+    "integration_manifest.json": {
+      "bytes": 6790,
+      "sha256": "81ce70e2020e6c1f4cb98a4b7e0a95245d258724b598b63dcdcfa4e92d573efe"
+    },
+    "pose_validation.json": {
+      "bytes": 2758,
+      "sha256": "54e7199cb26088c61d6bdaa0cc045e4dd930927b04afb7a40a5c32f70d92ecdf"
+    },
+    "previews/AshCaptain_front.png": {
+      "bytes": 422832,
+      "sha256": "346496860a847118be911195481110899b603e56b6caf3d0eb32a933c57199bc"
+    },
+    "previews/AshCaptain_rear.png": {
+      "bytes": 407384,
+      "sha256": "87aab7bd14ae23aa06b31eaf1556f32c2de9aeac82cc54a1ce8e0b377d4b46e2"
+    },
+    "previews/AshCaptain_side.png": {
+      "bytes": 403678,
+      "sha256": "d2c4c19d2cbf51830ea2c7cd1075ff9ef9e8fde2f2584d278e49f247bed6168c"
+    },
+    "previews/AshCaptain_special.png": {
+      "bytes": 424062,
+      "sha256": "b344014ba187e82c897d03677c6018af03edcce6bfddd16a4aeb66054f6cca7e"
+    },
+    "previews/boss_lineup.jpg": {
+      "bytes": 246834,
+      "sha256": "acc7b51dedae750b3c0baf27603ac5a8232fe2153b7432ec0235b887ec80a02d"
+    },
+    "previews/FangAlpha_front.png": {
+      "bytes": 440433,
+      "sha256": "5110a825cd956f1bb53959bc3fffcc1374a3f0e8c98622fb791c7655dc923d29"
+    },
+    "previews/FangAlpha_rear.png": {
+      "bytes": 446956,
+      "sha256": "6b268c5aaa62932325b28a1c855ad6db19514ab557559a338284614b003c3a8e"
+    },
+    "previews/FangAlpha_side.png": {
+      "bytes": 387733,
+      "sha256": "f5eb05afe5349887269bfdacbe4a9b8e7f7c682b29b8978c9b49237fcf1f935f"
+    },
+    "previews/FangAlpha_special.png": {
+      "bytes": 437166,
+      "sha256": "e983b9dc100e3cdb9690e69445f9bb677f3bd83dd3e63ac3503f03b7e1490f9f"
+    },
+    "previews/inspection_sheet.jpg": {
+      "bytes": 450088,
+      "sha256": "f23c8d97abc5028c776eae1019741f73d3c2311b18512930070321fcbb0b7935"
+    },
+    "previews/QuarryBehemoth_front.png": {
+      "bytes": 439754,
+      "sha256": "fe8fd50670a6a7f2767576aa51ecbfef3f61fc9d99e2b88b2d4cab609618726b"
+    },
+    "previews/QuarryBehemoth_rear.png": {
+      "bytes": 430058,
+      "sha256": "6726b8190b0a7d5bef48655128822d071bb860a254e73be187202b35062910c1"
+    },
+    "previews/QuarryBehemoth_side.png": {
+      "bytes": 414478,
+      "sha256": "1ad88c76b15a7c2669a5888c99e7427708e64434414c7b510fb745137ea11f69"
+    },
+    "previews/QuarryBehemoth_special.png": {
+      "bytes": 441896,
+      "sha256": "b230cee541efa33bcd70e55b154bd584e81ecc6828989ca9075bb460833c0bda"
+    },
+    "previews/ThornCrown_death.png": {
+      "bytes": 398887,
+      "sha256": "5206207c22c6299b4e0fa58989535b1b36665902dd9b8f5c2af4cde21c5537ac"
+    },
+    "previews/ThornCrown_front.png": {
+      "bytes": 413742,
+      "sha256": "0c34e7ca18cfc24000e95bd0c4713ab0522c437c453b44086c0d2904f813e700"
+    },
+    "previews/ThornCrown_rear.png": {
+      "bytes": 421174,
+      "sha256": "f099c05c9c4d4499d087557a6c09e25be0f6385c8773f8cb2f880b77b81800fd"
+    },
+    "previews/ThornCrown_side.png": {
+      "bytes": 411082,
+      "sha256": "579f98b2eae7254585f84107b949b7693501b1e72380a808d3b5efcbfdc6154b"
+    },
+    "previews/ThornCrown_special.png": {
+      "bytes": 410743,
+      "sha256": "c0703e10ccee23012511ce694b16820c1fc8f6736124216b306a10feb3a89d68"
+    },
+    "QuarryBehemoth.glb": {
+      "bytes": 2199924,
+      "sha256": "78013541175d43370b1c799d4e6c6609c42542a8de0a84f3d96be5e7c6431c80"
+    },
+    "README.md": {
+      "bytes": 7086,
+      "sha256": "f1685aa0428b41f3095ece9dabc48503a90b8f85c0c477e998f8e51126abaaf0"
+    },
+    "scripts/build_bosses.py": {
+      "bytes": 28075,
+      "sha256": "50da088f7be5826ca1bc3a81a2ec65b81f56e6d937bf298031f5a6e71df75b42"
+    },
+    "scripts/finalize_delivery.py": {
+      "bytes": 3508,
+      "sha256": "f4d5435feec81b1ac8ae54abdfe034b5ff1683b11d5d497b7c94750cbb906583"
+    },
+    "scripts/preview_bosses.py": {
+      "bytes": 4566,
+      "sha256": "2cde9aa638fdd7ef37de5c8d4a4d1331c35396b5fdc253d5c6d7d1917a72f181"
+    },
+    "scripts/validate_glbs.py": {
+      "bytes": 3460,
+      "sha256": "0631715c7cc819716bfed60eba33130a018b77645db272afc73e642fc9cc569e"
+    },
+    "scripts/validate_poses.py": {
+      "bytes": 3569,
+      "sha256": "c10f0c3f63c92af2c4370efc97167db3db98c641d223a88fc7aa3e8c029eefa7"
+    },
+    "source_hashes.json": {
+      "bytes": 454,
+      "sha256": "33d445d329d8fa186dc14060564a7b7a16a156067c7e1665a997a8d958ed71a9"
+    },
+    "ThornCrown.glb": {
+      "bytes": 1931688,
+      "sha256": "8201478a1f48a63e315ad51d50bb6fd905034a472daac659ef433a6b0e16ddfe"
+    },
+    "validation.json": {
+      "bytes": 2620,
+      "sha256": "c25757d96d38810838c819109cb50276d0cc0d60e29b3b1aa7ebd783acadcdec"
+    }
+  }
+}

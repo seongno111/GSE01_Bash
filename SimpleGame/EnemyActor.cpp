@@ -51,6 +51,25 @@ float EnemyActor::Armor() const
     return Definition().armor * LevelScaling::ForLevel(scalingLevel).armor;
 }
 
+void EnemyActor::PromoteOutpostBoss(MonsterKind species)
+{
+    kind = species;
+    const auto& stats = Definition();
+    tier = 0;
+    scalingLevel = 1;
+    health = maxHealth = stats.health;
+    damage = stats.damage;
+    speed = stats.moveSpeed;
+    experience = stats.experience;
+    ApplyLevelScaling(m_Game.Player().level);
+    ResetAnimation();
+    ResetCombat();
+    alive = true;
+    respawn = 0;
+    raidVillage = -1;
+    SetEnabled(true);
+}
+
 float EnemyActor::DamageMultiplier() const
 {
     return LevelScaling::ForLevel(scalingLevel).damage;

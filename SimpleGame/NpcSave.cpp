@@ -122,5 +122,6 @@ void NpcWorld::RestoreProgress(SavedProgress state, const std::map<ActorId, Acto
     m_Requests.clear();
     m_Selected = 0;
     m_NextExport = m_Time + 10;
+    RestoreOutpostBosses();
     RebuildNpcSpatialIndex();
 }

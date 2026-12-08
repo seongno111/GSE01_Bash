@@ -298,7 +298,8 @@ bool NpcWorld::Alive(NpcEntity entity) const
 bool NpcWorld::Visible(const NpcActor& npc, NpcEntity entity) const
 {
     const auto* target = Resolve(entity);
-    return target && Alive(entity) && Separation(npc.WorldPosition(), target->WorldPosition()) <= 8
+    return target && Alive(entity)
+           && Separation(npc.WorldPosition(), target->WorldPosition()) <= npc.SightRange()
            && m_Game.ClearShot(npc.WorldX(), npc.WorldY(), target->WorldX(), target->WorldY());
 }
 
@@ -323,9 +324,15 @@ bool NpcWorld::InVillage(WorldPoint p) const
 
 void NpcWorld::Sense(NpcActor& npc)
 {
+    const auto position = npc.WorldPosition();
+    const double sight = npc.SightRange();
     const auto observe = [&](NpcEntity id)
     {
-        if (id == npc.Entity() || !Visible(npc, id))
+        const auto* actor = Resolve(id);
+        const bool hostile = Hostile(npc, id);
+        if (id == npc.Entity() || !actor
+            || Separation(position, actor->WorldPosition()) > (hostile ? sight : 8) || !Alive(id)
+            || !m_Game.ClearShot(position.x, position.y, actor->WorldX(), actor->WorldY()))
         {
             return;
         }
@@ -340,7 +347,6 @@ void NpcWorld::Sense(NpcActor& npc)
             npc.knowledge.push_back({});
             found = npc.knowledge.end() - 1;
         }
-        const Actor* actor = Resolve(id);
         float ratio = 1;
         if (const auto* other = dynamic_cast<const NpcActor*>(actor))
         {
@@ -354,10 +360,10 @@ void NpcWorld::Sense(NpcActor& npc)
         {
             ratio = m_Game.Player().health / m_Game.MaxHealth();
         }
-        *found = {id, actor->WorldPosition(), m_Time, ratio, Hostile(npc, id), "시야 목격"};
+        *found = {id, actor->WorldPosition(), m_Time, ratio, hostile, "시야 목격"};
     };
     observe(PlayerEntity);
-    for (auto id : NearbyNpcs(npc.WorldPosition(), 9))
+    for (auto id : NearbyNpcs(position, sight))
     {
         const auto* other = static_cast<const NpcActor*>(m_Game.Scene().Find(id));
         if (other)
@@ -365,9 +371,9 @@ void NpcWorld::Sense(NpcActor& npc)
             observe(other->Entity());
         }
     }
-    for (size_t i = 0; i < m_Enemies.size(); ++i)
+    for (auto entity : Nearby(m_EnemySpatialIndex, position, sight))
     {
-        observe(10000 + i);
+        observe(entity);
     }
     npc.knowledge.erase(std::remove_if(npc.knowledge.begin(),
                                        npc.knowledge.end(),
@@ -427,7 +433,7 @@ void NpcWorld::Update(float dt)
             for (auto id : camp.members)
             {
                 auto* enemy = dynamic_cast<EnemyActor*>(m_Game.Scene().Find(id));
-                if (enemy && enemy->EnabledInHierarchy())
+                if (enemy && (enemy->EnabledInHierarchy() || (!enemy->alive && enemy->respawn > 0)))
                 {
                     UpdateOutpostEnemy(*enemy, 0.05f);
                 }
@@ -516,23 +522,20 @@ void NpcWorld::UpdateActor(NpcActor& npc, float dt)
     {
         Sense(npc);
     }
-    bool threat = false;
-    const bool sheltered = InsideSanctuary(npc.WorldX(), npc.WorldY());
-    for (const auto& memory : npc.knowledge)
+    const auto threats = AssessThreats(npc);
+    const bool threat = threats.closest != nullptr;
+    if (npc.supportCall.caller
+        && (npc.supportCall.expires <= m_Time || !Alive(npc.supportCall.caller)
+            || !Alive(npc.supportCall.threat) || v.frenzy))
     {
-        const double alertRange = m_Time - npc.lastHurt < 6 ? 8.0 : 5.5;
-        if (!sheltered && memory.hostile && m_Time - memory.seenAt < 1.5
-            && Separation(npc.WorldPosition(), memory.position) < alertRange
-            && !InsideSanctuary(memory.position.x, memory.position.y))
-        {
-            threat = true;
-        }
+        npc.supportCall = {};
     }
     const auto oldMode = npc.mode;
-    npc.mode = threat ? (v.health < v.maxHealth * 0.28f || v.morale < 0.22f ? NpcMode::Evacuate
-                                                                            : NpcMode::Combat)
-                      : NpcMode::Daily;
-    if (!threat && npc.execution.playerRequest && npc.execution.phase != NpcPhase::Complete)
+    npc.mode = threat ? (NeedsRetreat(npc, threats) ? NpcMode::Evacuate : NpcMode::Combat)
+               : npc.supportCall.expires > m_Time ? NpcMode::Combat
+                                                  : NpcMode::Daily;
+    if (npc.mode == NpcMode::Daily && npc.execution.playerRequest
+        && npc.execution.phase != NpcPhase::Complete)
     {
         npc.mode = NpcMode::Interaction;
     }
@@ -540,23 +543,37 @@ void NpcWorld::UpdateActor(NpcActor& npc, float dt)
     {
         npc.calmSince = m_Time;
     }
-    const auto action = npc.execution.action;
-    const bool lockedAttack = action == NpcAction::Attack || action == NpcAction::Raid;
-    if (threat && !lockedAttack && npc.execution.phase != NpcPhase::Complete
-        && action != NpcAction::Flee && action != NpcAction::Heal && action != NpcAction::Guard
-        && action != NpcAction::Observe && action != NpcAction::Bless)
-    {
-        Finish(npc, false, "관측한 위협으로 중단");
-    }
     if (oldMode != npc.mode)
     {
         npc.nextDecision = (std::min)(npc.nextDecision, m_Time);
     }
-    if (UpdateVillageHero(npc, dt))
+    RequestCombatSupport(npc, threats);
+    if (npc.mode == NpcMode::Evacuate && npc.heroCast != VillageHeroSkill::None)
+    {
+        npc.heroCast = VillageHeroSkill::None;
+        npc.nextHeroCheck = m_Time + 2.5;
+    }
+    const bool bossHunt = npc.mission.type == VillageMission::BossHunt;
+    const bool useHeroSkills =
+        !bossHunt
+        || (!npc.mission.returning
+            && (npc.mode == NpcMode::Combat || npc.heroCast != VillageHeroSkill::None));
+    if (npc.mode != NpcMode::Evacuate && useHeroSkills && UpdateVillageHero(npc, dt))
     {
         return;
     }
-    TryPriestHealing(npc);
+    if (bossHunt && UpdateBossHunt(npc, dt))
+    {
+        return;
+    }
+    if (npc.mode != NpcMode::Evacuate)
+    {
+        TryPriestHealing(npc);
+    }
+    if (RespondToThreat(npc, threats, dt))
+    {
+        return;
+    }
     const bool healing = npc.profile.role == NpcRole::Priest
                          && npc.execution.action == NpcAction::Bless
                          && npc.execution.phase != NpcPhase::Complete;
@@ -840,8 +857,6 @@ void NpcWorld::BuildCandidates(NpcActor& npc)
             require(
                 combat
                     && (npc.mode == NpcMode::Evacuate
-                        || (role == NpcRole::Priest
-                            && v.holyPower < NpcRules::PriestHealCost + NpcRules::PriestAttackCost)
                         || (role == NpcRole::Merchant && v.health < v.maxHealth * 0.6f)),
                 "대피가 필요한 부상/자원 고갈 없음");
             break;
@@ -849,11 +864,7 @@ void NpcWorld::BuildCandidates(NpcActor& npc)
             c.base = 60;
             c.target = foe;
             c.destination = foePoint;
-            require(
-                foe
-                    && (role != NpcRole::Priest
-                        || v.holyPower >= NpcRules::PriestHealCost + NpcRules::PriestAttackCost),
-                "관측한 적대 대상/공격 능력 필요");
+            require(combat && foe, "관측한 적대 대상 필요");
             break;
         case NpcAction::Guard:
             c.base = 5;

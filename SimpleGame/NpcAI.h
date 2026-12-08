@@ -152,6 +152,10 @@ namespace NpcRules
     inline constexpr float PriestHealRange = 6;
     inline constexpr float PriestHealCost = 8;
     inline constexpr float PriestAttackCost = 4;
+    inline constexpr float PriestFallbackDamage = .60f;
+    inline constexpr double SightRange = 13;
+    inline constexpr double HeroSightRange = 20;
+    inline constexpr float HeroMoveMultiplier = 1.45f;
     inline constexpr float PriestHolyRegeneration = 3;
     inline constexpr double PriestHealScanInterval = .35;
     inline constexpr double PriestHealCastSeconds = 1;
@@ -209,7 +213,8 @@ enum class VillageMission
     Blessing,
     Support,
     Raid,
-    Relocate
+    Relocate,
+    BossHunt
 };
 
 const char* VillageMissionName(VillageMission mission);
@@ -234,6 +239,7 @@ struct NpcMission
     double serviceUntil = 0;
     double nextService = 0;
     unsigned pathFailures = 0;
+    int survivorLimit = 0;
 };
 
 struct NpcMemory
@@ -244,6 +250,14 @@ struct NpcMemory
     float healthRatio = 1;
     bool hostile = false;
     std::string source = "목격";
+};
+
+struct NpcSupportCall
+{
+    NpcEntity caller = NoNpcEntity;
+    NpcEntity threat = NoNpcEntity;
+    WorldPoint position{};
+    double expires = 0;
 };
 
 struct NpcRelation
@@ -284,6 +298,7 @@ struct NpcExecution
     double timeBudget = 15;
     bool applied = false;
     bool playerRequest = false;
+    bool tactical = false;
     std::uint64_t reservation = 0;
 };
 
@@ -299,6 +314,16 @@ public:
     const VillageHeroDefinition* HeroTitle() const
     {
         return heroVillage >= 0 ? &VillageHeroCatalog[size_t(heroVillage)] : nullptr;
+    }
+
+    double SightRange() const
+    {
+        return HeroTitle() ? NpcRules::HeroSightRange : NpcRules::SightRange;
+    }
+
+    float MoveSpeed() const
+    {
+        return vitals.moveSpeed * (HeroTitle() ? NpcRules::HeroMoveMultiplier : 1);
     }
     bool DrawNpcModel(Renderer& renderer);
     void Update(float dt) override;
@@ -354,6 +379,8 @@ public:
     size_t pathIndex = 0;
     double nextPath = 0;
     double nextSense = 0;
+    NpcSupportCall supportCall;
+    double nextSupportCall = 0;
     double nextDecision = 0;
     double calmSince = 0;
     double lastHurt = -100;
@@ -406,7 +433,8 @@ public:
                     NpcRole role,
                     WorldPoint origin,
                     WorldPoint aim,
-                    float damage);
+                    float damage,
+                    bool priestFallback = false);
     void Update(float dt) override;
     void Draw(Renderer& renderer) override;
 
@@ -416,6 +444,7 @@ private:
     NpcEntity m_Owner;
     NpcEntity m_Target;
     NpcRole m_Role;
+    bool m_PriestFallback;
     WorldPoint m_Direction;
     float m_Damage;
     float m_Remaining;

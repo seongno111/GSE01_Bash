@@ -1,0 +1,4823 @@
+{
+  "schema_version": 1,
+  "authored": "2026-12-08",
+  "source_definitions": "SimpleGame/MonsterDefinitions.cpp",
+  "up_blender": "Z",
+  "front_blender": "-Y",
+  "up_gltf": "Y",
+  "front_gltf": "+Z",
+  "units": "meter",
+  "origin": "Foot-center, zero local transform",
+  "clips": [
+    {
+      "modelKey": "AshWolf",
+      "name": "AshWolf_Idle",
+      "label": "Idle",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 121,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "AshWolf",
+      "name": "AshWolf_Walk",
+      "label": "Walk",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 73,
+      "duration_seconds": 1.2,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "AshWolf",
+      "name": "AshWolf_Run",
+      "label": "Run",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 43,
+      "duration_seconds": 0.7,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "AshWolf",
+      "name": "AshWolf_Hit",
+      "label": "Hit",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 25,
+      "duration_seconds": 0.4,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "AshWolf",
+      "name": "AshWolf_Death",
+      "label": "Death",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 79,
+      "duration_seconds": 1.3,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "AshWolf",
+      "name": "AshWolf_DeadHold",
+      "label": "DeadHold",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 61,
+      "duration_seconds": 1.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "AshWolf",
+      "name": "AshWolf_Spawn",
+      "label": "Spawn",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 49,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "BlightBear",
+      "name": "BlightBear_Idle",
+      "label": "Idle",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 121,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "BlightBear",
+      "name": "BlightBear_Walk",
+      "label": "Walk",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 73,
+      "duration_seconds": 1.2,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "BlightBear",
+      "name": "BlightBear_Run",
+      "label": "Run",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 49,
+      "duration_seconds": 0.8,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "BlightBear",
+      "name": "BlightBear_Hit",
+      "label": "Hit",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 25,
+      "duration_seconds": 0.4,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "BlightBear",
+      "name": "BlightBear_Death",
+      "label": "Death",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 79,
+      "duration_seconds": 1.3,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "BlightBear",
+      "name": "BlightBear_DeadHold",
+      "label": "DeadHold",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 61,
+      "duration_seconds": 1.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "BlightBear",
+      "name": "BlightBear_Spawn",
+      "label": "Spawn",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 49,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "ThornStag",
+      "name": "ThornStag_Idle",
+      "label": "Idle",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 121,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "ThornStag",
+      "name": "ThornStag_Walk",
+      "label": "Walk",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 73,
+      "duration_seconds": 1.2,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "ThornStag",
+      "name": "ThornStag_Run",
+      "label": "Run",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 49,
+      "duration_seconds": 0.8,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "ThornStag",
+      "name": "ThornStag_Hit",
+      "label": "Hit",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 25,
+      "duration_seconds": 0.4,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "ThornStag",
+      "name": "ThornStag_Death",
+      "label": "Death",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 79,
+      "duration_seconds": 1.3,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "ThornStag",
+      "name": "ThornStag_DeadHold",
+      "label": "DeadHold",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 61,
+      "duration_seconds": 1.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "ThornStag",
+      "name": "ThornStag_Spawn",
+      "label": "Spawn",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 49,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "FallenPaladin",
+      "name": "FallenPaladin_Idle",
+      "label": "Idle",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 121,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPaladin",
+      "name": "FallenPaladin_Walk",
+      "label": "Walk",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 61,
+      "duration_seconds": 1.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPaladin",
+      "name": "FallenPaladin_Run",
+      "label": "Run",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 49,
+      "duration_seconds": 0.8,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPaladin",
+      "name": "FallenPaladin_Hit",
+      "label": "Hit",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 25,
+      "duration_seconds": 0.4,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPaladin",
+      "name": "FallenPaladin_Death",
+      "label": "Death",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 79,
+      "duration_seconds": 1.3,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPaladin",
+      "name": "FallenPaladin_DeadHold",
+      "label": "DeadHold",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 61,
+      "duration_seconds": 1.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPaladin",
+      "name": "FallenPaladin_Spawn",
+      "label": "Spawn",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 49,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_Idle",
+      "label": "Idle",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 121,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_Walk",
+      "label": "Walk",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 61,
+      "duration_seconds": 1.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_Run",
+      "label": "Run",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 49,
+      "duration_seconds": 0.8,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_Hit",
+      "label": "Hit",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 25,
+      "duration_seconds": 0.4,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_Death",
+      "label": "Death",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 79,
+      "duration_seconds": 1.3,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_DeadHold",
+      "label": "DeadHold",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 61,
+      "duration_seconds": 1.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_Spawn",
+      "label": "Spawn",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 49,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_Idle",
+      "label": "Idle",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 121,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_Walk",
+      "label": "Walk",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 61,
+      "duration_seconds": 1.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_Run",
+      "label": "Run",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 49,
+      "duration_seconds": 0.8,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_Hit",
+      "label": "Hit",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 25,
+      "duration_seconds": 0.4,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_Death",
+      "label": "Death",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 79,
+      "duration_seconds": 1.3,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_DeadHold",
+      "label": "DeadHold",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 61,
+      "duration_seconds": 1.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_Spawn",
+      "label": "Spawn",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 49,
+      "duration_seconds": 0.8,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "AshWolf",
+      "name": "AshWolf_Alert",
+      "label": "Alert",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 121,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "AshWolf",
+      "name": "AshWolf_Bite",
+      "label": "Bite",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 67,
+      "duration_seconds": 1.1,
+      "loop": false,
+      "events": [
+        {
+          "name": "bite_contact",
+          "time_seconds": 0.35,
+          "frame": 22
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "AshWolf",
+      "name": "AshWolf_PouncePrepare",
+      "label": "PouncePrepare",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 28,
+      "duration_seconds": 0.45,
+      "loop": false,
+      "events": [
+        {
+          "name": "pounce_start",
+          "time_seconds": 0.45,
+          "frame": 28
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "AshWolf",
+      "name": "AshWolf_PounceTravel",
+      "label": "PounceTravel",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 25,
+      "duration_seconds": 0.4,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "AshWolf",
+      "name": "AshWolf_PounceLand",
+      "label": "PounceLand",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 46,
+      "duration_seconds": 0.75,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "AshWolf",
+      "name": "AshWolf_FlankL",
+      "label": "FlankL",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 73,
+      "duration_seconds": 1.2,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "AshWolf",
+      "name": "AshWolf_FlankR",
+      "label": "FlankR",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 73,
+      "duration_seconds": 1.2,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "BlightBear",
+      "name": "BlightBear_Swipe",
+      "label": "Swipe",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 133,
+      "duration_seconds": 2.2,
+      "loop": false,
+      "events": [
+        {
+          "name": "swipe_contact",
+          "time_seconds": 0.8,
+          "frame": 49
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "BlightBear",
+      "name": "BlightBear_Slam",
+      "label": "Slam",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 142,
+      "duration_seconds": 2.35,
+      "loop": false,
+      "events": [
+        {
+          "name": "slam_impact",
+          "time_seconds": 0.95,
+          "frame": 58
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "BlightBear",
+      "name": "BlightBear_SlamPrepare",
+      "label": "SlamPrepare",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 58,
+      "duration_seconds": 0.95,
+      "loop": false,
+      "events": [
+        {
+          "name": "slam_impact",
+          "time_seconds": 0.95,
+          "frame": 58
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "BlightBear",
+      "name": "BlightBear_SlamImpact",
+      "label": "SlamImpact",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 10,
+      "duration_seconds": 0.15,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "BlightBear",
+      "name": "BlightBear_SlamRecover",
+      "label": "SlamRecover",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 85,
+      "duration_seconds": 1.4,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "BlightBear",
+      "name": "BlightBear_Enrage",
+      "label": "Enrage",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 73,
+      "duration_seconds": 1.2,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "ThornStag",
+      "name": "ThornStag_Alert",
+      "label": "Alert",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 121,
+      "duration_seconds": 2.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "ThornStag",
+      "name": "ThornStag_Flee",
+      "label": "Flee",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 40,
+      "duration_seconds": 0.65,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "ThornStag",
+      "name": "ThornStag_Gore",
+      "label": "Gore",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 100,
+      "duration_seconds": 1.65,
+      "loop": false,
+      "events": [
+        {
+          "name": "gore_contact",
+          "time_seconds": 0.55,
+          "frame": 34
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "ThornStag",
+      "name": "ThornStag_ChargePrepare",
+      "label": "ChargePrepare",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 55,
+      "duration_seconds": 0.9,
+      "loop": false,
+      "events": [
+        {
+          "name": "charge_start",
+          "time_seconds": 0.9,
+          "frame": 55
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "ThornStag",
+      "name": "ThornStag_ChargeTravel",
+      "label": "ChargeTravel",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 28,
+      "duration_seconds": 0.45,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "ThornStag",
+      "name": "ThornStag_ChargeStop",
+      "label": "ChargeStop",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 67,
+      "duration_seconds": 1.1,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0,
+      "anatomy_revision": "2026-11-02",
+      "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof"
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_Volley",
+      "label": "Volley",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 163,
+      "duration_seconds": 2.7,
+      "loop": false,
+      "events": [
+        {
+          "name": "volley_release",
+          "time_seconds": 1.1,
+          "frame": 67
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_VolleyPrepare",
+      "label": "VolleyPrepare",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 67,
+      "duration_seconds": 1.1,
+      "loop": false,
+      "events": [
+        {
+          "name": "volley_release",
+          "time_seconds": 1.1,
+          "frame": 67
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_VolleyRelease",
+      "label": "VolleyRelease",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 13,
+      "duration_seconds": 0.2,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_VolleyRecover",
+      "label": "VolleyRecover",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 97,
+      "duration_seconds": 1.6,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_Rift",
+      "label": "Rift",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 181,
+      "duration_seconds": 3.0,
+      "loop": false,
+      "events": [
+        {
+          "name": "rift_release",
+          "time_seconds": 1.4,
+          "frame": 85
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_RiftPrepare",
+      "label": "RiftPrepare",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 85,
+      "duration_seconds": 1.4,
+      "loop": false,
+      "events": [
+        {
+          "name": "rift_release",
+          "time_seconds": 1.4,
+          "frame": 85
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_RiftRelease",
+      "label": "RiftRelease",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 13,
+      "duration_seconds": 0.2,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_RiftRecover",
+      "label": "RiftRecover",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 97,
+      "duration_seconds": 1.6,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_Enrage",
+      "label": "Enrage",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 73,
+      "duration_seconds": 1.2,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "HighDemonAzar",
+      "name": "HighDemonAzar_Roar",
+      "label": "Roar",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 91,
+      "duration_seconds": 1.5,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPaladin",
+      "name": "FallenPaladin_Slash",
+      "label": "Slash",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 112,
+      "duration_seconds": 1.85,
+      "loop": false,
+      "events": [
+        {
+          "name": "slash_contact",
+          "time_seconds": 0.7,
+          "frame": 43
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPaladin",
+      "name": "FallenPaladin_SlashPrepare",
+      "label": "SlashPrepare",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 43,
+      "duration_seconds": 0.7,
+      "loop": false,
+      "events": [
+        {
+          "name": "slash_contact",
+          "time_seconds": 0.7,
+          "frame": 43
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPaladin",
+      "name": "FallenPaladin_SlashStrike",
+      "label": "SlashStrike",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 13,
+      "duration_seconds": 0.2,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPaladin",
+      "name": "FallenPaladin_SlashRecover",
+      "label": "SlashRecover",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 70,
+      "duration_seconds": 1.15,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPaladin",
+      "name": "FallenPaladin_WardPrepare",
+      "label": "WardPrepare",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 37,
+      "duration_seconds": 0.6,
+      "loop": false,
+      "events": [
+        {
+          "name": "ward_activate",
+          "time_seconds": 0.6,
+          "frame": 37
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPaladin",
+      "name": "FallenPaladin_WardHold",
+      "label": "WardHold",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 145,
+      "duration_seconds": 2.4,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPaladin",
+      "name": "FallenPaladin_WardEnd",
+      "label": "WardEnd",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 22,
+      "duration_seconds": 0.35,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_Backstep",
+      "label": "Backstep",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 61,
+      "duration_seconds": 1.0,
+      "loop": true,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_Curse",
+      "label": "Curse",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 127,
+      "duration_seconds": 2.1,
+      "loop": false,
+      "events": [
+        {
+          "name": "curse_release",
+          "time_seconds": 0.85,
+          "frame": 52
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_CursePrepare",
+      "label": "CursePrepare",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 52,
+      "duration_seconds": 0.85,
+      "loop": false,
+      "events": [
+        {
+          "name": "curse_release",
+          "time_seconds": 0.85,
+          "frame": 52
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_CurseRelease",
+      "label": "CurseRelease",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 13,
+      "duration_seconds": 0.2,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_CurseRecover",
+      "label": "CurseRecover",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 76,
+      "duration_seconds": 1.25,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_Mend",
+      "label": "Mend",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 103,
+      "duration_seconds": 1.7,
+      "loop": false,
+      "events": [
+        {
+          "name": "mend_apply",
+          "time_seconds": 1.2,
+          "frame": 73
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_MendPrepare",
+      "label": "MendPrepare",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 73,
+      "duration_seconds": 1.2,
+      "loop": false,
+      "events": [
+        {
+          "name": "mend_apply",
+          "time_seconds": 1.2,
+          "frame": 73
+        }
+      ],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_MendRelease",
+      "label": "MendRelease",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 13,
+      "duration_seconds": 0.2,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    },
+    {
+      "modelKey": "FallenPriest",
+      "name": "FallenPriest_MendRecover",
+      "label": "MendRecover",
+      "fps": 60,
+      "start_frame": 1,
+      "end_frame": 31,
+      "duration_seconds": 0.5,
+      "loop": false,
+      "events": [],
+      "root_translation": "in_place",
+      "root_yaw_degrees": 0
+    }
+  ],
+  "integration_notes": [
+    "modelKey/speciesId are stable lookup keys; MonsterKind 3-8 must never be used as legacy ModelLibrary::Monster indices 3-4.",
+    "Basic attack and special event times match current simulation windups. Events are visual notifications only; do not apply damage/heal twice.",
+    "Choose a full action OR its prepare/release/recover clips, never both.",
+    "Travel/charge/pounce are in-place; AI remains responsible for world translation and hit tests.",
+    "Demon wings are folded ground-animation appendages; no flight gameplay or summoning implemented.",
+    "Existing v3 base assets and game source are not changed by this new pack."
+  ],
+  "locomotion_revision": "shared_walk_run_20261029",
+  "locomotion_manifest": "../LocomotionShared_20261029/locomotion_catalog.json",
+  "anatomy_revision": "2026-11-02",
+  "character_quality_revision": "2026-11-23",
+  "quality_reference": "Hero_v1 five-head body and tailored dark fantasy geometry",
+  "pack": "Bosses_20261208",
+  "monsters": [
+    {
+      "monster_kind": 9,
+      "modelKey": "AshCaptain",
+      "speciesId": "ash_captain",
+      "name_ko": "잿더미의 철갑대장",
+      "rig": "RIG_AshCaptain",
+      "rig_family": "npc31_compatible",
+      "file": "AshCaptain.glb",
+      "meshes": [
+        "BOSS_AshCaptain_Body",
+        "BOSS_AshCaptain_ClosedCrestHelm",
+        "BOSS_AshCaptain_OfficerPlate",
+        "BOSS_AshCaptain_ScorchedOfficerCloth",
+        "BOSS_AshCaptain_AshTowerShield",
+        "BOSS_AshCaptain_ExecutionSword"
+      ],
+      "bones": [
+        {
+          "name": "root",
+          "parent": null
+        },
+        {
+          "name": "hips",
+          "parent": "root"
+        },
+        {
+          "name": "spine",
+          "parent": "hips"
+        },
+        {
+          "name": "chest",
+          "parent": "spine"
+        },
+        {
+          "name": "neck",
+          "parent": "chest"
+        },
+        {
+          "name": "head",
+          "parent": "neck"
+        },
+        {
+          "name": "jaw",
+          "parent": "head"
+        },
+        {
+          "name": "clavicle_l",
+          "parent": "chest"
+        },
+        {
+          "name": "upper_arm_l",
+          "parent": "clavicle_l"
+        },
+        {
+          "name": "forearm_l",
+          "parent": "upper_arm_l"
+        },
+        {
+          "name": "hand_l",
+          "parent": "forearm_l"
+        },
+        {
+          "name": "weapon_l",
+          "parent": "hand_l"
+        },
+        {
+          "name": "clavicle_r",
+          "parent": "chest"
+        },
+        {
+          "name": "upper_arm_r",
+          "parent": "clavicle_r"
+        },
+        {
+          "name": "forearm_r",
+          "parent": "upper_arm_r"
+        },
+        {
+          "name": "hand_r",
+          "parent": "forearm_r"
+        },
+        {
+          "name": "weapon_r",
+          "parent": "hand_r"
+        },
+        {
+          "name": "thigh_l",
+          "parent": "hips"
+        },
+        {
+          "name": "shin_l",
+          "parent": "thigh_l"
+        },
+        {
+          "name": "foot_l",
+          "parent": "shin_l"
+        },
+        {
+          "name": "toe_l",
+          "parent": "foot_l"
+        },
+        {
+          "name": "thigh_r",
+          "parent": "hips"
+        },
+        {
+          "name": "shin_r",
+          "parent": "thigh_r"
+        },
+        {
+          "name": "foot_r",
+          "parent": "shin_r"
+        },
+        {
+          "name": "toe_r",
+          "parent": "foot_r"
+        },
+        {
+          "name": "skirt_front",
+          "parent": "hips"
+        },
+        {
+          "name": "skirt_back",
+          "parent": "hips"
+        },
+        {
+          "name": "skirt_l",
+          "parent": "hips"
+        },
+        {
+          "name": "skirt_r",
+          "parent": "hips"
+        },
+        {
+          "name": "tail",
+          "parent": "hips"
+        },
+        {
+          "name": "tail_tip",
+          "parent": "tail"
+        }
+      ],
+      "clips": [
+        {
+          "modelKey": "AshCaptain",
+          "name": "AshCaptain_Idle",
+          "label": "Idle",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 121,
+          "duration_seconds": 2.0,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "source_clip": "FallenPaladin_Idle"
+        },
+        {
+          "modelKey": "AshCaptain",
+          "name": "AshCaptain_Walk",
+          "label": "Walk",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 61,
+          "duration_seconds": 1.0,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "source_clip": "FallenPaladin_Walk"
+        },
+        {
+          "modelKey": "AshCaptain",
+          "name": "AshCaptain_Run",
+          "label": "Run",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 49,
+          "duration_seconds": 0.8,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "source_clip": "FallenPaladin_Run"
+        },
+        {
+          "modelKey": "AshCaptain",
+          "name": "AshCaptain_Hit",
+          "label": "Hit",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 25,
+          "duration_seconds": 0.4,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "source_clip": "FallenPaladin_Hit"
+        },
+        {
+          "modelKey": "AshCaptain",
+          "name": "AshCaptain_Death",
+          "label": "Death",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 79,
+          "duration_seconds": 1.3,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "source_clip": "FallenPaladin_Death"
+        },
+        {
+          "modelKey": "AshCaptain",
+          "name": "AshCaptain_DeadHold",
+          "label": "DeadHold",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 61,
+          "duration_seconds": 1.0,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "source_clip": "FallenPaladin_DeadHold"
+        },
+        {
+          "modelKey": "AshCaptain",
+          "name": "AshCaptain_Spawn",
+          "label": "Spawn",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 49,
+          "duration_seconds": 0.8,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "source_clip": "FallenPaladin_Spawn"
+        },
+        {
+          "modelKey": "AshCaptain",
+          "name": "AshCaptain_Slash",
+          "label": "Slash",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 115,
+          "duration_seconds": 1.9000000000000001,
+          "loop": false,
+          "events": [
+            {
+              "name": "slash_contact",
+              "time_seconds": 0.7999999999999999,
+              "frame": 49
+            }
+          ],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "source_clip": "FallenPaladin_Slash"
+        },
+        {
+          "modelKey": "AshCaptain",
+          "name": "AshCaptain_SlashPrepare",
+          "label": "SlashPrepare",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 49,
+          "duration_seconds": 0.7999999999999999,
+          "loop": false,
+          "events": [
+            {
+              "name": "slash_contact",
+              "time_seconds": 0.7999999999999999,
+              "frame": 49
+            }
+          ],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "source_clip": "FallenPaladin_SlashPrepare"
+        },
+        {
+          "modelKey": "AshCaptain",
+          "name": "AshCaptain_SlashStrike",
+          "label": "SlashStrike",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 13,
+          "duration_seconds": 0.2,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "source_clip": "FallenPaladin_SlashStrike"
+        },
+        {
+          "modelKey": "AshCaptain",
+          "name": "AshCaptain_SlashRecover",
+          "label": "SlashRecover",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 67,
+          "duration_seconds": 1.1,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "source_clip": "FallenPaladin_SlashRecover"
+        },
+        {
+          "modelKey": "AshCaptain",
+          "name": "AshCaptain_WardPrepare",
+          "label": "WardPrepare",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 46,
+          "duration_seconds": 0.75,
+          "loop": false,
+          "events": [
+            {
+              "name": "ward_activate",
+              "time_seconds": 0.75,
+              "frame": 46
+            }
+          ],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "source_clip": "FallenPaladin_WardPrepare"
+        },
+        {
+          "modelKey": "AshCaptain",
+          "name": "AshCaptain_WardHold",
+          "label": "WardHold",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 145,
+          "duration_seconds": 2.4,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "source_clip": "FallenPaladin_WardHold"
+        },
+        {
+          "modelKey": "AshCaptain",
+          "name": "AshCaptain_WardEnd",
+          "label": "WardEnd",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 16,
+          "duration_seconds": 0.25,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "source_clip": "FallenPaladin_WardEnd"
+        }
+      ],
+      "height_m": 2.6790273189544678,
+      "triangle_count": 10769,
+      "basic_attack": {
+        "clip": "AshCaptain_Slash",
+        "windup_seconds": 0.8,
+        "recovery_seconds": 1.1
+      },
+      "special": {
+        "prepare": "AshCaptain_WardPrepare",
+        "active": "AshCaptain_WardHold",
+        "recover": "AshCaptain_WardEnd",
+        "activation_seconds": 0.75
+      },
+      "state_map": {
+        "Patrol": "AshCaptain_Walk",
+        "Chase": "AshCaptain_Run",
+        "Flank": "AshCaptain_Walk",
+        "Windup": "basic_attack or special.prepare, selected by current AI timer",
+        "Charging": "AshCaptain_WardHold",
+        "Guarding": "AshCaptain_WardHold",
+        "Recovering": "basic_attack recovery segment or special.recover",
+        "Fleeing": "AshCaptain_Run",
+        "Returning": "AshCaptain_Walk",
+        "Supporting": null
+      },
+      "character_quality_revision": "2026-11-23",
+      "dimensions_m": [
+        1.5094327926635742,
+        0.792919248342514,
+        2.6790273189544678
+      ],
+      "bind_revision": "2026-12-08 dedicated boss geometry; inherited anatomical chains uniformly scaled",
+      "bone_bind_schema": [
+        {
+          "name": "root",
+          "parent": null,
+          "head_blender_z_up": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            0.0,
+            0.19057080149650574
+          ]
+        },
+        {
+          "name": "hips",
+          "parent": "root",
+          "head_blender_z_up": [
+            0.0,
+            0.022420093417167664,
+            1.1633538007736206
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            0.018683411180973053,
+            1.2891552448272705
+          ]
+        },
+        {
+          "name": "spine",
+          "parent": "hips",
+          "head_blender_z_up": [
+            0.0,
+            0.018683411180973053,
+            1.2891552448272705
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            0.011210046708583832,
+            1.527057409286499
+          ]
+        },
+        {
+          "name": "chest",
+          "parent": "spine",
+          "head_blender_z_up": [
+            0.0,
+            0.011210046708583832,
+            1.527057409286499
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.017437851056456566,
+            1.7898708581924438
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "chest",
+          "head_blender_z_up": [
+            0.0,
+            -0.017437851056456566,
+            1.7898708581924438
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.023665651679039,
+            1.8982346057891846
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "head_blender_z_up": [
+            0.0,
+            -0.023665651679039,
+            1.8982346057891846
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.023665651679039,
+            2.2918317317962646
+          ]
+        },
+        {
+          "name": "jaw",
+          "parent": "head",
+          "head_blender_z_up": [
+            0.0,
+            -0.11459159106016159,
+            2.0115807056427
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.21174533665180206,
+            1.9047117233276367
+          ]
+        },
+        {
+          "name": "clavicle_l",
+          "parent": "chest",
+          "head_blender_z_up": [
+            0.0,
+            -0.004982243292033672,
+            1.763714075088501
+          ],
+          "tail_blender_z_up": [
+            0.27900561690330505,
+            0.0,
+            1.7500128746032715
+          ]
+        },
+        {
+          "name": "upper_arm_l",
+          "parent": "clavicle_l",
+          "head_blender_z_up": [
+            0.27900561690330505,
+            0.0,
+            1.7500128746032715
+          ],
+          "tail_blender_z_up": [
+            0.37366822361946106,
+            0.01992897316813469,
+            1.4112203121185303
+          ]
+        },
+        {
+          "name": "forearm_l",
+          "parent": "upper_arm_l",
+          "head_blender_z_up": [
+            0.37366822361946106,
+            0.01992897316813469,
+            1.4112203121185303
+          ],
+          "tail_blender_z_up": [
+            0.41726285219192505,
+            0.002491121646016836,
+            1.0936024188995361
+          ]
+        },
+        {
+          "name": "hand_l",
+          "parent": "forearm_l",
+          "head_blender_z_up": [
+            0.41726285219192505,
+            0.002491121646016836,
+            1.0936024188995361
+          ],
+          "tail_blender_z_up": [
+            0.42212051153182983,
+            0.0005480460240505636,
+            0.9867333769798279
+          ]
+        },
+        {
+          "name": "weapon_l",
+          "parent": "hand_l",
+          "head_blender_z_up": [
+            0.4221205711364746,
+            0.0005480465479195118,
+            1.0450254678726196
+          ],
+          "tail_blender_z_up": [
+            0.42212051153182983,
+            0.000548045733012259,
+            0.8118565678596497
+          ]
+        },
+        {
+          "name": "clavicle_r",
+          "parent": "chest",
+          "head_blender_z_up": [
+            0.0,
+            -0.004982243292033672,
+            1.763714075088501
+          ],
+          "tail_blender_z_up": [
+            -0.27900561690330505,
+            0.0,
+            1.7500128746032715
+          ]
+        },
+        {
+          "name": "upper_arm_r",
+          "parent": "clavicle_r",
+          "head_blender_z_up": [
+            -0.27900561690330505,
+            0.0,
+            1.7500128746032715
+          ],
+          "tail_blender_z_up": [
+            -0.37366822361946106,
+            0.01992897316813469,
+            1.4112203121185303
+          ]
+        },
+        {
+          "name": "forearm_r",
+          "parent": "upper_arm_r",
+          "head_blender_z_up": [
+            -0.37366822361946106,
+            0.01992897316813469,
+            1.4112203121185303
+          ],
+          "tail_blender_z_up": [
+            -0.41726285219192505,
+            0.002491121646016836,
+            1.0936024188995361
+          ]
+        },
+        {
+          "name": "hand_r",
+          "parent": "forearm_r",
+          "head_blender_z_up": [
+            -0.41726285219192505,
+            0.002491121646016836,
+            1.0936024188995361
+          ],
+          "tail_blender_z_up": [
+            -0.42212051153182983,
+            0.0005480460240505636,
+            0.9867333769798279
+          ]
+        },
+        {
+          "name": "weapon_r",
+          "parent": "hand_r",
+          "head_blender_z_up": [
+            -0.4221205711364746,
+            0.0005480465479195118,
+            1.0450254678726196
+          ],
+          "tail_blender_z_up": [
+            -0.42212051153182983,
+            0.000548045733012259,
+            0.8118565678596497
+          ]
+        },
+        {
+          "name": "thigh_l",
+          "parent": "hips",
+          "head_blender_z_up": [
+            0.12580163776874542,
+            0.01619228906929493,
+            1.0948479175567627
+          ],
+          "tail_blender_z_up": [
+            0.13825723528862,
+            -0.01370116788893938,
+            0.6053425073623657
+          ]
+        },
+        {
+          "name": "shin_l",
+          "parent": "thigh_l",
+          "head_blender_z_up": [
+            0.13825723528862,
+            -0.01370116788893938,
+            0.6053425073623657
+          ],
+          "tail_blender_z_up": [
+            0.14697617292404175,
+            0.0,
+            0.14074835181236267
+          ]
+        },
+        {
+          "name": "foot_l",
+          "parent": "shin_l",
+          "head_blender_z_up": [
+            0.14697617292404175,
+            0.0,
+            0.14074835181236267
+          ],
+          "tail_blender_z_up": [
+            0.14697617292404175,
+            -0.19430749118328094,
+            0.05854135379195213
+          ]
+        },
+        {
+          "name": "toe_l",
+          "parent": "foot_l",
+          "head_blender_z_up": [
+            0.14697617292404175,
+            -0.19430749118328094,
+            0.05854135379195213
+          ],
+          "tail_blender_z_up": [
+            0.14697617292404175,
+            -0.2684183418750763,
+            0.05854141339659691
+          ]
+        },
+        {
+          "name": "thigh_r",
+          "parent": "hips",
+          "head_blender_z_up": [
+            -0.12580163776874542,
+            0.01619228906929493,
+            1.0948479175567627
+          ],
+          "tail_blender_z_up": [
+            -0.13825723528862,
+            -0.01370116788893938,
+            0.6053425073623657
+          ]
+        },
+        {
+          "name": "shin_r",
+          "parent": "thigh_r",
+          "head_blender_z_up": [
+            -0.13825723528862,
+            -0.01370116788893938,
+            0.6053425073623657
+          ],
+          "tail_blender_z_up": [
+            -0.14697617292404175,
+            0.0,
+            0.14074835181236267
+          ]
+        },
+        {
+          "name": "foot_r",
+          "parent": "shin_r",
+          "head_blender_z_up": [
+            -0.14697617292404175,
+            0.0,
+            0.14074835181236267
+          ],
+          "tail_blender_z_up": [
+            -0.14697617292404175,
+            -0.19430749118328094,
+            0.05854135379195213
+          ]
+        },
+        {
+          "name": "toe_r",
+          "parent": "foot_r",
+          "head_blender_z_up": [
+            -0.14697617292404175,
+            -0.19430749118328094,
+            0.05854135379195213
+          ],
+          "tail_blender_z_up": [
+            -0.14697617292404175,
+            -0.2684183418750763,
+            0.05854141339659691
+          ]
+        },
+        {
+          "name": "skirt_front",
+          "parent": "hips",
+          "head_blender_z_up": [
+            0.0,
+            -0.14074835181236267,
+            1.1807916164398193
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.22332905232906342,
+            0.5773175954818726
+          ]
+        },
+        {
+          "name": "skirt_back",
+          "parent": "hips",
+          "head_blender_z_up": [
+            0.0,
+            0.19181634485721588,
+            1.2144217491149902
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            0.2743970453739166,
+            0.6109476685523987
+          ]
+        },
+        {
+          "name": "skirt_l",
+          "parent": "hips",
+          "head_blender_z_up": [
+            0.19181634485721588,
+            0.057295795530080795,
+            1.1932471990585327
+          ],
+          "tail_blender_z_up": [
+            0.27439701557159424,
+            0.057295795530080795,
+            0.5897732377052307
+          ]
+        },
+        {
+          "name": "skirt_r",
+          "parent": "hips",
+          "head_blender_z_up": [
+            -0.19181634485721588,
+            0.057295795530080795,
+            1.1932471990585327
+          ],
+          "tail_blender_z_up": [
+            -0.27439701557159424,
+            0.057295795530080795,
+            0.5897732377052307
+          ]
+        },
+        {
+          "name": "tail",
+          "parent": "hips",
+          "head_blender_z_up": [
+            0.0,
+            0.18807967007160187,
+            1.1770548820495605
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            0.5306088924407959,
+            0.9590817093849182
+          ]
+        },
+        {
+          "name": "tail_tip",
+          "parent": "tail",
+          "head_blender_z_up": [
+            0.0,
+            0.5306088924407959,
+            0.9590817093849182
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            0.9117504358291626,
+            0.8320345878601074
+          ]
+        }
+      ],
+      "boss": true,
+      "outpost": "잿더미 야영지",
+      "ability": "Ward",
+      "source_archetype": "FallenPaladin",
+      "current_game_modelKey": "FallenPaladin",
+      "uniform_scale_from_source": 1.18,
+      "bind_bounds_blender": [
+        [
+          -0.6362327933311462,
+          -0.40587925910949707,
+          0.0
+        ],
+        [
+          0.873199999332428,
+          0.38703998923301697,
+          2.6790273189544678
+        ]
+      ],
+      "parts": [
+        {
+          "part_index": 0,
+          "name": "BOSS_AshCaptain_Body",
+          "role": "Body",
+          "bones": [
+            "head",
+            "chest",
+            "hips",
+            "upper_arm_l",
+            "forearm_l",
+            "thigh_l",
+            "shin_l",
+            "upper_arm_r",
+            "forearm_r",
+            "thigh_r",
+            "shin_r",
+            "spine",
+            "hand_l",
+            "hand_r",
+            "foot_l",
+            "foot_r"
+          ],
+          "vertices": 4625,
+          "triangles": 8743
+        },
+        {
+          "part_index": 1,
+          "name": "BOSS_AshCaptain_ClosedCrestHelm",
+          "role": "ClosedCrestHelm",
+          "bones": [
+            "head"
+          ],
+          "vertices": 202,
+          "triangles": 360
+        },
+        {
+          "part_index": 2,
+          "name": "BOSS_AshCaptain_OfficerPlate",
+          "role": "OfficerPlate",
+          "bones": [
+            "chest",
+            "upper_arm_r",
+            "upper_arm_l"
+          ],
+          "vertices": 507,
+          "triangles": 938
+        },
+        {
+          "part_index": 3,
+          "name": "BOSS_AshCaptain_ScorchedOfficerCloth",
+          "role": "ScorchedOfficerCloth",
+          "bones": [
+            "skirt_front",
+            "chest"
+          ],
+          "vertices": 54,
+          "triangles": 96
+        },
+        {
+          "part_index": 4,
+          "name": "BOSS_AshCaptain_AshTowerShield",
+          "role": "AshTowerShield",
+          "bones": [
+            "weapon_l"
+          ],
+          "vertices": 248,
+          "triangles": 448
+        },
+        {
+          "part_index": 5,
+          "name": "BOSS_AshCaptain_ExecutionSword",
+          "role": "ExecutionSword",
+          "bones": [
+            "weapon_r"
+          ],
+          "vertices": 100,
+          "triangles": 184
+        }
+      ],
+      "vertex_count": 5736,
+      "design_basis": "Name, source species, outpost and ability in current definitions; new visual details are art interpretation, not additional story canon."
+    },
+    {
+      "monster_kind": 10,
+      "modelKey": "ThornCrown",
+      "speciesId": "thorn_crown",
+      "name_ko": "핏가시 왕관의 사슴",
+      "rig": "RIG_ThornCrown",
+      "rig_family": "quadruped",
+      "file": "ThornCrown.glb",
+      "meshes": [
+        "BOSS_ThornCrown_Body",
+        "BOSS_ThornCrown_BloodthornCrown",
+        "BOSS_ThornCrown_CrownFaceRelic",
+        "BOSS_ThornCrown_BarkShoulderRoots",
+        "BOSS_ThornCrown_ThornLegBindings"
+      ],
+      "bones": [
+        {
+          "name": "root",
+          "parent": null
+        },
+        {
+          "name": "hips",
+          "parent": "root"
+        },
+        {
+          "name": "spine",
+          "parent": "hips"
+        },
+        {
+          "name": "chest",
+          "parent": "spine"
+        },
+        {
+          "name": "neck",
+          "parent": "chest"
+        },
+        {
+          "name": "head",
+          "parent": "neck"
+        },
+        {
+          "name": "jaw",
+          "parent": "head"
+        },
+        {
+          "name": "socket_bite",
+          "parent": "head"
+        },
+        {
+          "name": "antlers",
+          "parent": "head"
+        },
+        {
+          "name": "front_l_upper",
+          "parent": "chest"
+        },
+        {
+          "name": "front_l_lower",
+          "parent": "front_l_upper"
+        },
+        {
+          "name": "front_l_paw",
+          "parent": "front_l_lower"
+        },
+        {
+          "name": "front_r_upper",
+          "parent": "chest"
+        },
+        {
+          "name": "front_r_lower",
+          "parent": "front_r_upper"
+        },
+        {
+          "name": "front_r_paw",
+          "parent": "front_r_lower"
+        },
+        {
+          "name": "tail",
+          "parent": "hips"
+        },
+        {
+          "name": "tail_tip",
+          "parent": "tail"
+        },
+        {
+          "name": "hind_l_upper",
+          "parent": "hips"
+        },
+        {
+          "name": "hind_l_lower",
+          "parent": "hind_l_upper"
+        },
+        {
+          "name": "hind_l_metatarsal",
+          "parent": "hind_l_lower"
+        },
+        {
+          "name": "hind_l_paw",
+          "parent": "hind_l_metatarsal"
+        },
+        {
+          "name": "hind_r_upper",
+          "parent": "hips"
+        },
+        {
+          "name": "hind_r_lower",
+          "parent": "hind_r_upper"
+        },
+        {
+          "name": "hind_r_metatarsal",
+          "parent": "hind_r_lower"
+        },
+        {
+          "name": "hind_r_paw",
+          "parent": "hind_r_metatarsal"
+        },
+        {
+          "name": "socket_slam",
+          "parent": "root"
+        }
+      ],
+      "clips": [
+        {
+          "modelKey": "ThornCrown",
+          "name": "ThornCrown_Idle",
+          "label": "Idle",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 121,
+          "duration_seconds": 2.0,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "ThornStag_Idle"
+        },
+        {
+          "modelKey": "ThornCrown",
+          "name": "ThornCrown_Walk",
+          "label": "Walk",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 73,
+          "duration_seconds": 1.2,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "ThornStag_Walk"
+        },
+        {
+          "modelKey": "ThornCrown",
+          "name": "ThornCrown_Run",
+          "label": "Run",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 49,
+          "duration_seconds": 0.8,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "ThornStag_Run"
+        },
+        {
+          "modelKey": "ThornCrown",
+          "name": "ThornCrown_Hit",
+          "label": "Hit",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 25,
+          "duration_seconds": 0.4,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "ThornStag_Hit"
+        },
+        {
+          "modelKey": "ThornCrown",
+          "name": "ThornCrown_Death",
+          "label": "Death",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 79,
+          "duration_seconds": 1.3,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "ThornStag_Death"
+        },
+        {
+          "modelKey": "ThornCrown",
+          "name": "ThornCrown_DeadHold",
+          "label": "DeadHold",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 61,
+          "duration_seconds": 1.0,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "ThornStag_DeadHold"
+        },
+        {
+          "modelKey": "ThornCrown",
+          "name": "ThornCrown_Spawn",
+          "label": "Spawn",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 49,
+          "duration_seconds": 0.8,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "ThornStag_Spawn"
+        },
+        {
+          "modelKey": "ThornCrown",
+          "name": "ThornCrown_Alert",
+          "label": "Alert",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 121,
+          "duration_seconds": 2.0,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "ThornStag_Alert"
+        },
+        {
+          "modelKey": "ThornCrown",
+          "name": "ThornCrown_Flee",
+          "label": "Flee",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 40,
+          "duration_seconds": 0.65,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "ThornStag_Flee"
+        },
+        {
+          "modelKey": "ThornCrown",
+          "name": "ThornCrown_Gore",
+          "label": "Gore",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 100,
+          "duration_seconds": 1.65,
+          "loop": false,
+          "events": [
+            {
+              "name": "gore_contact",
+              "time_seconds": 0.65,
+              "frame": 40
+            }
+          ],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "ThornStag_Gore"
+        },
+        {
+          "modelKey": "ThornCrown",
+          "name": "ThornCrown_ChargePrepare",
+          "label": "ChargePrepare",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 64,
+          "duration_seconds": 1.05,
+          "loop": false,
+          "events": [
+            {
+              "name": "charge_start",
+              "time_seconds": 1.05,
+              "frame": 64
+            }
+          ],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "ThornStag_ChargePrepare"
+        },
+        {
+          "modelKey": "ThornCrown",
+          "name": "ThornCrown_ChargeTravel",
+          "label": "ChargeTravel",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 28,
+          "duration_seconds": 0.45,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "ThornStag_ChargeTravel"
+        },
+        {
+          "modelKey": "ThornCrown",
+          "name": "ThornCrown_ChargeStop",
+          "label": "ChargeStop",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 61,
+          "duration_seconds": 1.0,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "ThornStag_ChargeStop"
+        }
+      ],
+      "height_m": 3.428618814330548,
+      "triangle_count": 8878,
+      "basic_attack": {
+        "clip": "ThornCrown_Gore",
+        "windup_seconds": 0.65,
+        "recovery_seconds": 1.0
+      },
+      "special": {
+        "prepare": "ThornCrown_ChargePrepare",
+        "active": "ThornCrown_ChargeTravel",
+        "recover": "ThornCrown_ChargeStop",
+        "activation_seconds": 1.05
+      },
+      "state_map": {
+        "Patrol": "ThornCrown_Walk",
+        "Chase": "ThornCrown_Run",
+        "Flank": "ThornCrown_Walk",
+        "Windup": "basic_attack or special.prepare, selected by current AI timer",
+        "Charging": "ThornCrown_ChargeTravel",
+        "Guarding": null,
+        "Recovering": "basic_attack recovery segment or special.recover",
+        "Fleeing": "ThornCrown_Flee",
+        "Returning": "ThornCrown_Walk",
+        "Supporting": null
+      },
+      "anatomy_revision": "2026-11-02",
+      "foot_posture": "unguligrade",
+      "locomotion_reference": {
+        "walk_travel_per_cycle_m": 0.9285714285714287,
+        "run_travel_per_cycle_m": 2.558139534883721,
+        "walk_duty_factor": 0.7,
+        "run_duty_factor": 0.43,
+        "note": "In-place reference travel; runtime playback rate follows actual actor travel, no game speed changes made."
+      },
+      "character_quality_revision": "2026-11-23",
+      "dimensions_m": [
+        2.645633578300476,
+        2.495514392852783,
+        3.428618814330548
+      ],
+      "bind_revision": "2026-12-08 dedicated boss geometry; inherited anatomical chains uniformly scaled",
+      "bone_bind_schema": [
+        {
+          "name": "root",
+          "parent": null,
+          "head_blender_z_up": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            0.0,
+            0.1770000010728836
+          ]
+        },
+        {
+          "name": "hips",
+          "parent": "root",
+          "head_blender_z_up": [
+            0.0,
+            0.47199997305870056,
+            1.2979999780654907
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            0.20059999823570251,
+            1.2979999780654907
+          ]
+        },
+        {
+          "name": "spine",
+          "parent": "hips",
+          "head_blender_z_up": [
+            0.0,
+            0.20059999823570251,
+            1.2979999780654907
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.14159999787807465,
+            1.3156999349594116
+          ]
+        },
+        {
+          "name": "chest",
+          "parent": "spine",
+          "head_blender_z_up": [
+            0.0,
+            -0.14159999787807465,
+            1.3156999349594116
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.44839996099472046,
+            1.3392999172210693
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "chest",
+          "head_blender_z_up": [
+            0.0,
+            -0.44839996099472046,
+            1.3333998918533325
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.7197999954223633,
+            1.91159987449646
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "head_blender_z_up": [
+            0.0,
+            -0.7197999954223633,
+            1.91159987449646
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -1.1327999830245972,
+            2.0767998695373535
+          ]
+        },
+        {
+          "name": "jaw",
+          "parent": "head",
+          "head_blender_z_up": [
+            0.0,
+            -0.9321999549865723,
+            1.9941999912261963
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -1.1917998790740967,
+            1.9351998567581177
+          ]
+        },
+        {
+          "name": "socket_bite",
+          "parent": "head",
+          "head_blender_z_up": [
+            0.0,
+            -1.227199912071228,
+            2.00600004196167
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -1.3215999603271484,
+            2.00600004196167
+          ]
+        },
+        {
+          "name": "antlers",
+          "parent": "head",
+          "head_blender_z_up": [
+            0.0,
+            -0.743399977684021,
+            2.218400001525879
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.743399977684021,
+            2.525200128555298
+          ]
+        },
+        {
+          "name": "front_l_upper",
+          "parent": "chest",
+          "head_blender_z_up": [
+            0.23599998652935028,
+            -0.44839996099472046,
+            1.2979999780654907
+          ],
+          "tail_blender_z_up": [
+            0.23599998652935028,
+            -0.3540000021457672,
+            0.739859938621521
+          ]
+        },
+        {
+          "name": "front_l_lower",
+          "parent": "front_l_upper",
+          "head_blender_z_up": [
+            0.23599998652935028,
+            -0.3540000021457672,
+            0.739859938621521
+          ],
+          "tail_blender_z_up": [
+            0.23599998652935028,
+            -0.4837999641895294,
+            0.14159999787807465
+          ]
+        },
+        {
+          "name": "front_l_paw",
+          "parent": "front_l_lower",
+          "head_blender_z_up": [
+            0.23599998652935028,
+            -0.4837999641895294,
+            0.14159999787807465
+          ],
+          "tail_blender_z_up": [
+            0.23599998652935028,
+            -0.6489999890327454,
+            0.07669999450445175
+          ]
+        },
+        {
+          "name": "front_r_upper",
+          "parent": "chest",
+          "head_blender_z_up": [
+            -0.23599998652935028,
+            -0.44839996099472046,
+            1.2979999780654907
+          ],
+          "tail_blender_z_up": [
+            -0.23599998652935028,
+            -0.3540000021457672,
+            0.739859938621521
+          ]
+        },
+        {
+          "name": "front_r_lower",
+          "parent": "front_r_upper",
+          "head_blender_z_up": [
+            -0.23599998652935028,
+            -0.3540000021457672,
+            0.739859938621521
+          ],
+          "tail_blender_z_up": [
+            -0.23599998652935028,
+            -0.4837999641895294,
+            0.14159999787807465
+          ]
+        },
+        {
+          "name": "front_r_paw",
+          "parent": "front_r_lower",
+          "head_blender_z_up": [
+            -0.23599998652935028,
+            -0.4837999641895294,
+            0.14159999787807465
+          ],
+          "tail_blender_z_up": [
+            -0.23599998652935028,
+            -0.6489999890327454,
+            0.07669999450445175
+          ]
+        },
+        {
+          "name": "tail",
+          "parent": "hips",
+          "head_blender_z_up": [
+            0.0,
+            0.7197999954223633,
+            1.2979999780654907
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            0.9675999283790588,
+            1.4160000085830688
+          ]
+        },
+        {
+          "name": "tail_tip",
+          "parent": "tail",
+          "head_blender_z_up": [
+            0.0,
+            0.9675999283790588,
+            1.4160000085830688
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            1.0973999500274658,
+            1.3923999071121216
+          ]
+        },
+        {
+          "name": "hind_l_upper",
+          "parent": "hips",
+          "head_blender_z_up": [
+            0.23599998652935028,
+            0.47199997305870056,
+            1.2979999780654907
+          ],
+          "tail_blender_z_up": [
+            0.23599998652935028,
+            0.24779997766017914,
+            0.9793999195098877
+          ]
+        },
+        {
+          "name": "hind_l_lower",
+          "parent": "hind_l_upper",
+          "head_blender_z_up": [
+            0.23599998652935028,
+            0.24779997766017914,
+            0.9793999195098877
+          ],
+          "tail_blender_z_up": [
+            0.23599998652935028,
+            0.6371999979019165,
+            0.613599956035614
+          ]
+        },
+        {
+          "name": "hind_l_metatarsal",
+          "parent": "hind_l_lower",
+          "head_blender_z_up": [
+            0.23599998652935028,
+            0.6371999979019165,
+            0.613599956035614
+          ],
+          "tail_blender_z_up": [
+            0.23599998652935028,
+            0.5073999762535095,
+            0.14159999787807465
+          ]
+        },
+        {
+          "name": "hind_l_paw",
+          "parent": "hind_l_metatarsal",
+          "head_blender_z_up": [
+            0.23599998652935028,
+            0.5073999762535095,
+            0.14159999787807465
+          ],
+          "tail_blender_z_up": [
+            0.23599998652935028,
+            0.36579999327659607,
+            0.07669999450445175
+          ]
+        },
+        {
+          "name": "hind_r_upper",
+          "parent": "hips",
+          "head_blender_z_up": [
+            -0.23599998652935028,
+            0.47199997305870056,
+            1.2979999780654907
+          ],
+          "tail_blender_z_up": [
+            -0.23599998652935028,
+            0.24779997766017914,
+            0.9793999195098877
+          ]
+        },
+        {
+          "name": "hind_r_lower",
+          "parent": "hind_r_upper",
+          "head_blender_z_up": [
+            -0.23599998652935028,
+            0.24779997766017914,
+            0.9793999195098877
+          ],
+          "tail_blender_z_up": [
+            -0.23599998652935028,
+            0.6371999979019165,
+            0.613599956035614
+          ]
+        },
+        {
+          "name": "hind_r_metatarsal",
+          "parent": "hind_r_lower",
+          "head_blender_z_up": [
+            -0.23599998652935028,
+            0.6371999979019165,
+            0.613599956035614
+          ],
+          "tail_blender_z_up": [
+            -0.23599998652935028,
+            0.5073999762535095,
+            0.14159999787807465
+          ]
+        },
+        {
+          "name": "hind_r_paw",
+          "parent": "hind_r_metatarsal",
+          "head_blender_z_up": [
+            -0.23599998652935028,
+            0.5073999762535095,
+            0.14159999787807465
+          ],
+          "tail_blender_z_up": [
+            -0.23599998652935028,
+            0.36579999327659607,
+            0.07669999450445175
+          ]
+        },
+        {
+          "name": "socket_slam",
+          "parent": "root",
+          "head_blender_z_up": [
+            0.0,
+            -0.44839996099472046,
+            0.09439999610185623
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.44839996099472046,
+            0.21240000426769257
+          ]
+        }
+      ],
+      "boss": true,
+      "outpost": "가시숲 둥지",
+      "ability": "Charge",
+      "source_archetype": "ThornStag",
+      "current_game_modelKey": "ThornStag",
+      "uniform_scale_from_source": 1.18,
+      "bind_bounds_blender": [
+        [
+          -1.3228514194488525,
+          -1.3971105813980103,
+          0.0058999997563660145
+        ],
+        [
+          1.3227821588516235,
+          1.098403811454773,
+          3.434518814086914
+        ]
+      ],
+      "parts": [
+        {
+          "part_index": 0,
+          "name": "BOSS_ThornCrown_Body",
+          "role": "Body",
+          "bones": [
+            "hips",
+            "chest",
+            "neck",
+            "head",
+            "jaw",
+            "front_l_upper",
+            "front_l_lower",
+            "front_r_upper",
+            "front_r_lower",
+            "tail",
+            "tail_tip",
+            "hind_l_upper",
+            "hind_l_lower",
+            "hind_l_metatarsal",
+            "hind_l_paw",
+            "hind_r_upper",
+            "hind_r_lower",
+            "hind_r_metatarsal",
+            "hind_r_paw",
+            "front_l_paw",
+            "front_r_paw"
+          ],
+          "vertices": 3278,
+          "triangles": 6236
+        },
+        {
+          "part_index": 1,
+          "name": "BOSS_ThornCrown_BloodthornCrown",
+          "role": "BloodthornCrown",
+          "bones": [
+            "head"
+          ],
+          "vertices": 546,
+          "triangles": 1016
+        },
+        {
+          "part_index": 2,
+          "name": "BOSS_ThornCrown_CrownFaceRelic",
+          "role": "CrownFaceRelic",
+          "bones": [
+            "head"
+          ],
+          "vertices": 51,
+          "triangles": 90
+        },
+        {
+          "part_index": 3,
+          "name": "BOSS_ThornCrown_BarkShoulderRoots",
+          "role": "BarkShoulderRoots",
+          "bones": [
+            "chest",
+            "spine"
+          ],
+          "vertices": 480,
+          "triangles": 872
+        },
+        {
+          "part_index": 4,
+          "name": "BOSS_ThornCrown_ThornLegBindings",
+          "role": "ThornLegBindings",
+          "bones": [
+            "front_l_lower",
+            "hind_l_lower",
+            "front_r_lower",
+            "hind_r_lower"
+          ],
+          "vertices": 348,
+          "triangles": 664
+        }
+      ],
+      "vertex_count": 4703,
+      "design_basis": "Name, source species, outpost and ability in current definitions; new visual details are art interpretation, not additional story canon."
+    },
+    {
+      "monster_kind": 11,
+      "modelKey": "QuarryBehemoth",
+      "speciesId": "quarry_behemoth",
+      "name_ko": "채석장의 균열거수",
+      "rig": "RIG_QuarryBehemoth",
+      "rig_family": "quadruped",
+      "file": "QuarryBehemoth.glb",
+      "meshes": [
+        "BOSS_QuarryBehemoth_Body",
+        "BOSS_QuarryBehemoth_SplitQuarryCarapace",
+        "BOSS_QuarryBehemoth_ExposedFissures",
+        "BOSS_QuarryBehemoth_QuarryBreakerBracers",
+        "BOSS_QuarryBehemoth_FracturedBrow"
+      ],
+      "bones": [
+        {
+          "name": "root",
+          "parent": null
+        },
+        {
+          "name": "hips",
+          "parent": "root"
+        },
+        {
+          "name": "spine",
+          "parent": "hips"
+        },
+        {
+          "name": "chest",
+          "parent": "spine"
+        },
+        {
+          "name": "neck",
+          "parent": "chest"
+        },
+        {
+          "name": "head",
+          "parent": "neck"
+        },
+        {
+          "name": "jaw",
+          "parent": "head"
+        },
+        {
+          "name": "socket_bite",
+          "parent": "head"
+        },
+        {
+          "name": "front_l_upper",
+          "parent": "chest"
+        },
+        {
+          "name": "front_l_lower",
+          "parent": "front_l_upper"
+        },
+        {
+          "name": "front_l_paw",
+          "parent": "front_l_lower"
+        },
+        {
+          "name": "front_r_upper",
+          "parent": "chest"
+        },
+        {
+          "name": "front_r_lower",
+          "parent": "front_r_upper"
+        },
+        {
+          "name": "front_r_paw",
+          "parent": "front_r_lower"
+        },
+        {
+          "name": "cysts",
+          "parent": "chest"
+        },
+        {
+          "name": "tail",
+          "parent": "hips"
+        },
+        {
+          "name": "tail_tip",
+          "parent": "tail"
+        },
+        {
+          "name": "hind_l_upper",
+          "parent": "hips"
+        },
+        {
+          "name": "hind_l_lower",
+          "parent": "hind_l_upper"
+        },
+        {
+          "name": "hind_l_metatarsal",
+          "parent": "hind_l_lower"
+        },
+        {
+          "name": "hind_l_paw",
+          "parent": "hind_l_metatarsal"
+        },
+        {
+          "name": "hind_r_upper",
+          "parent": "hips"
+        },
+        {
+          "name": "hind_r_lower",
+          "parent": "hind_r_upper"
+        },
+        {
+          "name": "hind_r_metatarsal",
+          "parent": "hind_r_lower"
+        },
+        {
+          "name": "hind_r_paw",
+          "parent": "hind_r_metatarsal"
+        },
+        {
+          "name": "socket_slam",
+          "parent": "root"
+        }
+      ],
+      "clips": [
+        {
+          "modelKey": "QuarryBehemoth",
+          "name": "QuarryBehemoth_Idle",
+          "label": "Idle",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 121,
+          "duration_seconds": 2.0,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "BlightBear_Idle"
+        },
+        {
+          "modelKey": "QuarryBehemoth",
+          "name": "QuarryBehemoth_Walk",
+          "label": "Walk",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 73,
+          "duration_seconds": 1.2,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "BlightBear_Walk"
+        },
+        {
+          "modelKey": "QuarryBehemoth",
+          "name": "QuarryBehemoth_Run",
+          "label": "Run",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 49,
+          "duration_seconds": 0.8,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "BlightBear_Run"
+        },
+        {
+          "modelKey": "QuarryBehemoth",
+          "name": "QuarryBehemoth_Hit",
+          "label": "Hit",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 25,
+          "duration_seconds": 0.4,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "BlightBear_Hit"
+        },
+        {
+          "modelKey": "QuarryBehemoth",
+          "name": "QuarryBehemoth_Death",
+          "label": "Death",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 79,
+          "duration_seconds": 1.3,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "BlightBear_Death"
+        },
+        {
+          "modelKey": "QuarryBehemoth",
+          "name": "QuarryBehemoth_DeadHold",
+          "label": "DeadHold",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 61,
+          "duration_seconds": 1.0,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "BlightBear_DeadHold"
+        },
+        {
+          "modelKey": "QuarryBehemoth",
+          "name": "QuarryBehemoth_Spawn",
+          "label": "Spawn",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 49,
+          "duration_seconds": 0.8,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "BlightBear_Spawn"
+        },
+        {
+          "modelKey": "QuarryBehemoth",
+          "name": "QuarryBehemoth_Swipe",
+          "label": "Swipe",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 139,
+          "duration_seconds": 2.3,
+          "loop": false,
+          "events": [
+            {
+              "name": "swipe_contact",
+              "time_seconds": 0.9,
+              "frame": 55
+            }
+          ],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "BlightBear_Swipe"
+        },
+        {
+          "modelKey": "QuarryBehemoth",
+          "name": "QuarryBehemoth_Slam",
+          "label": "Slam",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 154,
+          "duration_seconds": 2.55,
+          "loop": false,
+          "events": [
+            {
+              "name": "slam_impact",
+              "time_seconds": 1.15,
+              "frame": 70
+            }
+          ],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "BlightBear_Slam"
+        },
+        {
+          "modelKey": "QuarryBehemoth",
+          "name": "QuarryBehemoth_SlamPrepare",
+          "label": "SlamPrepare",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 70,
+          "duration_seconds": 1.15,
+          "loop": false,
+          "events": [
+            {
+              "name": "slam_impact",
+              "time_seconds": 1.15,
+              "frame": 70
+            }
+          ],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "BlightBear_SlamPrepare"
+        },
+        {
+          "modelKey": "QuarryBehemoth",
+          "name": "QuarryBehemoth_SlamImpact",
+          "label": "SlamImpact",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 10,
+          "duration_seconds": 0.15,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "BlightBear_SlamImpact"
+        },
+        {
+          "modelKey": "QuarryBehemoth",
+          "name": "QuarryBehemoth_SlamRecover",
+          "label": "SlamRecover",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 85,
+          "duration_seconds": 1.4,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "BlightBear_SlamRecover"
+        },
+        {
+          "modelKey": "QuarryBehemoth",
+          "name": "QuarryBehemoth_Enrage",
+          "label": "Enrage",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 73,
+          "duration_seconds": 1.2,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "BlightBear_Enrage"
+        }
+      ],
+      "height_m": 2.627162775993341,
+      "triangle_count": 10764,
+      "basic_attack": {
+        "clip": "QuarryBehemoth_Swipe",
+        "windup_seconds": 0.9,
+        "recovery_seconds": 1.4
+      },
+      "special": {
+        "prepare": "QuarryBehemoth_SlamPrepare",
+        "active": "QuarryBehemoth_SlamImpact",
+        "recover": "QuarryBehemoth_SlamRecover",
+        "activation_seconds": 1.15
+      },
+      "state_map": {
+        "Patrol": "QuarryBehemoth_Walk",
+        "Chase": "QuarryBehemoth_Run",
+        "Flank": "QuarryBehemoth_Walk",
+        "Windup": "basic_attack or special.prepare, selected by current AI timer",
+        "Charging": "QuarryBehemoth_SlamImpact",
+        "Guarding": null,
+        "Recovering": "basic_attack recovery segment or special.recover",
+        "Fleeing": "QuarryBehemoth_Run",
+        "Returning": "QuarryBehemoth_Walk",
+        "Supporting": null
+      },
+      "anatomy_revision": "2026-11-02",
+      "foot_posture": "plantigrade",
+      "locomotion_reference": {
+        "walk_travel_per_cycle_m": 0.641025641025641,
+        "run_travel_per_cycle_m": 1.5384615384615385,
+        "walk_duty_factor": 0.78,
+        "run_duty_factor": 0.52,
+        "note": "In-place reference travel; runtime playback rate follows actual actor travel, no game speed changes made."
+      },
+      "character_quality_revision": "2026-11-23",
+      "dimensions_m": [
+        1.6441779136657715,
+        2.8897953033447266,
+        2.627162775993341
+      ],
+      "bind_revision": "2026-12-08 dedicated boss geometry; inherited anatomical chains uniformly scaled",
+      "bone_bind_schema": [
+        {
+          "name": "root",
+          "parent": null,
+          "head_blender_z_up": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            0.0,
+            0.1980000138282776
+          ]
+        },
+        {
+          "name": "hips",
+          "parent": "root",
+          "head_blender_z_up": [
+            0.0,
+            0.5807999968528748,
+            1.3464000225067139
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            0.22440001368522644,
+            1.3464000225067139
+          ]
+        },
+        {
+          "name": "spine",
+          "parent": "hips",
+          "head_blender_z_up": [
+            0.0,
+            0.22440001368522644,
+            1.3464000225067139
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.15839999914169312,
+            1.3661999702453613
+          ]
+        },
+        {
+          "name": "chest",
+          "parent": "spine",
+          "head_blender_z_up": [
+            0.0,
+            -0.15839999914169312,
+            1.3661999702453613
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.5676000118255615,
+            1.3925999402999878
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "chest",
+          "head_blender_z_up": [
+            0.0,
+            -0.5676000118255615,
+            1.3860000371932983
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.9768000245094299,
+            1.3727999925613403
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "head_blender_z_up": [
+            0.0,
+            -0.9768000245094299,
+            1.3727999925613403
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -1.4256001710891724,
+            1.293600082397461
+          ]
+        },
+        {
+          "name": "jaw",
+          "parent": "head",
+          "head_blender_z_up": [
+            0.0,
+            -1.2012001276016235,
+            1.2012001276016235
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -1.4916000366210938,
+            1.135200023651123
+          ]
+        },
+        {
+          "name": "socket_bite",
+          "parent": "head",
+          "head_blender_z_up": [
+            0.0,
+            -1.5312000513076782,
+            1.214400053024292
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -1.6368000507354736,
+            1.214400053024292
+          ]
+        },
+        {
+          "name": "front_l_upper",
+          "parent": "chest",
+          "head_blender_z_up": [
+            0.5016000270843506,
+            -0.5676000118255615,
+            1.3464000225067139
+          ],
+          "tail_blender_z_up": [
+            0.5016000270843506,
+            -0.4620000123977661,
+            0.7674480080604553
+          ]
+        },
+        {
+          "name": "front_l_lower",
+          "parent": "front_l_upper",
+          "head_blender_z_up": [
+            0.5016000270843506,
+            -0.4620000123977661,
+            0.7674480080604553
+          ],
+          "tail_blender_z_up": [
+            0.5016000270843506,
+            -0.607200026512146,
+            0.22440001368522644
+          ]
+        },
+        {
+          "name": "front_l_paw",
+          "parent": "front_l_lower",
+          "head_blender_z_up": [
+            0.5016000270843506,
+            -0.607200026512146,
+            0.22440001368522644
+          ],
+          "tail_blender_z_up": [
+            0.5016000270843506,
+            -0.7920000553131104,
+            0.0990000069141388
+          ]
+        },
+        {
+          "name": "front_r_upper",
+          "parent": "chest",
+          "head_blender_z_up": [
+            -0.5016000270843506,
+            -0.5676000118255615,
+            1.3464000225067139
+          ],
+          "tail_blender_z_up": [
+            -0.5016000270843506,
+            -0.4620000123977661,
+            0.7674480080604553
+          ]
+        },
+        {
+          "name": "front_r_lower",
+          "parent": "front_r_upper",
+          "head_blender_z_up": [
+            -0.5016000270843506,
+            -0.4620000123977661,
+            0.7674480080604553
+          ],
+          "tail_blender_z_up": [
+            -0.5016000270843506,
+            -0.607200026512146,
+            0.22440001368522644
+          ]
+        },
+        {
+          "name": "front_r_paw",
+          "parent": "front_r_lower",
+          "head_blender_z_up": [
+            -0.5016000270843506,
+            -0.607200026512146,
+            0.22440001368522644
+          ],
+          "tail_blender_z_up": [
+            -0.5016000270843506,
+            -0.7920000553131104,
+            0.0990000069141388
+          ]
+        },
+        {
+          "name": "cysts",
+          "parent": "chest",
+          "head_blender_z_up": [
+            0.0,
+            0.052799999713897705,
+            1.676400065422058
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            0.052799999713897705,
+            2.0064001083374023
+          ]
+        },
+        {
+          "name": "tail",
+          "parent": "hips",
+          "head_blender_z_up": [
+            0.0,
+            0.8052000403404236,
+            1.3464000225067139
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            1.069200038909912,
+            1.3464000225067139
+          ]
+        },
+        {
+          "name": "tail_tip",
+          "parent": "tail",
+          "head_blender_z_up": [
+            0.0,
+            1.069200038909912,
+            1.3464000225067139
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            1.1615999937057495,
+            1.3727999925613403
+          ]
+        },
+        {
+          "name": "hind_l_upper",
+          "parent": "hips",
+          "head_blender_z_up": [
+            0.5016000270843506,
+            0.5807999968528748,
+            1.3464000225067139
+          ],
+          "tail_blender_z_up": [
+            0.5016000270843506,
+            0.2903999984264374,
+            0.9240000247955322
+          ]
+        },
+        {
+          "name": "hind_l_lower",
+          "parent": "hind_l_upper",
+          "head_blender_z_up": [
+            0.5016000270843506,
+            0.2903999984264374,
+            0.9240000247955322
+          ],
+          "tail_blender_z_up": [
+            0.5016000270843506,
+            0.7392000555992126,
+            0.31679999828338623
+          ]
+        },
+        {
+          "name": "hind_l_metatarsal",
+          "parent": "hind_l_lower",
+          "head_blender_z_up": [
+            0.5016000270843506,
+            0.7392000555992126,
+            0.31679999828338623
+          ],
+          "tail_blender_z_up": [
+            0.5016000270843506,
+            0.43560004234313965,
+            0.13200001418590546
+          ]
+        },
+        {
+          "name": "hind_l_paw",
+          "parent": "hind_l_metatarsal",
+          "head_blender_z_up": [
+            0.5016000270843506,
+            0.43560004234313965,
+            0.13200001418590546
+          ],
+          "tail_blender_z_up": [
+            0.5016000270843506,
+            0.2508000135421753,
+            0.0990000069141388
+          ]
+        },
+        {
+          "name": "hind_r_upper",
+          "parent": "hips",
+          "head_blender_z_up": [
+            -0.5016000270843506,
+            0.5807999968528748,
+            1.3464000225067139
+          ],
+          "tail_blender_z_up": [
+            -0.5016000270843506,
+            0.2903999984264374,
+            0.9240000247955322
+          ]
+        },
+        {
+          "name": "hind_r_lower",
+          "parent": "hind_r_upper",
+          "head_blender_z_up": [
+            -0.5016000270843506,
+            0.2903999984264374,
+            0.9240000247955322
+          ],
+          "tail_blender_z_up": [
+            -0.5016000270843506,
+            0.7392000555992126,
+            0.31679999828338623
+          ]
+        },
+        {
+          "name": "hind_r_metatarsal",
+          "parent": "hind_r_lower",
+          "head_blender_z_up": [
+            -0.5016000270843506,
+            0.7392000555992126,
+            0.31679999828338623
+          ],
+          "tail_blender_z_up": [
+            -0.5016000270843506,
+            0.43560004234313965,
+            0.13200001418590546
+          ]
+        },
+        {
+          "name": "hind_r_paw",
+          "parent": "hind_r_metatarsal",
+          "head_blender_z_up": [
+            -0.5016000270843506,
+            0.43560004234313965,
+            0.13200001418590546
+          ],
+          "tail_blender_z_up": [
+            -0.5016000270843506,
+            0.2508000135421753,
+            0.0990000069141388
+          ]
+        },
+        {
+          "name": "socket_slam",
+          "parent": "root",
+          "head_blender_z_up": [
+            0.0,
+            -0.5676000118255615,
+            0.10559999942779541
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.5676000118255615,
+            0.23760001361370087
+          ]
+        }
+      ],
+      "boss": true,
+      "outpost": "오염된 채석장",
+      "ability": "Slam",
+      "source_archetype": "BlightBear",
+      "current_game_modelKey": "BlightBear",
+      "uniform_scale_from_source": 1.32,
+      "bind_bounds_blender": [
+        [
+          -0.8220889568328857,
+          -1.7269277572631836,
+          1.5735626845980732e-07
+        ],
+        [
+          0.8220889568328857,
+          1.162867546081543,
+          2.6271629333496094
+        ]
+      ],
+      "parts": [
+        {
+          "part_index": 0,
+          "name": "BOSS_QuarryBehemoth_Body",
+          "role": "Body",
+          "bones": [
+            "hips",
+            "chest",
+            "neck",
+            "head",
+            "jaw",
+            "front_l_upper",
+            "front_l_lower",
+            "front_l_paw",
+            "front_r_upper",
+            "front_r_lower",
+            "front_r_paw",
+            "tail",
+            "tail_tip",
+            "hind_l_upper",
+            "hind_l_lower",
+            "hind_l_metatarsal",
+            "hind_l_paw",
+            "hind_r_upper",
+            "hind_r_lower",
+            "hind_r_metatarsal",
+            "hind_r_paw"
+          ],
+          "vertices": 4870,
+          "triangles": 9244
+        },
+        {
+          "part_index": 1,
+          "name": "BOSS_QuarryBehemoth_SplitQuarryCarapace",
+          "role": "SplitQuarryCarapace",
+          "bones": [
+            "chest",
+            "spine",
+            "hips"
+          ],
+          "vertices": 252,
+          "triangles": 464
+        },
+        {
+          "part_index": 2,
+          "name": "BOSS_QuarryBehemoth_ExposedFissures",
+          "role": "ExposedFissures",
+          "bones": [
+            "chest",
+            "hips"
+          ],
+          "vertices": 230,
+          "triangles": 412
+        },
+        {
+          "part_index": 3,
+          "name": "BOSS_QuarryBehemoth_QuarryBreakerBracers",
+          "role": "QuarryBreakerBracers",
+          "bones": [
+            "front_r_upper",
+            "front_r_lower",
+            "front_l_upper",
+            "front_l_lower"
+          ],
+          "vertices": 238,
+          "triangles": 436
+        },
+        {
+          "part_index": 4,
+          "name": "BOSS_QuarryBehemoth_FracturedBrow",
+          "role": "FracturedBrow",
+          "bones": [
+            "head"
+          ],
+          "vertices": 114,
+          "triangles": 208
+        }
+      ],
+      "vertex_count": 5704,
+      "design_basis": "Name, source species, outpost and ability in current definitions; new visual details are art interpretation, not additional story canon."
+    },
+    {
+      "monster_kind": 12,
+      "modelKey": "FangAlpha",
+      "speciesId": "fang_alpha",
+      "name_ko": "붉은 이빨 무리왕",
+      "rig": "RIG_FangAlpha",
+      "rig_family": "quadruped",
+      "file": "FangAlpha.glb",
+      "meshes": [
+        "BOSS_FangAlpha_Body",
+        "BOSS_FangAlpha_Bloodmane",
+        "BOSS_FangAlpha_RedFangs",
+        "BOSS_FangAlpha_BrokenPackCollar",
+        "BOSS_FangAlpha_ScarredBrow"
+      ],
+      "bones": [
+        {
+          "name": "root",
+          "parent": null
+        },
+        {
+          "name": "hips",
+          "parent": "root"
+        },
+        {
+          "name": "spine",
+          "parent": "hips"
+        },
+        {
+          "name": "chest",
+          "parent": "spine"
+        },
+        {
+          "name": "neck",
+          "parent": "chest"
+        },
+        {
+          "name": "head",
+          "parent": "neck"
+        },
+        {
+          "name": "jaw",
+          "parent": "head"
+        },
+        {
+          "name": "socket_bite",
+          "parent": "head"
+        },
+        {
+          "name": "front_l_upper",
+          "parent": "chest"
+        },
+        {
+          "name": "front_l_lower",
+          "parent": "front_l_upper"
+        },
+        {
+          "name": "front_l_paw",
+          "parent": "front_l_lower"
+        },
+        {
+          "name": "front_r_upper",
+          "parent": "chest"
+        },
+        {
+          "name": "front_r_lower",
+          "parent": "front_r_upper"
+        },
+        {
+          "name": "front_r_paw",
+          "parent": "front_r_lower"
+        },
+        {
+          "name": "tail",
+          "parent": "hips"
+        },
+        {
+          "name": "tail_tip",
+          "parent": "tail"
+        },
+        {
+          "name": "hind_l_upper",
+          "parent": "hips"
+        },
+        {
+          "name": "hind_l_lower",
+          "parent": "hind_l_upper"
+        },
+        {
+          "name": "hind_l_metatarsal",
+          "parent": "hind_l_lower"
+        },
+        {
+          "name": "hind_l_paw",
+          "parent": "hind_l_metatarsal"
+        },
+        {
+          "name": "hind_r_upper",
+          "parent": "hips"
+        },
+        {
+          "name": "hind_r_lower",
+          "parent": "hind_r_upper"
+        },
+        {
+          "name": "hind_r_metatarsal",
+          "parent": "hind_r_lower"
+        },
+        {
+          "name": "hind_r_paw",
+          "parent": "hind_r_metatarsal"
+        },
+        {
+          "name": "socket_slam",
+          "parent": "root"
+        }
+      ],
+      "clips": [
+        {
+          "modelKey": "FangAlpha",
+          "name": "FangAlpha_Idle",
+          "label": "Idle",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 121,
+          "duration_seconds": 2.0,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "AshWolf_Idle"
+        },
+        {
+          "modelKey": "FangAlpha",
+          "name": "FangAlpha_Walk",
+          "label": "Walk",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 73,
+          "duration_seconds": 1.2,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "AshWolf_Walk"
+        },
+        {
+          "modelKey": "FangAlpha",
+          "name": "FangAlpha_Run",
+          "label": "Run",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 43,
+          "duration_seconds": 0.7,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "AshWolf_Run"
+        },
+        {
+          "modelKey": "FangAlpha",
+          "name": "FangAlpha_Hit",
+          "label": "Hit",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 25,
+          "duration_seconds": 0.4,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "AshWolf_Hit"
+        },
+        {
+          "modelKey": "FangAlpha",
+          "name": "FangAlpha_Death",
+          "label": "Death",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 79,
+          "duration_seconds": 1.3,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "AshWolf_Death"
+        },
+        {
+          "modelKey": "FangAlpha",
+          "name": "FangAlpha_DeadHold",
+          "label": "DeadHold",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 61,
+          "duration_seconds": 1.0,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "AshWolf_DeadHold"
+        },
+        {
+          "modelKey": "FangAlpha",
+          "name": "FangAlpha_Spawn",
+          "label": "Spawn",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 49,
+          "duration_seconds": 0.8,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "AshWolf_Spawn"
+        },
+        {
+          "modelKey": "FangAlpha",
+          "name": "FangAlpha_Alert",
+          "label": "Alert",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 121,
+          "duration_seconds": 2.0,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "AshWolf_Alert"
+        },
+        {
+          "modelKey": "FangAlpha",
+          "name": "FangAlpha_Bite",
+          "label": "Bite",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 85,
+          "duration_seconds": 1.4,
+          "loop": false,
+          "events": [
+            {
+              "name": "bite_contact",
+              "time_seconds": 0.55,
+              "frame": 34
+            }
+          ],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "AshWolf_Bite"
+        },
+        {
+          "modelKey": "FangAlpha",
+          "name": "FangAlpha_PouncePrepare",
+          "label": "PouncePrepare",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 46,
+          "duration_seconds": 0.75,
+          "loop": false,
+          "events": [
+            {
+              "name": "pounce_start",
+              "time_seconds": 0.75,
+              "frame": 46
+            }
+          ],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "AshWolf_PouncePrepare"
+        },
+        {
+          "modelKey": "FangAlpha",
+          "name": "FangAlpha_PounceTravel",
+          "label": "PounceTravel",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 25,
+          "duration_seconds": 0.4,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "AshWolf_PounceTravel"
+        },
+        {
+          "modelKey": "FangAlpha",
+          "name": "FangAlpha_PounceLand",
+          "label": "PounceLand",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 52,
+          "duration_seconds": 0.85,
+          "loop": false,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "AshWolf_PounceLand"
+        },
+        {
+          "modelKey": "FangAlpha",
+          "name": "FangAlpha_FlankL",
+          "label": "FlankL",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 73,
+          "duration_seconds": 1.2,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "AshWolf_FlankL"
+        },
+        {
+          "modelKey": "FangAlpha",
+          "name": "FangAlpha_FlankR",
+          "label": "FlankR",
+          "fps": 60,
+          "start_frame": 1,
+          "end_frame": 73,
+          "duration_seconds": 1.2,
+          "loop": true,
+          "events": [],
+          "root_translation": "in_place",
+          "root_yaw_degrees": 0,
+          "anatomy_revision": "2026-11-02",
+          "retargeted_hind_chain": "hip -> stifle -> hock -> metatarsal -> paw/hoof",
+          "source_clip": "AshWolf_FlankR"
+        }
+      ],
+      "height_m": 1.815695881843567,
+      "triangle_count": 12737,
+      "basic_attack": {
+        "clip": "FangAlpha_Bite",
+        "windup_seconds": 0.55,
+        "recovery_seconds": 0.85
+      },
+      "special": {
+        "prepare": "FangAlpha_PouncePrepare",
+        "active": "FangAlpha_PounceTravel",
+        "recover": "FangAlpha_PounceLand",
+        "activation_seconds": 0.75
+      },
+      "state_map": {
+        "Patrol": "FangAlpha_Walk",
+        "Chase": "FangAlpha_Run",
+        "Flank": "FangAlpha_FlankL",
+        "Windup": "basic_attack or special.prepare, selected by current AI timer",
+        "Charging": "FangAlpha_PounceTravel",
+        "Guarding": null,
+        "Recovering": "basic_attack recovery segment or special.recover",
+        "Fleeing": "FangAlpha_Run",
+        "Returning": "FangAlpha_Walk",
+        "Supporting": null
+      },
+      "anatomy_revision": "2026-11-02",
+      "foot_posture": "digitigrade",
+      "locomotion_reference": {
+        "walk_travel_per_cycle_m": 0.7142857142857143,
+        "run_travel_per_cycle_m": 1.744186046511628,
+        "walk_duty_factor": 0.7,
+        "run_duty_factor": 0.43,
+        "note": "In-place reference travel; runtime playback rate follows actual actor travel, no game speed changes made."
+      },
+      "character_quality_revision": "2026-11-23",
+      "dimensions_m": [
+        1.1089073419570923,
+        3.5100574493408203,
+        1.815695881843567
+      ],
+      "bind_revision": "2026-12-08 dedicated boss geometry; inherited anatomical chains uniformly scaled",
+      "bone_bind_schema": [
+        {
+          "name": "root",
+          "parent": null,
+          "head_blender_z_up": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            0.0,
+            0.1980000138282776
+          ]
+        },
+        {
+          "name": "hips",
+          "parent": "root",
+          "head_blender_z_up": [
+            0.0,
+            0.5280000567436218,
+            0.8447999954223633
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            0.22440001368522644,
+            0.8447999954223633
+          ]
+        },
+        {
+          "name": "spine",
+          "parent": "hips",
+          "head_blender_z_up": [
+            0.0,
+            0.22440001368522644,
+            0.8447999954223633
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.15839999914169312,
+            0.8646000027656555
+          ]
+        },
+        {
+          "name": "chest",
+          "parent": "spine",
+          "head_blender_z_up": [
+            0.0,
+            -0.15839999914169312,
+            0.8646000027656555
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.48840001225471497,
+            0.8910000324249268
+          ]
+        },
+        {
+          "name": "neck",
+          "parent": "chest",
+          "head_blender_z_up": [
+            0.0,
+            -0.48840001225471497,
+            0.8844000697135925
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.9504000544548035,
+            1.1220000982284546
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "neck",
+          "head_blender_z_up": [
+            0.0,
+            -0.9504000544548035,
+            1.1220000982284546
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -1.4124001264572144,
+            1.1088000535964966
+          ]
+        },
+        {
+          "name": "jaw",
+          "parent": "head",
+          "head_blender_z_up": [
+            0.0,
+            -1.187999963760376,
+            1.0163999795913696
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -1.4784001111984253,
+            0.9504000544548035
+          ]
+        },
+        {
+          "name": "socket_bite",
+          "parent": "head",
+          "head_blender_z_up": [
+            0.0,
+            -1.5180000066757202,
+            1.0296000242233276
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -1.6236001253128052,
+            1.0296000242233276
+          ]
+        },
+        {
+          "name": "front_l_upper",
+          "parent": "chest",
+          "head_blender_z_up": [
+            0.2508000135421753,
+            -0.48840001225471497,
+            0.8447999954223633
+          ],
+          "tail_blender_z_up": [
+            0.2508000135421753,
+            -0.38280001282691956,
+            0.48153603076934814
+          ]
+        },
+        {
+          "name": "front_l_lower",
+          "parent": "front_l_upper",
+          "head_blender_z_up": [
+            0.2508000135421753,
+            -0.38280001282691956,
+            0.48153603076934814
+          ],
+          "tail_blender_z_up": [
+            0.2508000135421753,
+            -0.5280000567436218,
+            0.1451999992132187
+          ]
+        },
+        {
+          "name": "front_l_paw",
+          "parent": "front_l_lower",
+          "head_blender_z_up": [
+            0.2508000135421753,
+            -0.5280000567436218,
+            0.1451999992132187
+          ],
+          "tail_blender_z_up": [
+            0.2508000135421753,
+            -0.7128000855445862,
+            0.08579999953508377
+          ]
+        },
+        {
+          "name": "front_r_upper",
+          "parent": "chest",
+          "head_blender_z_up": [
+            -0.2508000135421753,
+            -0.48840001225471497,
+            0.8447999954223633
+          ],
+          "tail_blender_z_up": [
+            -0.2508000135421753,
+            -0.38280001282691956,
+            0.48153603076934814
+          ]
+        },
+        {
+          "name": "front_r_lower",
+          "parent": "front_r_upper",
+          "head_blender_z_up": [
+            -0.2508000135421753,
+            -0.38280001282691956,
+            0.48153603076934814
+          ],
+          "tail_blender_z_up": [
+            -0.2508000135421753,
+            -0.5280000567436218,
+            0.1451999992132187
+          ]
+        },
+        {
+          "name": "front_r_paw",
+          "parent": "front_r_lower",
+          "head_blender_z_up": [
+            -0.2508000135421753,
+            -0.5280000567436218,
+            0.1451999992132187
+          ],
+          "tail_blender_z_up": [
+            -0.2508000135421753,
+            -0.7128000855445862,
+            0.08579999953508377
+          ]
+        },
+        {
+          "name": "tail",
+          "parent": "hips",
+          "head_blender_z_up": [
+            0.0,
+            0.8052000403404236,
+            0.8447999954223633
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            1.3727999925613403,
+            0.83160001039505
+          ]
+        },
+        {
+          "name": "tail_tip",
+          "parent": "tail",
+          "head_blender_z_up": [
+            0.0,
+            1.3727999925613403,
+            0.83160001039505
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            1.7952001094818115,
+            0.6204000115394592
+          ]
+        },
+        {
+          "name": "hind_l_upper",
+          "parent": "hips",
+          "head_blender_z_up": [
+            0.2508000135421753,
+            0.5280000567436218,
+            0.8447999954223633
+          ],
+          "tail_blender_z_up": [
+            0.2508000135421753,
+            0.2903999984264374,
+            0.607200026512146
+          ]
+        },
+        {
+          "name": "hind_l_lower",
+          "parent": "hind_l_upper",
+          "head_blender_z_up": [
+            0.2508000135421753,
+            0.2903999984264374,
+            0.607200026512146
+          ],
+          "tail_blender_z_up": [
+            0.2508000135421753,
+            0.6863999962806702,
+            0.3960000276565552
+          ]
+        },
+        {
+          "name": "hind_l_metatarsal",
+          "parent": "hind_l_lower",
+          "head_blender_z_up": [
+            0.2508000135421753,
+            0.6863999962806702,
+            0.3960000276565552
+          ],
+          "tail_blender_z_up": [
+            0.2508000135421753,
+            0.5676000118255615,
+            0.13200001418590546
+          ]
+        },
+        {
+          "name": "hind_l_paw",
+          "parent": "hind_l_metatarsal",
+          "head_blender_z_up": [
+            0.2508000135421753,
+            0.5676000118255615,
+            0.13200001418590546
+          ],
+          "tail_blender_z_up": [
+            0.2508000135421753,
+            0.3564000427722931,
+            0.08579999953508377
+          ]
+        },
+        {
+          "name": "hind_r_upper",
+          "parent": "hips",
+          "head_blender_z_up": [
+            -0.2508000135421753,
+            0.5280000567436218,
+            0.8447999954223633
+          ],
+          "tail_blender_z_up": [
+            -0.2508000135421753,
+            0.2903999984264374,
+            0.607200026512146
+          ]
+        },
+        {
+          "name": "hind_r_lower",
+          "parent": "hind_r_upper",
+          "head_blender_z_up": [
+            -0.2508000135421753,
+            0.2903999984264374,
+            0.607200026512146
+          ],
+          "tail_blender_z_up": [
+            -0.2508000135421753,
+            0.6863999962806702,
+            0.3960000276565552
+          ]
+        },
+        {
+          "name": "hind_r_metatarsal",
+          "parent": "hind_r_lower",
+          "head_blender_z_up": [
+            -0.2508000135421753,
+            0.6863999962806702,
+            0.3960000276565552
+          ],
+          "tail_blender_z_up": [
+            -0.2508000135421753,
+            0.5676000118255615,
+            0.13200001418590546
+          ]
+        },
+        {
+          "name": "hind_r_paw",
+          "parent": "hind_r_metatarsal",
+          "head_blender_z_up": [
+            -0.2508000135421753,
+            0.5676000118255615,
+            0.13200001418590546
+          ],
+          "tail_blender_z_up": [
+            -0.2508000135421753,
+            0.3564000427722931,
+            0.08579999953508377
+          ]
+        },
+        {
+          "name": "socket_slam",
+          "parent": "root",
+          "head_blender_z_up": [
+            0.0,
+            -0.48840001225471497,
+            0.10559999942779541
+          ],
+          "tail_blender_z_up": [
+            0.0,
+            -0.48840001225471497,
+            0.23760001361370087
+          ]
+        }
+      ],
+      "boss": true,
+      "outpost": "붉은 이빨 군락",
+      "ability": "Pounce",
+      "source_archetype": "AshWolf",
+      "current_game_modelKey": "AshWolf",
+      "uniform_scale_from_source": 1.32,
+      "bind_bounds_blender": [
+        [
+          -0.554469645023346,
+          -1.7120498418807983,
+          0.0
+        ],
+        [
+          0.5544376969337463,
+          1.798007607460022,
+          1.815695881843567
+        ]
+      ],
+      "parts": [
+        {
+          "part_index": 0,
+          "name": "BOSS_FangAlpha_Body",
+          "role": "Body",
+          "bones": [
+            "hips",
+            "chest",
+            "neck",
+            "head",
+            "jaw",
+            "front_l_upper",
+            "front_l_lower",
+            "front_l_paw",
+            "front_r_upper",
+            "front_r_lower",
+            "front_r_paw",
+            "tail",
+            "tail_tip",
+            "hind_l_upper",
+            "hind_l_lower",
+            "hind_l_metatarsal",
+            "hind_l_paw",
+            "hind_r_upper",
+            "hind_r_lower",
+            "hind_r_metatarsal",
+            "hind_r_paw"
+          ],
+          "vertices": 5221,
+          "triangles": 9871
+        },
+        {
+          "part_index": 1,
+          "name": "BOSS_FangAlpha_Bloodmane",
+          "role": "Bloodmane",
+          "bones": [
+            "head",
+            "neck",
+            "chest",
+            "spine"
+          ],
+          "vertices": 985,
+          "triangles": 1810
+        },
+        {
+          "part_index": 2,
+          "name": "BOSS_FangAlpha_RedFangs",
+          "role": "RedFangs",
+          "bones": [
+            "head",
+            "jaw"
+          ],
+          "vertices": 222,
+          "triangles": 404
+        },
+        {
+          "part_index": 3,
+          "name": "BOSS_FangAlpha_BrokenPackCollar",
+          "role": "BrokenPackCollar",
+          "bones": [
+            "neck"
+          ],
+          "vertices": 198,
+          "triangles": 376
+        },
+        {
+          "part_index": 4,
+          "name": "BOSS_FangAlpha_ScarredBrow",
+          "role": "ScarredBrow",
+          "bones": [
+            "head"
+          ],
+          "vertices": 154,
+          "triangles": 276
+        }
+      ],
+      "vertex_count": 6780,
+      "design_basis": "Name, source species, outpost and ability in current definitions; new visual details are art interpretation, not additional story canon."
+    }
+  ],
+  "integration_note": "Asset-only pack. Change modelKey for kinds 9..12 and merge these entries into the runtime catalog in the game integration chat. Do not replace the existing six species catalog with this four-boss subset."
+}

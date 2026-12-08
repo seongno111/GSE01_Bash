@@ -259,6 +259,9 @@ struct NpcWorld::MonitorSnapshot
         NpcVitals vitals;
         NpcBirthStats birth{};
         int level = 1;
+        double sightRange = NpcRules::SightRange;
+        float moveSpeed = 0;
+        NpcSupportCall support;
         int heroVillage = -1;
         int heroJourney = -1;
         VillageHeroSkill heroCast = VillageHeroSkill::None;
@@ -410,6 +413,9 @@ std::shared_ptr<NpcWorld::MonitorSnapshot> NpcWorld::CaptureMonitorSnapshot()
         record.vitals = npc->vitals;
         record.birth = npc->birth;
         record.level = npc->scalingLevel;
+        record.sightRange = npc->SightRange();
+        record.moveSpeed = npc->MoveSpeed();
+        record.support = npc->supportCall;
         record.heroVillage = npc->heroVillage;
         record.heroJourney = npc->heroJourney;
         record.heroCast = npc->heroCast;
@@ -641,6 +647,7 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
     };
 
     std::array<VillageStats, Villages.size()> villageStats{};
+    std::array<int, Outposts.size()> expeditionMembers{};
     std::vector<std::string> npcs;
     int npcAlive = 0;
     int npcCombat = 0;
@@ -652,6 +659,10 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
         const auto& run = npc->execution;
         const bool combat = npc->mode == NpcMode::Combat || npc->mode == NpcMode::Evacuate;
         const bool active = v.alive && npc->active;
+        if (active && npc->mission.type == VillageMission::BossHunt && !npc->mission.returning)
+        {
+            ++expeditionMembers[npc->mission.destination];
+        }
         const auto foundConduct = snapshot.conduct.find(id);
         const auto conduct =
             foundConduct == snapshot.conduct.end() ? Conduct{} : foundConduct->second;
@@ -707,6 +718,13 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
         const auto& mission = npc->mission;
         const auto& birth = npc->birth;
         std::string hero = "null";
+        std::string support = "null";
+        if (npc->support.expires > snapshot.time)
+        {
+            support = O({{"caller", S(std::to_string(npc->support.caller))},
+                         {"position", Position(npc->support.position)},
+                         {"expiresIn", N(npc->support.expires - snapshot.time)}});
+        }
         if (npc->heroVillage >= 0)
         {
             const auto& title = VillageHeroCatalog[size_t(npc->heroVillage)];
@@ -752,6 +770,8 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                {"mode", S(NpcModeName(npc->mode))},
                {"health", N(v.health)},
                {"level", N(npc->level)},
+               {"sightRange", N(npc->sightRange)},
+               {"combatSupport", support},
                {"hero", hero},
                {"maxHealth", N(v.maxHealth)},
                {"gold", N(v.gold)},
@@ -779,7 +799,7 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                {"goods", N(v.goods)},
                {"weapon", S(NpcWeaponFor(npc->profile.role).name)},
                {"armor", N(v.armor)},
-               {"moveSpeed", N(v.moveSpeed)},
+               {"moveSpeed", N(npc->moveSpeed)},
                {"birth",
                 O({{"health", N(birth.health)},
                    {"strength", N(birth.strength)},
@@ -792,8 +812,14 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                 O({{"name", S(VillageMissionName(mission.type))},
                    {"active", B(mission.type != VillageMission::None)},
                    {"villageId",
-                    mission.type == VillageMission::None ? "null"
-                                                         : S(Villages[mission.destination].id)},
+                    mission.type == VillageMission::None || mission.type == VillageMission::BossHunt
+                        ? "null"
+                        : S(Villages[mission.destination].id)},
+                   {"outpostId",
+                    mission.type == VillageMission::BossHunt ? S(Outposts[mission.destination].id)
+                                                             : "null"},
+                   {"survivorLimit",
+                    mission.type == VillageMission::BossHunt ? N(mission.survivorLimit) : "null"},
                    {"stage",
                     S(mission.returning ? "귀환"
                       : mission.arrived ? "현지 활동"
@@ -1035,6 +1061,7 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
         int raiding = 0;
         int garrison = 0;
         int target = -1;
+        bool bossAlive = false;
         for (auto id : camp.members)
         {
             const auto found = std::find_if(snapshot.monsters.begin(),
@@ -1044,9 +1071,10 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                                                 return monster.id == id && !monster.echo;
                                             });
             const auto* enemy = found == snapshot.monsters.end() ? nullptr : &*found;
-            if (enemy && enemy->alive)
+            if (enemy && enemy->alive && enemy->enabled)
             {
                 ++alive;
+                bossAlive |= id == camp.boss;
                 if (enemy->raidVillage >= 0)
                 {
                     ++raiding;
@@ -1065,6 +1093,8 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
             O({{"id", S(Outposts[i].id)},
                {"name", S(Outposts[i].name)},
                {"position", Position(Outposts[i].center)},
+               {"bossName", S(MonsterStats(OutpostBossKind(i)).name)},
+               {"bossAlive", B(bossAlive)},
                {"alive", N(alive)},
                {"garrison", N(garrison)},
                {"raiding", N(raiding)},
@@ -1076,6 +1106,10 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                {"radius", N(camp.radius)},
                {"waves", N(camp.waves)},
                {"spawned", N(camp.spawned)},
+               {"expeditionMembers", N(expeditionMembers[i])},
+               {"nextReinforcement",
+                expeditionMembers[i] && camp.nextReinforcement > 0 ? N(camp.nextReinforcement)
+                                                                   : "null"},
                {"nextSpawn", N(camp.nextSpawn)},
                {"nextWave", N(camp.nextWave)},
                {"targetVillageId", target < 0 ? "null" : S(Villages[size_t(target)].id)}}));
@@ -1229,10 +1263,14 @@ bool NpcWorld::WriteDiagnosticSnapshot(const MonitorSnapshot& snapshot)
              << " position=" << n->position.x << ',' << n->position.y << " hp=" << n->vitals.health
              << '/' << n->vitals.maxHealth << " gold=" << n->vitals.gold
              << " holy=" << n->vitals.holyPower << " strength=" << n->vitals.strength
-             << " armor=" << n->vitals.armor << " moveSpeed=" << n->vitals.moveSpeed
-             << " birthHp=" << n->birth.health << " birthStrength=" << n->birth.strength
+             << " armor=" << n->vitals.armor << " moveSpeed=" << n->moveSpeed
+             << " sightRange=" << n->sightRange << " birthHp=" << n->birth.health
+             << " birthStrength=" << n->birth.strength
              << " mission=" << VillageMissionName(n->mission.type)
-             << " missionVillage=" << Villages[n->mission.destination].id
+             << " missionDestination="
+             << (n->mission.type == VillageMission::BossHunt ? Outposts[n->mission.destination].id
+                 : n->mission.type == VillageMission::None ? "-" : Villages[n->mission.destination].id)
+             << " survivorLimit=" << n->mission.survivorLimit
              << " returning=" << n->mission.returning << " missionDeadline=" << n->mission.deadline
              << " wisdom=" << n->vitals.wisdom << " corruption=" << n->vitals.corruption
              << " raidWeight=" << n->profile.raidWeight

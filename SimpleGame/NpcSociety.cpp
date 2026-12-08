@@ -21,6 +21,8 @@ const char* VillageMissionName(VillageMission mission)
         return "마을 약탈 원정";
     case VillageMission::Relocate:
         return "새 마을로 이사";
+    case VillageMission::BossHunt:
+        return "거점 토벌 원정";
     default:
         return "마을 일상";
     }
@@ -130,6 +132,11 @@ void NpcWorld::UpdateSociety()
         society.nextDispatch = m_Time + 45 + village * 2;
         if (residents < 4 || society.threatened)
         {
+            continue;
+        }
+        if (society.dispatches % 3 == 0 && DispatchBossHunt(village, residents))
+        {
+            ++society.dispatches;
             continue;
         }
         std::vector<std::pair<double, size_t>> destinations;
@@ -258,7 +265,7 @@ void NpcWorld::UpdateSociety()
                             m_Time
                                 + JourneyBudget(npc->WorldPosition(),
                                                 Villages[destination].center,
-                                                npc->vitals.moveSpeed),
+                                                npc->MoveSpeed()),
                             0,
                             0,
                             0};
@@ -345,7 +352,7 @@ bool NpcWorld::UpdateMission(NpcActor& npc, float dt)
     {
         return UpdateMigration(npc, dt);
     }
-    if (mission.type == VillageMission::None)
+    if (mission.type == VillageMission::None || mission.type == VillageMission::BossHunt)
     {
         return false;
     }
@@ -355,8 +362,7 @@ bool NpcWorld::UpdateMission(NpcActor& npc, float dt)
     {
         mission.returning = true;
         mission.arrived = false;
-        mission.deadline =
-            m_Time + JourneyBudget(npc.WorldPosition(), npc.home, npc.vitals.moveSpeed);
+        mission.deadline = m_Time + JourneyBudget(npc.WorldPosition(), npc.home, npc.MoveSpeed());
         m_Game.CancelRoute(npc.Id());
         npc.path.clear();
         npc.pathIndex = 0;
@@ -469,7 +475,7 @@ bool NpcWorld::UpdateMission(NpcActor& npc, float dt)
                 npc.pathIndex = 0;
                 npc.nextPath = 0;
                 mission.deadline =
-                    m_Time + JourneyBudget(npc.WorldPosition(), npc.home, npc.vitals.moveSpeed);
+                    m_Time + JourneyBudget(npc.WorldPosition(), npc.home, npc.MoveSpeed());
                 mission.pathFailures = 0;
                 RecordWorldEvent("expedition_failed",
                                  npc.profile.name + "의 원정 경로 차단, 귀환",
@@ -511,8 +517,7 @@ bool NpcWorld::UpdateMission(NpcActor& npc, float dt)
     {
         mission.returning = true;
         mission.arrived = false;
-        mission.deadline =
-            m_Time + JourneyBudget(npc.WorldPosition(), npc.home, npc.vitals.moveSpeed);
+        mission.deadline = m_Time + JourneyBudget(npc.WorldPosition(), npc.home, npc.MoveSpeed());
         mission.nextService = 0;
         m_Game.CancelRoute(npc.Id());
         npc.path.clear();

@@ -226,7 +226,107 @@ const std::array<MonsterDefinition, static_cast<size_t>(MonsterKind::Count)> Mon
       40,
       94,
       MonsterAbility::Mend,
-      false}}};
+      false},
+     {MonsterKind::AshCaptain,
+      "ash_captain",
+      "잿더미의 철갑대장",
+      "타락한 성직자",
+      "AshCaptain",
+      520,
+      25,
+      1.55f,
+      125,
+      38,
+      .55f,
+      10,
+      17,
+      1.6f,
+      .8f,
+      1.1f,
+      .75f,
+      9,
+      4,
+      0,
+      0,
+      240,
+      107,
+      MonsterAbility::Ward,
+      true},
+     {MonsterKind::ThornCrown,
+      "thorn_crown",
+      "핏가시 왕관의 사슴",
+      "오염된 야수",
+      "ThornCrown",
+      490,
+      22,
+      2.2f,
+      125,
+      22,
+      .58f,
+      11,
+      19,
+      1.4f,
+      .65f,
+      1.0f,
+      1.05f,
+      7,
+      6,
+      1.25f,
+      37,
+      240,
+      103,
+      MonsterAbility::Charge,
+      true},
+     {MonsterKind::QuarryBehemoth,
+      "quarry_behemoth",
+      "채석장의 균열거수",
+      "오염된 야수",
+      "QuarryBehemoth",
+      620,
+      29,
+      1.25f,
+      145,
+      33,
+      .78f,
+      9,
+      17,
+      1.65f,
+      .9f,
+      1.4f,
+      1.15f,
+      8,
+      3.3f,
+      2.85f,
+      40,
+      240,
+      87,
+      MonsterAbility::Slam,
+      true},
+     {MonsterKind::FangAlpha,
+      "fang_alpha",
+      "붉은 이빨 무리왕",
+      "오염된 야수",
+      "FangAlpha",
+      480,
+      24,
+      2.5f,
+      130,
+      19,
+      .55f,
+      12,
+      18,
+      1.30f,
+      .55f,
+      .85f,
+      .75f,
+      6,
+      4.5f,
+      1.2f,
+      32,
+      240,
+      59,
+      MonsterAbility::Pounce,
+      true}}};
 
 const MonsterDefinition& MonsterStats(MonsterKind kind)
 {
@@ -282,12 +382,39 @@ const char* MonsterAbilityName(MonsterAbility ability)
     }
 }
 
+MonsterKind OutpostBossKind(size_t outpost)
+{
+    constexpr std::array<MonsterKind, 5> bosses = {MonsterKind::AshCaptain,
+                                                   MonsterKind::HighDemon,
+                                                   MonsterKind::ThornCrown,
+                                                   MonsterKind::QuarryBehemoth,
+                                                   MonsterKind::FangAlpha};
+    return bosses.at(outpost);
+}
+
+MonsterKind MonsterArchetype(MonsterKind kind)
+{
+    switch (kind)
+    {
+    case MonsterKind::AshCaptain:
+        return MonsterKind::FallenPaladin;
+    case MonsterKind::ThornCrown:
+        return MonsterKind::ThornStag;
+    case MonsterKind::QuarryBehemoth:
+        return MonsterKind::BlightBear;
+    case MonsterKind::FangAlpha:
+        return MonsterKind::AshWolf;
+    default:
+        return kind;
+    }
+}
+
 MonsterKind OutpostMonster(size_t outpost, int slot)
 {
     using K = MonsterKind;
-    if (outpost == 1 && slot == 0)
+    if (slot == 0)
     {
-        return K::HighDemon;
+        return OutpostBossKind(outpost);
     }
     const std::array<std::array<K, 12>, 5> rosters = {{{{K::FallenPaladin,
                                                          K::FallenPriest,

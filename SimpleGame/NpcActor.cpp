@@ -247,12 +247,14 @@ NpcMissileActor::NpcMissileActor(Prototype& game,
                                  NpcRole role,
                                  WorldPoint origin,
                                  WorldPoint aim,
-                                 float damage)
+                                 float damage,
+                                 bool priestFallback)
     : GameActor(game, "NpcMissile", TickGroup::Projectile, ActorLayer::Effects),
       m_World(world),
       m_Owner(owner),
       m_Target(target),
       m_Role(role),
+      m_PriestFallback(priestFallback),
       m_Damage(damage),
       m_Remaining(NpcWeaponFor(role).range)
 {
@@ -289,8 +291,10 @@ void NpcMissileActor::Update(float dt)
         if (GameRules::Length(WorldX() - target->WorldX(), WorldY() - target->WorldY()) < radius)
         {
             m_World.Damage(m_Owner, m_Target, m_Damage);
-            m_World.Event(std::string(NpcWeaponFor(m_Role).name) + " 명중 · 공격자 "
-                          + std::to_string(m_Owner) + " 대상 " + std::to_string(m_Target));
+            m_World.Event(
+                std::string(m_PriestFallback ? "지팡이의 잿불" : NpcWeaponFor(m_Role).name)
+                + " 명중 · 공격자 " + std::to_string(m_Owner) + " 대상 "
+                + std::to_string(m_Target));
             Destroy();
             return;
         }
@@ -308,7 +312,8 @@ void NpcMissileActor::Draw(Renderer& r)
     const float z = m_Game.Zoom();
     head.y -= 36 * z;
     tail.y -= 36 * z;
-    const Color color = m_Role == NpcRole::Priest       ? GameRules::Gold.Radiance(3.0f)
+    const Color color = m_PriestFallback                ? Color(.9f, .48f, .25f)
+                        : m_Role == NpcRole::Priest     ? GameRules::Gold.Radiance(3.0f)
                         : m_Role == NpcRole::Adventurer ? Color(0.65f, 0.9f, 0.65f)
                         : m_Role == NpcRole::Raider     ? Color(0.9f, 0.4f, 0.35f)
                                                         : Color(0.7f, 0.7f, 0.75f);

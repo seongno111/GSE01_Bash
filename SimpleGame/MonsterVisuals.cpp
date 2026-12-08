@@ -47,17 +47,18 @@ void Prototype::DrawMonsterIndicators(Renderer& r, Point p, const EnemyActor& en
 void Prototype::DrawMonsterProxy(Renderer& r, Point p, const EnemyActor& enemy)
 {
     const float z = m_Zoom;
-    const bool animal = enemy.kind == MonsterKind::AshWolf || enemy.kind == MonsterKind::BlightBear
-                        || enemy.kind == MonsterKind::ThornStag;
+    const auto archetype = MonsterArchetype(enemy.kind);
+    const bool animal = archetype == MonsterKind::AshWolf || archetype == MonsterKind::BlightBear
+                        || archetype == MonsterKind::ThornStag;
     const auto pose = enemy.SpritePose();
     const float facing = pose.facingLeft ? -1.0f : 1.0f;
     const std::string key = std::string("monster-proxy/v1/") + enemy.Definition().id;
-    const Color body = enemy.kind == MonsterKind::AshWolf         ? Color(.28f, .32f, .30f)
-                       : enemy.kind == MonsterKind::BlightBear    ? Color(.30f, .23f, .17f)
-                       : enemy.kind == MonsterKind::ThornStag     ? Color(.31f, .32f, .18f)
-                       : enemy.kind == MonsterKind::HighDemon     ? Color(.36f, .10f, .15f)
-                       : enemy.kind == MonsterKind::FallenPaladin ? Color(.29f, .32f, .39f)
-                                                                  : Color(.31f, .16f, .38f);
+    const Color body = archetype == MonsterKind::AshWolf         ? Color(.28f, .32f, .30f)
+                       : archetype == MonsterKind::BlightBear    ? Color(.30f, .23f, .17f)
+                       : archetype == MonsterKind::ThornStag     ? Color(.31f, .32f, .18f)
+                       : archetype == MonsterKind::HighDemon     ? Color(.36f, .10f, .15f)
+                       : archetype == MonsterKind::FallenPaladin ? Color(.29f, .32f, .39f)
+                                                                 : Color(.31f, .16f, .38f);
     r.DrawCachedMesh(
         key + "/shadow",
         p,
@@ -68,10 +69,10 @@ void Prototype::DrawMonsterProxy(Renderer& r, Point p, const EnemyActor& enemy)
         });
 
     const int legs = animal ? 4 : 2;
-    const float legLength = enemy.kind == MonsterKind::BlightBear  ? 22
-                            : enemy.kind == MonsterKind::ThornStag ? 29
-                            : animal                               ? 17
-                                                                   : 25;
+    const float legLength = archetype == MonsterKind::BlightBear  ? 22
+                            : archetype == MonsterKind::ThornStag ? 29
+                            : animal                              ? 17
+                                                                  : 25;
     for (int i = 0; i < legs; ++i)
     {
         const float phase = pose.walkCycle * 6.2831853f + (i == 0 || i == 3 ? 0 : 3.1415926f);
@@ -106,8 +107,8 @@ void Prototype::DrawMonsterProxy(Renderer& r, Point p, const EnemyActor& enemy)
             const Color ember = Color(.96f, .27f, .12f).Radiance(3);
             if (animal)
             {
-                const bool bear = enemy.kind == MonsterKind::BlightBear;
-                const bool stag = enemy.kind == MonsterKind::ThornStag;
+                const bool bear = archetype == MonsterKind::BlightBear;
+                const bool stag = archetype == MonsterKind::ThornStag;
                 r.Ellipse(point(-2,
                                 bear   ? -36
                                 : stag ? -37
@@ -171,7 +172,7 @@ void Prototype::DrawMonsterProxy(Renderer& r, Point p, const EnemyActor& enemy)
                                Color(.76f, .70f, .52f));
                 }
             }
-            else if (enemy.kind == MonsterKind::HighDemon)
+            else if (archetype == MonsterKind::HighDemon)
             {
                 r.Triangle(point(-20, -92), point(-66, -104), point(-34, -35), body.Shade(.55f));
                 r.Triangle(point(20, -92), point(66, -104), point(34, -35), body.Shade(.55f));
@@ -191,7 +192,7 @@ void Prototype::DrawMonsterProxy(Renderer& r, Point p, const EnemyActor& enemy)
             }
             else
             {
-                const bool paladin = enemy.kind == MonsterKind::FallenPaladin;
+                const bool paladin = archetype == MonsterKind::FallenPaladin;
                 r.Triangle(point(0, -68), point(-23, -17), point(23, -17), body);
                 r.Ellipse(point(0, -78), 13 * z, 16 * z, body.Shade(1.25f), 10);
                 r.Rect(p.x - 7 * z, p.y - 81 * z, 14 * z, 4 * z, ember);

@@ -186,8 +186,14 @@ namespace Models
                       << " triangles=" << triangles << " height=" << entry.at("height_m")
                       << " scale=1\n";
         }
-        Require(visuals.size() == static_cast<size_t>(MonsterKind::Count) - 3,
-                "Monster species pack must contain all six identities");
+        for (int kind = static_cast<int>(MonsterKind::AshWolf);
+             kind <= static_cast<int>(MonsterKind::FallenPriest);
+             ++kind)
+        {
+            const auto& stats = MonsterStats(static_cast<MonsterKind>(kind));
+            Require(visuals.count(stats.modelKey) != 0,
+                    std::string("Missing required monster species: ") + stats.modelKey);
+        }
         m_MonsterSpecies = std::move(visuals);
         std::cout << "[MonsterModels] ready species=" << m_MonsterSpecies.size()
                   << " clips=" << totalClips << " legacyIndicesUnchanged=1\n";

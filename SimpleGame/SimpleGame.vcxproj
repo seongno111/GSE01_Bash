@@ -246,6 +246,7 @@
     <ClCompile Include="NpcWorld.cpp" />
     <ClCompile Include="NpcSociety.cpp" />
     <ClCompile Include="NpcHeroes.cpp" />
+    <ClCompile Include="NpcDefense.cpp" />
     <ClCompile Include="NpcCommunication.cpp" />
     <ClCompile Include="NpcMigration.cpp" />
     <ClCompile Include="NpcOutposts.cpp" />

@@ -42,8 +42,17 @@ void CarrierBirdActor::Draw(Renderer& renderer)
 
 void NpcWorld::RebuildNpcSpatialIndex()
 {
+    const auto cell = [](const Actor& actor)
+    {
+        return std::make_pair(int(std::floor(actor.WorldX() / 8)),
+                              int(std::floor(actor.WorldY() / 8)));
+    };
     // Preserve bucket allocations across ticks; queries only examine nearby cells.
     for (auto& entry : m_NpcSpatialIndex)
+    {
+        entry.second.clear();
+    }
+    for (auto& entry : m_EnemySpatialIndex)
     {
         entry.second.clear();
     }
@@ -52,20 +61,29 @@ void NpcWorld::RebuildNpcSpatialIndex()
         const auto* npc = static_cast<const NpcActor*>(m_Game.Scene().Find(id));
         if (npc && npc->vitals.alive && npc->EnabledInHierarchy())
         {
-            m_NpcSpatialIndex[{int(std::floor(npc->WorldX() / 8)),
-                               int(std::floor(npc->WorldY() / 8))}]
-                .push_back(id);
+            m_NpcSpatialIndex[cell(*npc)].push_back(id);
         }
     }
-    for (auto it = m_NpcSpatialIndex.begin(); it != m_NpcSpatialIndex.end();)
+    for (size_t i = 0; i < m_Enemies.size(); ++i)
     {
-        if (it->second.empty())
+        const auto* enemy = static_cast<const EnemyActor*>(m_Game.Scene().Find(m_Enemies[i]));
+        if (enemy && enemy->alive && enemy->EnabledInHierarchy())
         {
-            it = m_NpcSpatialIndex.erase(it);
+            m_EnemySpatialIndex[cell(*enemy)].push_back(10000 + i);
         }
-        else
+    }
+    for (auto* index : {&m_NpcSpatialIndex, &m_EnemySpatialIndex})
+    {
+        for (auto it = index->begin(); it != index->end();)
         {
-            ++it;
+            if (it->second.empty())
+            {
+                it = index->erase(it);
+            }
+            else
+            {
+                ++it;
+            }
         }
     }
 }
@@ -76,7 +94,13 @@ std::vector<ActorId> NpcWorld::NearbyNpcs(WorldPoint position, double radius) co
     {
         return m_Actors;
     }
-    std::vector<ActorId> result;
+    return Nearby(m_NpcSpatialIndex, position, radius);
+}
+
+std::vector<std::uint64_t>
+NpcWorld::Nearby(const SpatialIndex& index, WorldPoint position, double radius)
+{
+    std::vector<std::uint64_t> result;
     for (int y = int(std::floor((position.y - radius) / 8));
          y <= int(std::floor((position.y + radius) / 8));
          ++y)
@@ -85,8 +109,8 @@ std::vector<ActorId> NpcWorld::NearbyNpcs(WorldPoint position, double radius) co
              x <= int(std::floor((position.x + radius) / 8));
              ++x)
         {
-            const auto found = m_NpcSpatialIndex.find({x, y});
-            if (found != m_NpcSpatialIndex.end())
+            const auto found = index.find({x, y});
+            if (found != index.end())
             {
                 result.insert(result.end(), found->second.begin(), found->second.end());
             }

@@ -25,9 +25,17 @@ inline constexpr int OutpostWaveSize = 16;
 inline constexpr float OutpostGarrisonRadius = 16;
 inline constexpr float OutpostInitialPatrolRadius = 18;
 inline constexpr float OutpostMaximumPatrolRadius = 48;
+inline constexpr float OutpostSuppressedRadius = 12;
+inline constexpr float OutpostRadiusRetention = .45f;
+inline constexpr float OutpostBossRespawn = 240;
 inline constexpr double OutpostSpawnInterval = 8;
 static_assert(OutpostInitialPopulation <= OutpostCapacity,
               "Initial outpost population must fit its capacity");
 static_assert(OutpostWaveSize > 0 && OutpostWaveSize <= OutpostWaveThreshold
                   && OutpostWaveThreshold <= OutpostCapacity,
               "Outpost wave limits must fit the garrison");
+
+constexpr int OutpostHuntSurvivorLimit(int population)
+{
+    return population * 3 / 10;
+}

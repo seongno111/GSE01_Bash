@@ -15,6 +15,10 @@ enum class MonsterKind
     HighDemon = 6,
     FallenPaladin = 7,
     FallenPriest = 8,
+    AshCaptain,
+    ThornCrown,
+    QuarryBehemoth,
+    FangAlpha,
     Count
 };
 
@@ -77,3 +81,5 @@ const MonsterDefinition& MonsterStats(MonsterKind kind);
 const char* MonsterStateName(MonsterState state);
 const char* MonsterAbilityName(MonsterAbility ability);
 MonsterKind OutpostMonster(size_t outpost, int slot);
+MonsterKind OutpostBossKind(size_t outpost);
+MonsterKind MonsterArchetype(MonsterKind kind);

@@ -25,6 +25,7 @@ public:
     bool HitByMonster(double x, double y, float damage, ActorId source = InvalidActor);
     Actor* EnemyTarget(const EnemyActor& enemy) const;
     void MonsterDamage(Actor& target, float damage, const EnemyActor* source = nullptr);
+    void OnEnemyDefeated(const EnemyActor& enemy);
 
     const std::vector<ActorId>& Actors() const
     {
@@ -140,9 +141,23 @@ private:
     bool Hostile(const NpcActor& npc, NpcEntity entity) const;
     bool HealingAlly(const NpcActor& npc, NpcEntity entity) const;
     bool TryPriestHealing(NpcActor& npc);
+
+    struct ThreatAssessment
+    {
+        const NpcMemory* closest = nullptr;
+        const NpcMemory* objective = nullptr;
+        unsigned count = 0;
+        bool boss = false;
+    };
+
+    ThreatAssessment AssessThreats(const NpcActor& npc) const;
+    bool NeedsRetreat(const NpcActor& npc, const ThreatAssessment& threat) const;
+    void RequestCombatSupport(NpcActor& npc, const ThreatAssessment& threat);
+    bool RespondToThreat(NpcActor& npc, const ThreatAssessment& threat, float dt);
+    WorldPoint RetreatPoint(const NpcActor& npc, WorldPoint enemy) const;
     void RefreshVillageHeroes();
     void SucceedVillageHero(size_t village, const NpcActor* predecessor = nullptr);
-    void ResetHeroAction(NpcActor& npc);
+    void ResetNpcAction(NpcActor& npc);
     bool UpdateVillageHero(NpcActor& npc, float dt);
     bool ResolveHeroSkill(NpcActor& npc);
     bool HeroFriendlyVillage(size_t home, size_t other) const;
@@ -195,6 +210,15 @@ private:
     bool UpdateMission(NpcActor& npc, float dt);
     void ExchangeVillageKnowledge(NpcActor& npc, size_t village);
     void InitializeOutposts();
+    EnemyActor* EnsureOutpostBoss(size_t index);
+    void RestoreOutpostBosses();
+    int OutpostPopulation(size_t index) const;
+    bool CanJoinBossHunt(const NpcActor& npc) const;
+    std::vector<NpcActor*> BossHuntVolunteers(size_t village, int maximum, int reserved);
+    void AssignBossHunt(NpcActor& npc, size_t target, int survivorLimit, double deadline);
+    bool DispatchBossHunt(size_t village, int residents);
+    void UpdateBossHuntSupport(size_t target, const NpcActor& expedition, int activeMembers);
+    bool UpdateBossHunt(NpcActor& npc, float dt);
     void UpdateOutposts();
     bool UpdateOutpostEnemy(EnemyActor& enemy, float dt);
     void VillageIncident(size_t from, size_t to, float amount);
@@ -206,6 +230,9 @@ private:
     double JourneyBudget(WorldPoint from, WorldPoint to, float speed) const;
     void RebuildNpcSpatialIndex();
     std::vector<ActorId> NearbyNpcs(WorldPoint position, double radius) const;
+    using SpatialIndex = std::map<std::pair<int, int>, std::vector<std::uint64_t>>;
+    static std::vector<std::uint64_t>
+    Nearby(const SpatialIndex& index, WorldPoint position, double radius);
 
     friend class EnemyActor;
 
@@ -242,21 +269,26 @@ private:
     struct EnemyOutpost
     {
         std::vector<ActorId> members;
+        ActorId boss = InvalidActor; // Rebound from the saved roster.
         double nextSpawn = 0;
         double nextExpansion = 40;
         double nextWave = 45;
+        double nextReinforcement = 0;
+        bool expeditionHeroDispatched = false;
         float radius = 18;
         unsigned waves = 0;
         unsigned spawned = 0;
 
-        NLOHMANN_DEFINE_TYPE_INTRUSIVE(EnemyOutpost,
-                                       members,
-                                       nextSpawn,
-                                       nextExpansion,
-                                       nextWave,
-                                       radius,
-                                       waves,
-                                       spawned)
+        NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(EnemyOutpost,
+                                                    members,
+                                                    nextSpawn,
+                                                    nextExpansion,
+                                                    nextWave,
+                                                    nextReinforcement,
+                                                    expeditionHeroDispatched,
+                                                    radius,
+                                                    waves,
+                                                    spawned)
     };
 
     std::array<VillageSociety, Villages.size()> m_Societies{};
@@ -266,7 +298,8 @@ private:
     double m_NextWorldSimulation = 0;
     double m_NextMigrationReview = 25;
     size_t m_RumorCursor = 0;
-    std::map<std::pair<int, int>, std::vector<ActorId>> m_NpcSpatialIndex;
+    SpatialIndex m_NpcSpatialIndex;
+    SpatialIndex m_EnemySpatialIndex;
 
     struct CarrierPost
     {

@@ -159,8 +159,7 @@ NpcWorld::TravelResult NpcWorld::Travel(NpcActor& npc, WorldPoint target, float 
         ++npc.pathIndex;
         return result;
     }
-    const float speed =
-        npc.vitals.moveSpeed * (npc.execution.action == NpcAction::Flee ? 1.4f : 1.0f);
+    const float speed = npc.MoveSpeed() * (npc.execution.action == NpcAction::Flee ? 1.4f : 1.0f);
     const double step = (std::min)(distance, double(speed * dt));
     const auto before = npc.WorldPosition();
     m_Game.MoveActor(npc, dx / distance * step, dy / distance * step, 0.2f);
@@ -207,7 +206,7 @@ bool NpcWorld::Start(NpcActor& npc, const NpcCandidate& choice, bool request)
     npc.execution.startedAt = m_Time;
     npc.execution.timeBudget =
         std::clamp(Length(choice.destination.x - npc.WorldX(), choice.destination.y - npc.WorldY())
-                           / (std::max)(0.5f, npc.vitals.moveSpeed) * 1.6
+                           / (std::max)(0.5f, npc.MoveSpeed()) * 1.6
                        + 12,
                    15.0,
                    90.0);
@@ -225,6 +224,18 @@ bool NpcWorld::Start(NpcActor& npc, const NpcCandidate& choice, bool request)
         npc.mode = NpcMode::Interaction;
     }
     return true;
+}
+
+void NpcWorld::ResetNpcAction(NpcActor& npc)
+{
+    Release(npc);
+    npc.execution = {};
+    m_Game.CancelRoute(npc.Id());
+    npc.path.clear();
+    npc.pathIndex = 0;
+    npc.nextPath = 0;
+    npc.stalledTime = 0;
+    npc.nextDecision = m_Time;
 }
 
 void NpcWorld::Finish(NpcActor& npc, bool success, const std::string& reason)
@@ -355,6 +366,11 @@ void NpcWorld::Execute(NpcActor& npc, float dt)
             }
             return;
         }
+        if (run.tactical && run.action == NpcAction::Flee)
+        {
+            Finish(npc, true, "대피 지점 도착");
+            return;
+        }
         m_Game.CancelRoute(npc.Id());
         run.phase = NpcPhase::Perform;
         const double duration = attack          ? weapon.windup
@@ -445,16 +461,19 @@ bool NpcWorld::Apply(NpcActor& npc)
         {
             return false;
         }
-        const float damage = v.strength * (1 + v.corruption * 0.004f)
-                             * (action == NpcAction::Raid ? 1.0f : weapon.damageScale);
+        float damage = v.strength * (1 + v.corruption * 0.004f)
+                       * (action == NpcAction::Raid ? 1.0f : weapon.damageScale);
         if (action == NpcAction::Attack && weapon.speed > 0)
         {
-            if (npc.profile.role == NpcRole::Priest)
+            const bool priestFallback =
+                npc.profile.role == NpcRole::Priest
+                && v.holyPower < NpcRules::PriestHealCost + NpcRules::PriestAttackCost;
+            if (priestFallback)
             {
-                if (v.holyPower < NpcRules::PriestHealCost + NpcRules::PriestAttackCost)
-                {
-                    return false;
-                }
+                damage *= NpcRules::PriestFallbackDamage;
+            }
+            else if (npc.profile.role == NpcRole::Priest)
+            {
                 v.holyPower -= NpcRules::PriestAttackCost;
             }
             m_Game.Scene().Spawn<NpcMissileActor>(m_Game.m_EffectsRoot,
@@ -465,8 +484,10 @@ bool NpcWorld::Apply(NpcActor& npc)
                                                   npc.profile.role,
                                                   npc.WorldPosition(),
                                                   target->WorldPosition(),
-                                                  damage);
-            npc.lastResult = std::string(weapon.name) + " 발사";
+                                                  damage,
+                                                  priestFallback);
+            npc.lastResult =
+                priestFallback ? "지팡이의 잿불 발사" : std::string(weapon.name) + " 발사";
         }
         else
         {

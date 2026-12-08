@@ -76,18 +76,6 @@ namespace
     }
 } // namespace
 
-void NpcWorld::ResetHeroAction(NpcActor& npc)
-{
-    Release(npc);
-    npc.execution = {};
-    m_Game.CancelRoute(npc.Id());
-    npc.path.clear();
-    npc.pathIndex = 0;
-    npc.nextPath = 0;
-    npc.stalledTime = 0;
-    npc.nextDecision = m_Time;
-}
-
 void NpcWorld::SucceedVillageHero(size_t village, const NpcActor* predecessor)
 {
     auto& seat = m_Heroes[village];
@@ -139,7 +127,7 @@ void NpcWorld::SucceedVillageHero(size_t village, const NpcActor* predecessor)
     ++seat.generations;
     chosen->SetHeroTitle(int(village));
     chosen->mission = {};
-    ResetHeroAction(*chosen);
+    ResetNpcAction(*chosen);
     chosen->lastResult = std::string(chosen->HeroTitle()->title) + " 칭호를 계승했다";
     RecordWorldEvent("hero_succession",
                      chosen->profile.name + " — " + chosen->lastResult,
@@ -196,7 +184,7 @@ bool NpcWorld::ResolveHeroSkill(NpcActor& npc)
         {
             return false;
         }
-        ResetHeroAction(*patient);
+        ResetNpcAction(*patient);
         patient->mission = {};
         patient->ResetAnimation();
         patient->vitals.alive = true;
@@ -362,7 +350,7 @@ bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt)
         const auto skill = npc.heroCast;
         const bool success = !npc.vitals.frenzy && ResolveHeroSkill(npc);
         npc.heroCast = VillageHeroSkill::None;
-        ResetHeroAction(npc);
+        ResetNpcAction(npc);
         npc.nextHeroCheck = m_Time + (success ? .5 : 2.5);
         const bool arrived =
             npc.heroJourney >= 0 && VillageAt(npc.WorldPosition()) == npc.heroJourney;
@@ -390,7 +378,7 @@ bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt)
                            const Actor* target = nullptr,
                            NpcEntity entity = NoNpcEntity)
     {
-        ResetHeroAction(npc);
+        ResetNpcAction(npc);
         npc.heroCast = skill;
         npc.heroTarget = entity;
         npc.heroCastCenter = target ? target->WorldPosition() : origin;
@@ -514,8 +502,8 @@ bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt)
                 npc.heroJourney = VillageAt(nearest->WorldPosition());
                 npc.heroJourneyTarget = nearest->Entity();
                 npc.heroJourneyDeadline =
-                    m_Time + JourneyBudget(origin, nearest->WorldPosition(), npc.vitals.moveSpeed);
-                ResetHeroAction(npc);
+                    m_Time + JourneyBudget(origin, nearest->WorldPosition(), npc.MoveSpeed());
+                ResetNpcAction(npc);
                 RecordWorldEvent("hero_journey",
                                  npc.profile.name + "의 부활 원정",
                                  origin,
@@ -545,9 +533,8 @@ bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt)
                 {
                     npc.heroJourney = int(village);
                     npc.heroJourneyDeadline =
-                        m_Time
-                        + JourneyBudget(origin, Villages[village].center, npc.vitals.moveSpeed);
-                    ResetHeroAction(npc);
+                        m_Time + JourneyBudget(origin, Villages[village].center, npc.MoveSpeed());
+                    ResetNpcAction(npc);
                     RecordWorldEvent("hero_journey",
                                      npc.profile.name + " → " + Villages[village].name
                                          + (duty == HeroDuty::Iron     ? " 방위 지원"
@@ -589,15 +576,15 @@ bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt)
         || (duty == HeroDuty::Outlaws && HeroFriendlyVillage(home, destination));
     if (!npc.heroReturning && recall)
     {
-        ResetHeroAction(npc);
+        ResetNpcAction(npc);
         npc.heroReturning = true;
-        npc.heroJourneyDeadline = m_Time + JourneyBudget(origin, npc.home, npc.vitals.moveSpeed);
+        npc.heroJourneyDeadline = m_Time + JourneyBudget(origin, npc.home, npc.MoveSpeed());
         npc.heroNextRouteRetry = m_Time;
     }
     if (npc.heroReturning
         && (DistanceBetween(origin, npc.home) <= 1 || m_Time >= npc.heroJourneyDeadline))
     {
-        ResetHeroAction(npc);
+        ResetNpcAction(npc);
         npc.heroJourney = -1;
         npc.heroJourneyTarget = NoNpcEntity;
         npc.heroReturning = false;

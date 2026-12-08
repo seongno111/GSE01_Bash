@@ -126,6 +126,10 @@ void EnemyActor::ResolveMonsterSpecial()
             chargeRemaining = stats.ability == MonsterAbility::Pounce ? 3.0f : 6.0f;
             chargeHit = false;
             state = MonsterState::Charging;
+            m_Game.m_FireVfx.BossAttack(m_Game,
+                                        *this,
+                                        FireVfx::BossPattern::Volley,
+                                        WorldPosition());
         }
     }
     else if (stats.ability == MonsterAbility::Slam || stats.ability == MonsterAbility::Rift)
@@ -138,6 +142,7 @@ void EnemyActor::ResolveMonsterSpecial()
     {
         guardRemaining = 2.4f;
         recovery = .25f;
+        m_Game.m_FireVfx.BossAttack(m_Game, *this, FireVfx::BossPattern::Enrage, WorldPosition());
     }
     else if (stats.ability == MonsterAbility::Mend)
     {
@@ -175,6 +180,7 @@ bool EnemyActor::UpdateMonsterTactics(float dt, Actor* target, bool forcedReturn
         return false;
     }
     const auto& stats = Definition();
+    const auto archetype = MonsterArchetype(kind);
     const float now = m_Game.Time();
     visualTimerSampleAt = now;
     specialCooldown = (std::max)(0.0f, specialCooldown - dt);
@@ -185,7 +191,7 @@ bool EnemyActor::UpdateMonsterTactics(float dt, Actor* target, bool forcedReturn
         wardEndedAt = now;
     }
     recovery = (std::max)(0.0f, recovery - dt);
-    const bool shouldEnrage = (kind == MonsterKind::BlightBear && health <= maxHealth * .4f)
+    const bool shouldEnrage = (archetype == MonsterKind::BlightBear && health <= maxHealth * .4f)
                               || (kind == MonsterKind::HighDemon && health <= maxHealth * .5f);
     if (shouldEnrage && !enraged)
     {
@@ -278,8 +284,16 @@ bool EnemyActor::UpdateMonsterTactics(float dt, Actor* target, bool forcedReturn
                 }
                 else if (m_Game.m_NpcWorld)
                 {
-                    const float packPower =
-                        kind == MonsterKind::AshWolf ? 1 + .08f * (std::min)(3, packNearby - 1) : 1;
+                    const float packPower = archetype == MonsterKind::AshWolf
+                                                ? 1 + .08f * (std::min)(3, packNearby - 1)
+                                                : 1;
+                    const double yaw =
+                        std::atan2(target->WorldX() - WorldX(), target->WorldY() - WorldY());
+                    m_Game.m_FireVfx.BossAttack(m_Game,
+                                                *this,
+                                                FireVfx::BossPattern::Melee,
+                                                WorldPosition(),
+                                                yaw);
                     m_Game.m_NpcWorld->MonsterDamage(*target, damage * power * packPower, this);
                 }
             }
@@ -332,14 +346,14 @@ bool EnemyActor::UpdateMonsterTactics(float dt, Actor* target, bool forcedReturn
         return false;
     }
 
-    if (kind == MonsterKind::AshWolf && now >= nextPackScan)
+    if (archetype == MonsterKind::AshWolf && now >= nextPackScan)
     {
         nextPackScan = now + .75;
         packNearby = 1;
         for (auto& ally : m_Game.m_Enemies)
         {
-            if (&ally != this && ally.kind == kind && ally.alive && ally.EnabledInHierarchy()
-                && ally.outpost == outpost
+            if (&ally != this && MonsterArchetype(ally.kind) == archetype && ally.alive
+                && ally.EnabledInHierarchy() && ally.outpost == outpost
                 && Length(ally.WorldX() - WorldX(), ally.WorldY() - WorldY()) < 8)
             {
                 ++packNearby;
@@ -368,7 +382,7 @@ bool EnemyActor::UpdateMonsterTactics(float dt, Actor* target, bool forcedReturn
                                                 target);
         }
     };
-    const bool stagThreatened = kind != MonsterKind::ThornStag || distance < 3.2
+    const bool stagThreatened = archetype != MonsterKind::ThornStag || distance < 3.2
                                 || now - lastHurtTime < 6 || health < maxHealth * .65f
                                 || raidVillage >= 0;
     if (specialCooldown <= 0 && stats.ability != MonsterAbility::Mend
@@ -397,7 +411,7 @@ bool EnemyActor::UpdateMonsterTactics(float dt, Actor* target, bool forcedReturn
     {
         travelSpeed *= .6f;
     }
-    const bool retreat = (kind == MonsterKind::ThornStag && !stagThreatened && distance < 5)
+    const bool retreat = (archetype == MonsterKind::ThornStag && !stagThreatened && distance < 5)
                          || (kind == MonsterKind::FallenPriest && distance < 3);
     if (retreat)
     {
@@ -406,7 +420,7 @@ bool EnemyActor::UpdateMonsterTactics(float dt, Actor* target, bool forcedReturn
                        WorldY() + (WorldY() - target->WorldY()) * inverse * 2};
         state = MonsterState::Fleeing;
     }
-    else if (kind == MonsterKind::AshWolf && packNearby > 1 && distance > 1.8 && distance < 5
+    else if (archetype == MonsterKind::AshWolf && packNearby > 1 && distance > 1.8 && distance < 5
              && std::fmod(now + float(Id() % 4) * .4f, 3.2f) < 1.6f)
     {
         const double angle = std::atan2(WorldY() - target->WorldY(), WorldX() - target->WorldX())
@@ -419,9 +433,9 @@ bool EnemyActor::UpdateMonsterTactics(float dt, Actor* target, bool forcedReturn
     {
         const WorldPoint center =
             outpost >= 0 ? Outposts[size_t(outpost)].center : WorldPoint{homeX, homeY};
-        const double leash = outpost >= 0 && kind != MonsterKind::HighDemon
-                                 ? patrolRadius + 2
-                                 : stats.leashRange + (outpost >= 0 ? 2 : 0);
+        const double leash = outpost < 0 ? stats.leashRange
+                             : stats.boss ? (std::min)(stats.leashRange, patrolRadius) + 2
+                                          : patrolRadius + 2;
         const double dx = destination.x - center.x;
         const double dy = destination.y - center.y;
         const double distanceFromCenter = Length(dx, dy);

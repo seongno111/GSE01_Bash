@@ -1,0 +1,76 @@
+{
+  "method": "Native versus reimported GLB animated bounds at endpoints, midpoints and contact events; every third GLB frame sampled for finite skinning and floor penetration.",
+  "checks": {
+    "AshCaptain_native_glb_skinning_parity": true,
+    "AshCaptain_finite_animated_skinning": true,
+    "AshCaptain_sampled_floor_contact": true,
+    "ThornCrown_native_glb_skinning_parity": true,
+    "ThornCrown_finite_animated_skinning": true,
+    "ThornCrown_sampled_floor_contact": true,
+    "QuarryBehemoth_native_glb_skinning_parity": true,
+    "QuarryBehemoth_finite_animated_skinning": true,
+    "QuarryBehemoth_sampled_floor_contact": true,
+    "FangAlpha_native_glb_skinning_parity": true,
+    "FangAlpha_finite_animated_skinning": true,
+    "FangAlpha_sampled_floor_contact": true
+  },
+  "bosses": [
+    {
+      "modelKey": "AshCaptain",
+      "sampled_frames": 310,
+      "maximum_native_glb_bounds_error_m": 8.07642936706543e-06,
+      "minimum_floor_z_m": 0.0,
+      "lowest_pose": null,
+      "part_floor_minima": {
+        "BOSS_AshCaptain_AshTowerShield": 0,
+        "BOSS_AshCaptain_Body": 0,
+        "BOSS_AshCaptain_ClosedCrestHelm": 0,
+        "BOSS_AshCaptain_ExecutionSword": 0,
+        "BOSS_AshCaptain_OfficerPlate": 0,
+        "BOSS_AshCaptain_ScorchedOfficerCloth": 0
+      }
+    },
+    {
+      "modelKey": "ThornCrown",
+      "sampled_frames": 303,
+      "maximum_native_glb_bounds_error_m": 1.1920928955078125e-06,
+      "minimum_floor_z_m": 0.0,
+      "lowest_pose": null,
+      "part_floor_minima": {
+        "BOSS_ThornCrown_BarkShoulderRoots": 0,
+        "BOSS_ThornCrown_BloodthornCrown": 0,
+        "BOSS_ThornCrown_Body": 0,
+        "BOSS_ThornCrown_CrownFaceRelic": 0,
+        "BOSS_ThornCrown_ThornLegBindings": 0
+      }
+    },
+    {
+      "modelKey": "QuarryBehemoth",
+      "sampled_frames": 341,
+      "maximum_native_glb_bounds_error_m": 7.152557373046875e-07,
+      "minimum_floor_z_m": 0.0,
+      "lowest_pose": null,
+      "part_floor_minima": {
+        "BOSS_QuarryBehemoth_Body": 0,
+        "BOSS_QuarryBehemoth_ExposedFissures": 0,
+        "BOSS_QuarryBehemoth_FracturedBrow": 0,
+        "BOSS_QuarryBehemoth_QuarryBreakerBracers": 0,
+        "BOSS_QuarryBehemoth_SplitQuarryCarapace": 0
+      }
+    },
+    {
+      "modelKey": "FangAlpha",
+      "sampled_frames": 320,
+      "maximum_native_glb_bounds_error_m": 7.152557373046875e-07,
+      "minimum_floor_z_m": 0.0,
+      "lowest_pose": null,
+      "part_floor_minima": {
+        "BOSS_FangAlpha_Bloodmane": 0,
+        "BOSS_FangAlpha_Body": 0,
+        "BOSS_FangAlpha_BrokenPackCollar": 0,
+        "BOSS_FangAlpha_RedFangs": 0,
+        "BOSS_FangAlpha_ScarredBrow": 0
+      }
+    }
+  ]
+}

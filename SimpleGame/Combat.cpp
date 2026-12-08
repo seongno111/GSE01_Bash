@@ -3,6 +3,7 @@
 #include "GameRules.h"
 #include "HeroWeapons.h"
 #include "NpcWorld.h"
+#include "Outposts.h"
 
 #include <algorithm>
 #include <cmath>
@@ -148,9 +149,14 @@ void Prototype::DefeatEnemy(EnemyActor& enemy, bool rewardPlayer)
                                      &m_Player,
                                      &enemy);
     }
-    enemy.respawn = enemy.Definition().respawnSeconds;
+    const bool outpostBoss = enemy.Definition().boss && enemy.outpost >= 0;
+    enemy.respawn = outpostBoss ? OutpostBossRespawn : enemy.Definition().respawnSeconds;
     enemy.ResetCombat();
     enemy.burstCooldown = 5;
+    if (m_NpcWorld)
+    {
+        m_NpcWorld->OnEnemyDefeated(enemy);
+    }
     if (!rewardPlayer)
     {
         if (enemy.Id() == m_GuardianId)
