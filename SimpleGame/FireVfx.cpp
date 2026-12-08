@@ -188,6 +188,84 @@ void FireVfx::Trail(WorldPoint position, double dx, double dy, bool arrow, bool 
     AddEffect(position, std::atan2(dx, dy), arrow ? .25f : .38f, Pi, .98f, .12f, 7, corrupted);
 }
 
+bool FireVfx::Visible(const Prototype& game, WorldPoint position, float radius) const
+{
+    const auto p = game.Project(position.x, position.y);
+    const float margin = (radius * 60 + 180) * game.Zoom();
+    return p.x + margin >= 0 && p.y + margin >= 0 && p.x - margin <= game.m_Width
+           && p.y - margin <= game.m_Height;
+}
+
+void FireVfx::BossAttack(const Prototype& game,
+                         const EnemyActor& boss,
+                         BossPattern pattern,
+                         WorldPoint position,
+                         double yaw)
+{
+    const auto& stats = boss.Definition();
+    if (!stats.boss || !boss.alive || !boss.EnabledInHierarchy()
+        || !Visible(game, position, (std::max)(2.0f, stats.specialRadius)))
+    {
+        return;
+    }
+    const bool corrupted = boss.kind == MonsterKind::HighDemon;
+    switch (pattern)
+    {
+    case BossPattern::Melee:
+        AddEffect(position, yaw, stats.attackRange + .35f, .95f, .45f, .35f, 3, corrupted);
+        SlashFlames(position, yaw, stats.attackRange + .2f, .95f, false, corrupted);
+        Burst(Forward(position, yaw, stats.attackRange * .7f), .3f, 12, 1.4f, corrupted);
+        break;
+    case BossPattern::Volley:
+        AddEffect(position,
+                  0,
+                  corrupted ? .85f : 1.7f,
+                  Pi,
+                  corrupted ? 1.1f : .03f,
+                  .65f,
+                  2,
+                  corrupted);
+        Burst(position, corrupted ? 1.1f : .05f, corrupted ? 22 : 30, 2.0f, corrupted);
+        if (!corrupted)
+        {
+            AddEffect(position, 0, 1.7f, Pi, .02f, .75f, 5, false);
+        }
+        break;
+    case BossPattern::Rift:
+        AddEffect(position, 0, stats.specialRadius, Pi, .02f, 1.05f, 5, corrupted);
+        AddEffect(position, 0, stats.specialRadius, Pi, .04f, .65f, 2, corrupted);
+        AddEffect(position, 0, .8f, Pi, 1.6f, .9f, 13, corrupted);
+        Burst(position, .05f, 38, 2.6f, corrupted);
+        break;
+    case BossPattern::Enrage:
+        AddEffect(position, 0, 2.1f, Pi, .04f, .9f, 2, corrupted);
+        AddEffect(position, 0, 1.5f, Pi, .025f, 1.1f, 4, corrupted);
+        Burst(position, .35f, 28, 2.0f, corrupted);
+        break;
+    }
+}
+
+void FireVfx::BossProjectile(const Prototype& game,
+                             WorldPoint position,
+                             double dx,
+                             double dy,
+                             bool corrupted,
+                             bool impact)
+{
+    if (!Visible(game, position, .5f))
+    {
+        return;
+    }
+    if (impact)
+    {
+        Hit(position, .98f, .8f, corrupted);
+    }
+    else
+    {
+        Trail(position, dx, dy, false, corrupted);
+    }
+}
+
 void FireVfx::WeaponContact(HeroSkillKind kind,
                             WorldPoint origin,
                             double yaw,
@@ -337,6 +415,139 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
         AddInstance(instance, renderer);
     };
 
+    // Persistent boss cues use analytic instances, never particles or per-frame meshes.
+    // Submit them before transient pools so a busy fight cannot crowd out the boss markers.
+    for (const auto& boss : game.m_Enemies)
+    {
+        const auto& stats = boss.Definition();
+        if (!stats.boss || !boss.alive || !boss.EnabledInHierarchy())
+        {
+            continue;
+        }
+        const auto origin = boss.WorldPosition();
+        const bool corrupted = boss.kind == MonsterKind::HighDemon;
+        const bool enraged = boss.kind == MonsterKind::FieldWarden
+                                 ? boss.health <= boss.maxHealth * .4f
+                                 : boss.enraged;
+        const float seed = float(boss.Id() % 997) * .17f;
+        const float cycle = std::fmod(game.Time() * .18f + seed, 1.0f);
+        const float radius = (std::max)(1.1f, stats.hitRadius * 2) * (enraged ? 1.12f : 1.0f);
+        if (Visible(game, origin, radius))
+        {
+            ground(origin,
+                   game.Time() * .22 + seed,
+                   radius,
+                   .025f,
+                   9,
+                   cycle,
+                   Pi,
+                   enraged ? .42f : .28f,
+                   corrupted);
+            ground(origin, 0, radius, .015f, 6, cycle, Pi, .045f, corrupted);
+            for (int i = 0; i < 6; ++i)
+            {
+                const float phase = std::fmod(game.Time() * .45f + i / 6.0f + seed, 1.0f);
+                const auto point =
+                    Forward(origin, game.Time() * .5 + seed + i * Pi / 3, radius * .72f);
+                const float size = (enraged ? 4.0f : 3.2f) * zoom;
+                FireVfxInstance ember;
+                ember.center = project(point, .12f + phase * .95f);
+                ember.xAxis = {size, 0};
+                ember.yAxis = {0, size * 2.2f};
+                ember.color = FireColor(std::sin(phase * Pi) * .32f, corrupted);
+                ember.shape = {0, phase, Pi, seed + i};
+                AddInstance(ember, renderer);
+            }
+        }
+        double yaw = boss.ModelYaw();
+        const Actor* target = game.Scene().Find(boss.combatTarget);
+        if (!target && !game.m_NpcWorld)
+        {
+            target = &game.Player();
+        }
+        if (target)
+        {
+            yaw = std::atan2(target->WorldX() - origin.x, target->WorldY() - origin.y);
+        }
+        const float extra = boss.UsesMonsterTactics()
+                                ? std::clamp(game.Time() - boss.visualTimerSampleAt, 0.0f, .05f)
+                                : 0;
+        const auto charge = [extra](float timer, float duration)
+        {
+            return 1 - std::clamp((timer - extra) / (std::max)(.001f, duration), 0.0f, 1.0f);
+        };
+        if (boss.burstWindup > 0 && Visible(game, origin, 8))
+        {
+            const float phase = charge(boss.burstWindup, .9f);
+            ground(origin,
+                   yaw,
+                   8,
+                   .025f,
+                   10,
+                   phase,
+                   enraged ? 12.0f : 8.0f,
+                   .14f + phase * .18f,
+                   corrupted);
+        }
+        if (!corrupted && boss.attackWindup > 0 && boss.burstWindup <= 0
+            && Visible(game, origin, 1.4f))
+        {
+            ground(origin,
+                   0,
+                   1.4f,
+                   .025f,
+                   4,
+                   charge(boss.attackWindup, stats.attackWindup),
+                   Pi,
+                   .22f,
+                   false);
+        }
+        if (corrupted && boss.attackWindup > 0 && Visible(game, origin, stats.attackRange + 2))
+        {
+            const float phase = charge(boss.attackWindup, stats.attackWindup);
+            const float halfAngle = (enraged ? 2 : 1) * .18f;
+            ground(origin,
+                   yaw,
+                   stats.attackRange + 2,
+                   .03f,
+                   12,
+                   phase,
+                   halfAngle,
+                   .15f + phase * .18f,
+                   true);
+        }
+        if (boss.specialWindup > 0 && stats.ability == MonsterAbility::Rift
+            && Visible(game, boss.specialAim, stats.specialRadius))
+        {
+            const float phase = charge(boss.specialWindup, stats.specialWindup);
+            ground(boss.specialAim,
+                   0,
+                   stats.specialRadius,
+                   .025f,
+                   11,
+                   phase,
+                   Pi,
+                   .24f + phase * .20f,
+                   corrupted);
+            ground(origin, -game.Time(), .65f, 1.1f, 4, phase, Pi, .25f, corrupted);
+        }
+    }
+
+    for (const auto& shot : game.m_EnemyProjectiles)
+    {
+        if (!shot.bossVfx || !shot.alive || !shot.EnabledInHierarchy())
+        {
+            continue;
+        }
+        FireVfxInstance flame;
+        flame.center = project(shot.WorldPosition(), .98f);
+        flame.xAxis = {6 * zoom, 0};
+        flame.yAxis = {0, 10 * zoom};
+        flame.color = FireColor(.92f, shot.corruptedVfx);
+        flame.shape = {0, std::fmod(game.Time() * 2 + float(shot.Id() % 19), 1.0f), Pi, 7};
+        AddInstance(flame, renderer);
+    }
+
     // A small charcoal haze goes behind the emissive shapes.
     const auto particles = [&](bool smoke)
     {
@@ -375,10 +586,21 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
             continue;
         }
         const float phase = 1 - e.life / e.duration;
-        const float radius = e.shape == 4 || e.shape == 5 || e.shape == 7 || e.shape == 8
-                                 ? e.radius
-                                 : e.radius * (.45f + .55f * phase);
-        if (e.shape == 7 || e.shape == 8)
+        const float radius =
+            e.shape == 4 || e.shape == 5 || e.shape == 7 || e.shape == 8 || e.shape == 13
+                ? e.radius
+                : e.radius * (.45f + .55f * phase);
+        if (e.shape == 13)
+        {
+            FireVfxInstance instance;
+            instance.center = project(e.position, e.height);
+            instance.xAxis = {radius * 40 * zoom, 0};
+            instance.yAxis = {0, radius * 80 * zoom};
+            instance.color = FireColor((1 - phase) * .85f, e.corrupted);
+            instance.shape = {13, phase, Pi, 5};
+            AddInstance(instance, renderer);
+        }
+        else if (e.shape == 7 || e.shape == 8)
         {
             // Project a narrow strip along the actual world-space thrust/flight direction.
             const auto a = project(e.position, e.height);

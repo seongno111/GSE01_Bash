@@ -8,6 +8,7 @@
 
 class Prototype;
 class Renderer;
+class EnemyActor;
 
 // One quad per particle or analytic effect. Screen axes include camera zoom/projection.
 struct FireVfxInstance
@@ -29,6 +30,25 @@ public:
     static constexpr size_t InstanceCapacity = 1024;
 
     FireVfx();
+    enum class BossPattern
+    {
+        Melee,
+        Volley,
+        Rift,
+        Enrage
+    };
+
+    void BossAttack(const Prototype& game,
+                    const EnemyActor& boss,
+                    BossPattern pattern,
+                    WorldPoint position,
+                    double yaw = 0);
+    void BossProjectile(const Prototype& game,
+                        WorldPoint position,
+                        double dx,
+                        double dy,
+                        bool corrupted,
+                        bool impact = false);
     void Update(float dt);
     void WeaponContact(HeroSkillKind kind,
                        WorldPoint origin,
@@ -72,6 +92,7 @@ private:
     };
 
     float Random();
+    bool Visible(const Prototype& game, WorldPoint position, float radius) const;
     Particle* NewParticle();
     void Burst(WorldPoint position, float height, int count, float speed, bool corrupted);
     void SlashFlames(WorldPoint origin,

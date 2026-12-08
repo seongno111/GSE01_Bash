@@ -50,11 +50,13 @@ void main()
     vec2 p = v_Local;
     float phase = v_Shape.y;
     float radius = length(p);
-    float angle = atan(p.x, p.y);
+    float angle = radius > .00001 ? atan(p.x, p.y) : 0.0;
     float mask = 0;
     float core = 0;
-    float turbulence = noise(p * 8.0 + vec2(v_Shape.w, -phase * 8.0));
     int shape = int(v_Shape.x + 0.5);
+    // Large boss telegraphs use inexpensive analytic masks instead of full-quad noise.
+    float turbulence = (shape < 9 || shape == 13)
+        ? noise(p * 8.0 + vec2(v_Shape.w, -phase * 8.0)) : 0.0;
     if (shape == 0)
     {
         // A pinched flame with upward-moving turbulence, soft edges and a hot heart.
@@ -81,6 +83,55 @@ void main()
         mask = (1.0 - smoothstep(width * .25, width, abs(p.x)))
                * smoothstep(0.0, .12, forward) * (1.0 - smoothstep(.92, 1.0, forward));
         core = .85;
+    }
+    else if (shape == 9)
+    {
+        // Persistent boss seal: hollow center, two rings and rotating ember glyphs.
+        float outer = 1.0 - smoothstep(.018, .05, abs(radius - .86));
+        float inner = 1.0 - smoothstep(.012, .035, abs(radius - .61));
+        float glyph = pow(max(0.0, cos(angle * 8.0 + phase * 6.2831853)), 24.0)
+                      * smoothstep(.64, .70, radius) * (1.0 - smoothstep(.80, .85, radius));
+        mask = max(outer * .75, max(inner * .4, glyph));
+        core = glyph * .8 + outer * .3;
+    }
+    else if (shape == 10)
+    {
+        // Eight/twelve real shot lanes, with no time-dependent rotation of their aim.
+        float rays = pow(max(0.0, cos(angle * v_Shape.z)), 80.0);
+        float span = smoothstep(.06, .14, radius) * (1.0 - smoothstep(.96, 1.0, radius));
+        mask = rays * span * (.3 + .7 * phase);
+        core = rays * .45;
+    }
+    else if (shape == 11)
+    {
+        // Rift warning remains fixed at the locked impact point until the actual hit.
+        float edge = 1.0 - smoothstep(.018, .04, abs(radius - .96));
+        float closing = 1.0 - smoothstep(.018, .04, abs(radius - mix(.9, .24, phase)));
+        float sigils = pow(max(0.0, cos(angle * 6.0)), 28.0)
+                       * smoothstep(.36, .45, radius) * (1.0 - smoothstep(.76, .87, radius));
+        float veil = (1.0 - smoothstep(0.0, 1.0, radius)) * .055 * phase;
+        mask = max(edge, max(closing * .75, max(sigils * .55, veil)));
+        core = edge * .35 + closing * .5;
+    }
+    else if (shape == 12)
+    {
+        // The demon fires at exact .18-radian intervals: three or five lanes.
+        float delta = abs(angle - round(angle / .18) * .18);
+        float lane = 1.0 - smoothstep(.012, .035, delta);
+        float sector = 1.0 - smoothstep(v_Shape.z + .02, v_Shape.z + .08, abs(angle));
+        float span = smoothstep(.06, .14, radius) * (1.0 - smoothstep(.96, 1.0, radius));
+        mask = (lane * (.3 + .7 * phase) + .035) * sector * span;
+        core = lane * .45;
+    }
+    else if (shape == 13)
+    {
+        // Vertical corruption flame, paired with world-space cracks at the impact point.
+        float taper = mix(.18, .9, clamp((p.y + 1.0) * .5, 0.0, 1.0));
+        float sway = sin(p.y * 7.0 - phase * 12.0) * .10;
+        float edge = 1.0 - smoothstep(taper * .25, taper, abs(p.x + sway));
+        float tips = 1.0 - smoothstep(.65, 1.0, abs(p.y));
+        mask = edge * tips * (.45 + turbulence * .55);
+        core = pow(max(0.0, 1.0 - abs(p.x + sway) / (taper * .45)), 2.0) * tips;
     }
     else
     {

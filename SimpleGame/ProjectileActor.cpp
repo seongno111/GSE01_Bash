@@ -183,17 +183,26 @@ void ProjectileActor::Update(float dt)
     }
     if (!alive)
     {
-        if (!hostile)
+        if (hostile && bossVfx)
+        {
+            m_Game.m_FireVfx.BossProjectile(m_Game,
+                                            WorldPosition(),
+                                            directionX,
+                                            directionY,
+                                            corruptedVfx,
+                                            true);
+        }
+        else if (!hostile)
         {
             m_Game.m_FireVfx.Hit(WorldPosition(), .98f, .6f, corruptedVfx);
         }
         Destroy();
     }
-    if (!hostile)
+    if (!hostile || bossVfx)
     {
-        constexpr float TrailInterval = .025f;
+        const float TrailInterval = hostile ? .04f : .025f;
         fireTrailTime += dt;
-        const int count = (std::min)(8, int(fireTrailTime / TrailInterval));
+        const int count = (std::min)(hostile ? 4 : 8, int(fireTrailTime / TrailInterval));
         if (count > 0)
         {
             fireTrailTime = std::fmod(fireTrailTime, TrailInterval);
@@ -201,12 +210,20 @@ void ProjectileActor::Update(float dt)
             for (int i = 1; i <= count; ++i)
             {
                 const double t = double(i) / count;
-                m_Game.m_FireVfx.Trail({fireTrailStart.x + (end.x - fireTrailStart.x) * t,
-                                        fireTrailStart.y + (end.y - fireTrailStart.y) * t},
-                                       directionX,
-                                       directionY,
-                                       arrow,
-                                       corruptedVfx);
+                const WorldPoint point{fireTrailStart.x + (end.x - fireTrailStart.x) * t,
+                                       fireTrailStart.y + (end.y - fireTrailStart.y) * t};
+                if (hostile)
+                {
+                    m_Game.m_FireVfx.BossProjectile(m_Game,
+                                                    point,
+                                                    directionX,
+                                                    directionY,
+                                                    corruptedVfx);
+                }
+                else
+                {
+                    m_Game.m_FireVfx.Trail(point, directionX, directionY, arrow, corruptedVfx);
+                }
             }
         }
     }
@@ -216,6 +233,10 @@ void ProjectileActor::Draw(Renderer& r)
 {
     if (hostile)
     {
+        if (bossVfx)
+        {
+            return; // The instanced VFX pass draws boss projectile heads.
+        }
         const auto& shot = *this;
 
         Point p = m_Game.Project(shot.WorldX(), shot.WorldY());

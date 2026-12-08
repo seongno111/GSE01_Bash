@@ -166,6 +166,7 @@ private:
 
     friend class NpcWorld;
     friend class ProgressSave;
+    friend class FireVfx;
 
     friend class GameActor;
     friend class PlayerActor;

@@ -89,6 +89,7 @@ void EnemyActor::DamageInArea(WorldPoint center, float radius, float amount)
 void EnemyActor::ShootMonsterProjectile(const Actor& target, int count, float spread, float amount)
 {
     const double angle = std::atan2(target.WorldY() - WorldY(), target.WorldX() - WorldX());
+    m_Game.m_FireVfx.BossAttack(m_Game, *this, FireVfx::BossPattern::Volley, WorldPosition());
     for (int i = 0; i < count; ++i)
     {
         const double direction = angle + (i - (count - 1) * .5) * spread;
@@ -101,6 +102,8 @@ void EnemyActor::ShootMonsterProjectile(const Actor& target, int count, float sp
                                                      Definition().attackRange + 2,
                                                      true);
         shot.source = Id();
+        shot.bossVfx = Definition().boss;
+        shot.corruptedVfx = kind == MonsterKind::HighDemon;
         shot.travelSpeed = kind == MonsterKind::HighDemon ? 5.4f : 4.6f;
         shot.tint =
             kind == MonsterKind::HighDemon ? Color(.92f, .16f, .09f) : Color(.6f, .24f, .78f);
@@ -127,6 +130,7 @@ void EnemyActor::ResolveMonsterSpecial()
     }
     else if (stats.ability == MonsterAbility::Slam || stats.ability == MonsterAbility::Rift)
     {
+        m_Game.m_FireVfx.BossAttack(m_Game, *this, FireVfx::BossPattern::Rift, specialAim);
         DamageInArea(specialAim, stats.specialRadius, SpecialPower() * power);
         recovery = stats.attackRecovery;
     }
@@ -183,12 +187,16 @@ bool EnemyActor::UpdateMonsterTactics(float dt, Actor* target, bool forcedReturn
     recovery = (std::max)(0.0f, recovery - dt);
     const bool shouldEnrage = (kind == MonsterKind::BlightBear && health <= maxHealth * .4f)
                               || (kind == MonsterKind::HighDemon && health <= maxHealth * .5f);
-    if (shouldEnrage && !enraged && m_Game.m_NpcWorld)
+    if (shouldEnrage && !enraged)
     {
-        m_Game.m_NpcWorld->RecordWorldEvent("monster_enrage",
-                                            std::string(stats.name) + " 광폭화",
-                                            WorldPosition(),
-                                            this);
+        m_Game.m_FireVfx.BossAttack(m_Game, *this, FireVfx::BossPattern::Enrage, WorldPosition());
+        if (m_Game.m_NpcWorld)
+        {
+            m_Game.m_NpcWorld->RecordWorldEvent("monster_enrage",
+                                                std::string(stats.name) + " 광폭화",
+                                                WorldPosition(),
+                                                this);
+        }
     }
     enraged = shouldEnrage;
     if (forcedReturn)

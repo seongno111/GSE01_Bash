@@ -7,6 +7,10 @@
 
 void Prototype::DrawMonsterIndicators(Renderer& r, Point p, const EnemyActor& enemy)
 {
+    if (enemy.Definition().boss)
+    {
+        return; // Boss tells and aura are part of the single instanced VFX pass.
+    }
     const float z = m_Zoom;
     if (enemy.specialWindup > 0)
     {

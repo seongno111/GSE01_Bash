@@ -155,6 +155,14 @@ void EnemyActor::Update(float dt)
     const bool enraged = enemy.tier == 2 && enemy.health <= enemy.maxHealth * 0.4f;
     if (enemy.tier == 2)
     {
+        if (enraged && !enemy.enraged)
+        {
+            m_Game.m_FireVfx.BossAttack(m_Game,
+                                        enemy,
+                                        FireVfx::BossPattern::Enrage,
+                                        enemy.WorldPosition());
+        }
+        enemy.enraged = enraged;
         enemy.burstCooldown = (std::max)(0.0f, enemy.burstCooldown - dt);
         if (returning)
         {
@@ -165,19 +173,26 @@ void EnemyActor::Update(float dt)
             enemy.burstWindup = (std::max)(0.0f, enemy.burstWindup - dt);
             if (enemy.burstWindup <= 0)
             {
+                m_Game.m_FireVfx.BossAttack(m_Game,
+                                            enemy,
+                                            FireVfx::BossPattern::Volley,
+                                            enemy.WorldPosition());
                 const int count = enraged ? 12 : 8;
                 const double startAngle = std::atan2(dy, dx);
                 for (int i = 0; i < count; ++i)
                 {
                     const double angle = startAngle + i * 6.283185307 / count;
-                    m_Game.m_EnemyProjectiles.Spawn(m_Game,
-                                                    enemy.WorldX(),
-                                                    enemy.WorldY(),
-                                                    std::cos(angle),
-                                                    std::sin(angle),
-                                                    (enraged ? 18.0f : 14.0f) * DamageMultiplier(),
-                                                    8.0f,
-                                                    true);
+                    auto& shot = m_Game.m_EnemyProjectiles.Spawn(m_Game,
+                                                                 enemy.WorldX(),
+                                                                 enemy.WorldY(),
+                                                                 std::cos(angle),
+                                                                 std::sin(angle),
+                                                                 (enraged ? 18.0f : 14.0f)
+                                                                     * DamageMultiplier(),
+                                                                 8.0f,
+                                                                 true);
+                    shot.source = enemy.Id();
+                    shot.bossVfx = true;
                 }
                 enemy.burstCooldown = enraged ? 3.0f : 4.5f;
             }
@@ -196,6 +211,11 @@ void EnemyActor::Update(float dt)
         enemy.attackWindup = (std::max)(0.0f, enemy.attackWindup - dt);
         if (enemy.attackWindup <= 0)
         {
+            m_Game.m_FireVfx.BossAttack(m_Game,
+                                        enemy,
+                                        FireVfx::BossPattern::Melee,
+                                        enemy.WorldPosition(),
+                                        ModelYaw());
             enemy.recovery = 1.15f;
             if (!sanctuary && distance < 1.2 && target
                 && m_Game.ClearShot(WorldX(), WorldY(), target->WorldX(), target->WorldY()))
@@ -296,7 +316,10 @@ void EnemyActor::Draw(Renderer& r)
 void EnemyActor::DrawOverlay(Renderer& r)
 {
     const auto& enemy = *this;
-    const Color text(0.82f, 0.84f, 0.78f);
+    const bool boss = enemy.Definition().boss;
+    const Color bossColor =
+        enemy.kind == MonsterKind::HighDemon ? Color(.86f, .55f, 1) : Color(.96f, .73f, .34f);
+    const Color text = boss ? bossColor : Color(.82f, .84f, .78f);
     const Color panel(0.025f, 0.035f, 0.042f, 0.91f);
 
     if (!enemy.alive)
@@ -312,16 +335,23 @@ void EnemyActor::DrawOverlay(Renderer& r)
     const auto* model = m_Game.ModelAssets().MonsterSpecies(enemy.Definition().modelKey);
     const float height =
         (std::max)(enemy.Definition().visualHeight, model ? model->height * 40 : 0.0f) + 24;
-    const std::string name = "Lv." + std::to_string(scalingLevel) + " " + enemy.Definition().name;
-    r.Text(p.x - r.TextWidth(name, 1.0f) * 0.5f, p.y - height * m_Game.m_Zoom, name, text, 1.0f);
-    r.Rect(p.x - 24 * m_Game.m_Zoom,
+    const std::string name = std::string(boss ? "[보스] Lv." : "Lv.") + std::to_string(scalingLevel)
+                             + " " + enemy.Definition().name;
+    const float nameScale = boss ? 1.05f : 1.0f;
+    const float barWidth = (boss ? 84 : 48) * m_Game.m_Zoom;
+    r.Text(p.x - r.TextWidth(name, nameScale) * .5f,
+           p.y - height * m_Game.m_Zoom,
+           name,
+           text,
+           nameScale);
+    r.Rect(p.x - barWidth * .5f,
            p.y - (height - 17) * m_Game.m_Zoom,
-           48 * m_Game.m_Zoom,
+           barWidth,
            4 * m_Game.m_Zoom,
            panel);
-    r.Rect(p.x - 24 * m_Game.m_Zoom,
+    r.Rect(p.x - barWidth * .5f,
            p.y - (height - 17) * m_Game.m_Zoom,
-           48 * m_Game.m_Zoom * (enemy.health / enemy.maxHealth),
+           barWidth * (enemy.health / enemy.maxHealth),
            4 * m_Game.m_Zoom,
-           Color(0.72f, 0.33f, 0.20f));
+           boss ? bossColor : Color(0.72f, 0.33f, 0.20f));
 }

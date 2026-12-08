@@ -355,6 +355,7 @@ public:
     bool arrow = false;
     // Snapshot at launch so purification cannot recolor an in-flight attack.
     bool corruptedVfx = false;
+    bool bossVfx = false;
     float fireTrailTime = 0;
     ActorId source = InvalidActor;
     float travelSpeed = 4.2f;
