@@ -3,6 +3,7 @@
 #include "Prototype.h"
 #include "Renderer.h"
 #include "GameRules.h"
+#include "NpcWorld.h"
 #include <algorithm>
 #include <cmath>
 
@@ -158,7 +159,8 @@ void FireVfx::AddEffect(WorldPoint position,
                         float height,
                         float duration,
                         int shape,
-                        bool corrupted)
+                        bool corrupted,
+                        const std::array<float, 3>& glow)
 {
     size_t searched = 0;
     while (m_Effects[m_EffectCursor].life > 0 && searched < EffectCapacity)
@@ -173,7 +175,19 @@ void FireVfx::AddEffect(WorldPoint position,
     }
     auto& e = m_Effects[m_EffectCursor];
     m_EffectCursor = (m_EffectCursor + 1) % EffectCapacity;
-    e = {position, yaw, height, radius, halfAngle, duration, duration, shape, corrupted};
+    e = {position, yaw, height, radius, halfAngle, duration, duration, shape, corrupted, glow};
+}
+
+void FireVfx::HeroSkillBurst(const Prototype& game,
+                             WorldPoint position,
+                             float radius,
+                             const std::array<float, 3>& glow)
+{
+    if (Visible(game, position, radius))
+    {
+        AddEffect(position, 0, (std::min)(radius, 6.0f), Pi, .03f, .7f, 2, false, glow);
+        AddEffect(position, 0, .9f, Pi, .9f, .6f, 13, false, glow);
+    }
 }
 
 void FireVfx::Hit(WorldPoint position, float height, float strength, bool corrupted)
@@ -398,7 +412,8 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
                             float phase,
                             float halfAngle,
                             float opacity,
-                            bool corrupted)
+                            bool corrupted,
+                            const std::array<float, 3>& glow = {})
     {
         FireVfxInstance instance;
         instance.center = project(origin, height);
@@ -410,7 +425,8 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
                           (sideX + sideY) * 20 * radius * zoom};
         instance.yAxis = {(forwardX - forwardY) * 40 * radius * zoom,
                           (forwardX + forwardY) * 20 * radius * zoom};
-        instance.color = FireColor(opacity, corrupted);
+        instance.color = glow[0] > 0 ? std::array<float, 4>{glow[0], glow[1], glow[2], opacity}
+                                     : FireColor(opacity, corrupted);
         instance.shape = {float(shape), phase, halfAngle, 3};
         AddInstance(instance, renderer);
     };
@@ -533,6 +549,53 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
         }
     }
 
+    if (game.m_NpcWorld)
+    {
+        for (size_t village = 0; village < Villages.size(); ++village)
+        {
+            const auto* hero = game.m_NpcWorld->VillageHero(village);
+            if (!hero || !hero->HeroTitle() || !hero->vitals.alive || !hero->EnabledInHierarchy())
+            {
+                continue;
+            }
+            const auto origin = hero->WorldPosition();
+            const auto& glow = hero->HeroTitle()->glow;
+            if (Visible(game, origin, 1.2f))
+            {
+                const float cycle = std::fmod(game.Time() * .22f + float(village) * .13f, 1.0f);
+                ground(origin, game.Time() * .32, 1.02f, .022f, 9, cycle, Pi, .29f, false, glow);
+                for (int i = 0; i < 4; ++i)
+                {
+                    const float phase = std::fmod(game.Time() * .52f + i * .25f, 1.0f);
+                    const auto point = Forward(origin, game.Time() * .65 + i * Pi / 2, .70f);
+                    FireVfxInstance ember;
+                    ember.center = project(point, .12f + phase * 1.05f);
+                    ember.xAxis = {3.2f * zoom, 0};
+                    ember.yAxis = {0, 7.0f * zoom};
+                    ember.color = {glow[0], glow[1], glow[2], std::sin(phase * Pi) * .37f};
+                    ember.shape = {0, phase, Pi, float(i + village * 4)};
+                    AddInstance(ember, renderer);
+                }
+            }
+            if (hero->heroCast != VillageHeroSkill::None)
+            {
+                const bool single = hero->heroCast == VillageHeroSkill::Revive
+                                    || hero->heroCast == VillageHeroSkill::Hunt
+                                    || hero->heroCast == VillageHeroSkill::Ambush;
+                const float radius = single ? 1.0f : hero->heroCastRadius;
+                if (Visible(game, hero->heroCastCenter, radius))
+                {
+                    const float phase =
+                        std::clamp(float((game.m_NpcWorld->Time() - hero->heroCastStart)
+                                         / (hero->heroCastEnd - hero->heroCastStart)),
+                                   0.0f,
+                                   1.0f);
+                    ground(hero->heroCastCenter, 0, radius, .03f, 11, phase, Pi, .30f, false, glow);
+                }
+            }
+        }
+    }
+
     for (const auto& shot : game.m_EnemyProjectiles)
     {
         if (!shot.bossVfx || !shot.alive || !shot.EnabledInHierarchy())
@@ -596,7 +659,10 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
             instance.center = project(e.position, e.height);
             instance.xAxis = {radius * 40 * zoom, 0};
             instance.yAxis = {0, radius * 80 * zoom};
-            instance.color = FireColor((1 - phase) * .85f, e.corrupted);
+            const float opacity = (1 - phase) * .85f;
+            instance.color = e.glow[0] > 0
+                                 ? std::array<float, 4>{e.glow[0], e.glow[1], e.glow[2], opacity}
+                                 : FireColor(opacity, e.corrupted);
             instance.shape = {13, phase, Pi, 5};
             AddInstance(instance, renderer);
         }
@@ -627,7 +693,8 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
                    phase,
                    e.halfAngle,
                    (1 - phase) * .8f,
-                   e.corrupted);
+                   e.corrupted,
+                   e.glow);
         }
     }
 

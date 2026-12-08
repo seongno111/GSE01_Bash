@@ -194,8 +194,9 @@ void NpcWorld::UpdateSociety()
             }
             away += npc->mission.type != VillageMission::None;
             if (npc->mission.type == VillageMission::None && npc->mode == NpcMode::Daily
-                && !npc->vitals.frenzy && npc->vitals.health > npc->vitals.maxHealth * .7f
-                && npc->vitals.fatigue < .65f && VillageAt(npc->WorldPosition()) == int(village)
+                && !npc->HeroTitle() && !npc->vitals.frenzy
+                && npc->vitals.health > npc->vitals.maxHealth * .7f && npc->vitals.fatigue < .65f
+                && VillageAt(npc->WorldPosition()) == int(village)
                 && !(npc->execution.playerRequest && npc->execution.phase != NpcPhase::Complete))
             {
                 eligible.push_back(npc);

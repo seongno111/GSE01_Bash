@@ -651,10 +651,12 @@ bool NpcWorld::Apply(NpcActor& npc)
     case NpcAction::Train:
     {
         const auto scale = LevelScaling::ForLevel(npc.scalingLevel);
-        v.strength = (std::min)(NpcRules::TrainingStrengthCap * scale.damage,
-                                v.strength + .6f * scale.damage);
-        v.maxHealth = (std::min)(NpcRules::TrainingHealthCap * scale.health,
-                                 v.maxHealth + .5f * scale.health);
+        const auto* hero = npc.HeroTitle();
+        const float strength = scale.damage * (hero ? hero->strength : 1);
+        const float health = scale.health * (hero ? hero->health : 1);
+        v.strength =
+            (std::min)(NpcRules::TrainingStrengthCap * strength, v.strength + .6f * strength);
+        v.maxHealth = (std::min)(NpcRules::TrainingHealthCap * health, v.maxHealth + .5f * health);
         v.fatigue = (std::min)(1.0f, v.fatigue + 0.12f);
         npc.lastResult = "훈련으로 무력과 최대 체력이 자랐다";
         break;
@@ -762,6 +764,7 @@ void NpcWorld::Damage(NpcEntity attacker, NpcEntity target, float amount, bool r
         const bool defending = victim->execution.action == NpcAction::Guard
                                && victim->execution.phase == NpcPhase::Perform;
         amount *= defending ? 0.5f : 1.0f;
+        amount *= victim->heroWardUntil > m_Time ? .55f : 1.0f;
         amount *= 100.0f / (100.0f + victim->vitals.armor * 5.0f);
         const bool unlawful = Crime(attacker, target);
         if (source && source->profile.village != victim->profile.village && (unlawful || robbery))
@@ -799,7 +802,7 @@ void NpcWorld::Damage(NpcEntity attacker, NpcEntity target, float amount, bool r
                 m_Game.Player().gold += victim->vitals.gold;
                 victim->vitals.gold = 0;
             }
-            Event(victim->profile.name + " 사망. 일반 주민은 귀환자가 아니므로 부활하지 않는다.");
+            Event(victim->profile.name + " 사망.");
             const auto* killer = Resolve(attacker);
             RecordWorldEvent(killer && unlawful ? "murder"
                              : killer           ? "kill"
@@ -808,6 +811,17 @@ void NpcWorld::Damage(NpcEntity attacker, NpcEntity target, float amount, bool r
                              victim->WorldPosition(),
                              killer,
                              victim);
+            if (victim->heroVillage >= 0)
+            {
+                const size_t village = size_t(victim->heroVillage);
+                victim->heroCast = VillageHeroSkill::None;
+                victim->heroJourney = -1;
+                victim->heroJourneyTarget = NoNpcEntity;
+                victim->heroReturning = false;
+                victim->heroWardUntil = 0;
+                victim->SetHeroTitle(-1);
+                SucceedVillageHero(village, victim);
+            }
         }
     }
     else if (target == PlayerEntity)
@@ -862,8 +876,10 @@ void NpcWorld::Damage(NpcEntity attacker, NpcEntity target, float amount, bool r
                 }
                 ++source->vitals.goods;
                 const auto scale = LevelScaling::ForLevel(source->scalingLevel);
-                source->vitals.strength = (std::min)(NpcRules::TrainingStrengthCap * scale.damage,
-                                                     source->vitals.strength + .3f * scale.damage);
+                const auto* hero = source->HeroTitle();
+                const float strength = scale.damage * (hero ? hero->strength : 1);
+                source->vitals.strength = (std::min)(NpcRules::TrainingStrengthCap * strength,
+                                                     source->vitals.strength + .3f * strength);
                 Event(source->profile.name + "가 토벌 전리품을 얻었다");
             }
         }

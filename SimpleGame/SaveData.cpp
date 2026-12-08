@@ -129,6 +129,29 @@ namespace Saves
                         "Invalid NPC action history");
             }
         }
+        require(state.villageHeroes.empty() || state.villageHeroes.size() == Villages.size(),
+                "Invalid village hero seat count");
+        for (size_t village = 0; village < state.villageHeroes.size(); ++village)
+        {
+            const auto& hero = state.villageHeroes[village];
+            require(!hero.previousHolder
+                        || (hero.previousHolder >= 101
+                            && hero.previousHolder - 101 < state.npcs.size()
+                            && hero.previousHolder != hero.holder),
+                    "Invalid previous village hero");
+            require(std::isfinite(hero.skillReadyAt) && hero.skillReadyAt >= 0
+                        && std::isfinite(hero.reviveReadyAt) && hero.reviveReadyAt >= 0,
+                    "Invalid village hero cooldown");
+            if (hero.holder)
+            {
+                require(hero.generations > 0 && hero.holder >= 101
+                            && hero.holder - 101 < state.npcs.size(),
+                        "Invalid village hero holder");
+                const auto& npc = state.npcs[size_t(hero.holder - 101)];
+                require(npc.profile.village == village && npc.vitals.alive && npc.enabled,
+                        "Village hero must be a living resident");
+            }
+        }
         for (const auto& society : state.world.Societies)
         {
             knowledge(society.known);

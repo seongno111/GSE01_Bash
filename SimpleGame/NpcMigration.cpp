@@ -105,7 +105,7 @@ void NpcWorld::UpdateMigrationChoices()
         for (auto id : m_Actors)
         {
             auto* npc = static_cast<NpcActor*>(m_Game.Scene().Find(id));
-            if (!npc || !npc->vitals.alive || npc->profile.village != origin
+            if (!npc || !npc->vitals.alive || npc->profile.village != origin || npc->HeroTitle()
                 || npc->mission.type != VillageMission::None || npc->mode != NpcMode::Daily
                 || npc->vitals.frenzy || m_Time < npc->nextMigration
                 || npc->vitals.health < npc->vitals.maxHealth * .65f || npc->vitals.fatigue > .6f

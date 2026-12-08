@@ -122,6 +122,24 @@ bool NpcActor::DrawNpcModel(Renderer& renderer)
     {
         clip = attacking ? "MON_03_Attack" : MovementClip("MON_03", running);
     }
+    else if (heroCast != VillageHeroSkill::None)
+    {
+        const auto castAction =
+            heroCast == VillageHeroSkill::Hunt || heroCast == VillageHeroSkill::Ambush
+                ? NpcAction::Attack
+            : heroCast == VillageHeroSkill::Ward ? NpcAction::Guard
+                                                 : NpcAction::Bless;
+        if (const auto* cast = m_Game.ModelAssets().NpcAction(static_cast<int>(castAction)))
+        {
+            const auto roleClip = cast->performByRole.find(static_cast<int>(profile.role));
+            clip = roleClip == cast->performByRole.end() ? cast->perform : roleClip->second;
+            equipmentAction = cast->overridesHand ? static_cast<int>(castAction) : -1;
+            progress =
+                std::clamp(float((m_World.Time() - heroCastStart) / (heroCastEnd - heroCastStart)),
+                           0.0f,
+                           1.0f);
+        }
+    }
     else if (action)
     {
         if (performing || attacking)

@@ -160,6 +160,48 @@ namespace NpcRules
     inline constexpr float PriestHealFraction = .22f;
 } // namespace NpcRules
 
+enum class VillageHeroSkill
+{
+    None,
+    Revive,
+    Heal,
+    Purify,
+    Ward,
+    Supplies,
+    Hunt,
+    Ambush
+};
+
+const char* HeroSkillName(VillageHeroSkill skill);
+
+struct VillageHeroDefinition
+{
+    const char* title;
+    const char* skills;
+    float health;
+    float strength;
+    float armor;
+    std::array<float, 3> glow;
+};
+
+// Ordered by Villages. The title is independent of the holder's ordinary occupation.
+inline constexpr std::array<VillageHeroDefinition, 6> VillageHeroCatalog = {
+    {{"잿불의 대사제", "재의 부활 · 자비의 원", 2.8f, 1.9f, 2.0f, {4.2f, 2.25f, .45f}},
+     {"새벽의 정화자", "새벽 정화", 2.6f, 2.0f, 2.0f, {2.7f, 4.0f, 1.3f}},
+     {"철벽의 수호장", "철벽 결계", 3.0f, 2.1f, 2.3f, {1.05f, 2.45f, 4.5f}},
+     {"황금 인장의 대상인", "황금 구호대", 2.5f, 2.0f, 2.0f, {4.3f, 2.7f, .2f}},
+    {"잿길의 파수꾼", "잿길의 일격", 2.5f, 2.25f, 1.9f, {.65f, 3.8f, 3.1f}},
+     {"검은 이빨의 우두머리", "검은 이빨 매복", 2.6f, 2.3f, 2.0f, {3.9f, .35f, 2.3f}}}};
+
+struct VillageHeroProgress
+{
+    NpcEntity holder = NoNpcEntity;
+    NpcEntity previousHolder = NoNpcEntity;
+    unsigned generations = 0;
+    double skillReadyAt = 0;
+    double reviveReadyAt = 0;
+};
+
 enum class VillageMission
 {
     None,
@@ -252,6 +294,12 @@ public:
     NpcActor(Prototype& game, NpcWorld& world, NpcProfile profile, WorldPoint home);
     void ApplyLevelScaling(int playerLevel);
     bool RefreshBirthStats();
+    void SetHeroTitle(int village);
+
+    const VillageHeroDefinition* HeroTitle() const
+    {
+        return heroVillage >= 0 ? &VillageHeroCatalog[size_t(heroVillage)] : nullptr;
+    }
     bool DrawNpcModel(Renderer& renderer);
     void Update(float dt) override;
     void Draw(Renderer& renderer) override;
@@ -271,6 +319,20 @@ public:
     NpcVitals vitals;
     NpcBirthStats birth{};
     int scalingLevel = 1;
+    int heroVillage = -1;
+    double heroWardUntil = 0;
+    double nextHeroCheck = 0;
+    VillageHeroSkill heroCast = VillageHeroSkill::None;
+    NpcEntity heroTarget = NoNpcEntity;
+    WorldPoint heroCastCenter{};
+    float heroCastRadius = 0;
+    double heroCastStart = 0;
+    double heroCastEnd = 0;
+    int heroJourney = -1;
+    NpcEntity heroJourneyTarget = NoNpcEntity;
+    double heroJourneyDeadline = 0;
+    double heroNextRouteRetry = 0;
+    bool heroReturning = false;
     double nextPriestHealCheck = 0;
     NpcMission mission;
     double nextMigration = 45;

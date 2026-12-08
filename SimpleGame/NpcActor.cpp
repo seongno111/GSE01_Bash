@@ -50,21 +50,50 @@ bool NpcActor::RefreshBirthStats()
         return false;
     }
     const auto scale = LevelScaling::ForLevel(scalingLevel);
+    const auto* hero = HeroTitle();
     const float ratio =
         vitals.maxHealth > 0 ? std::clamp(vitals.health / vitals.maxHealth, 0.0f, 1.0f) : 0;
     // Only replace the birth contribution. Training, spent resources and injury remain meaningful.
     vitals.maxHealth =
-        (std::max)(1.0f, vitals.maxHealth + (next.health - birth.health) * scale.health);
+        (std::max)(1.0f,
+                   vitals.maxHealth
+                       + (next.health - birth.health) * scale.health * (hero ? hero->health : 1));
     vitals.health = vitals.maxHealth * ratio;
-    vitals.strength =
-        (std::max)(1.0f, vitals.strength + (next.strength - birth.strength) * scale.damage);
-    vitals.armor = (std::max)(0.0f, vitals.armor + (next.armor - birth.armor) * scale.armor);
+    vitals.strength = (std::max)(1.0f,
+                                 vitals.strength
+                                     + (next.strength - birth.strength) * scale.damage
+                                           * (hero ? hero->strength : 1));
+    vitals.armor =
+        (std::max)(0.0f,
+                   vitals.armor
+                       + (next.armor - birth.armor) * scale.armor * (hero ? hero->armor : 1));
     vitals.holyPower =
         std::clamp(vitals.holyPower + next.holyPower - birth.holyPower, 0.0f, 100.0f);
     vitals.wisdom = std::clamp(vitals.wisdom + next.wisdom - birth.wisdom, 0.0f, 100.0f);
     vitals.moveSpeed = (std::max)(.5f, vitals.moveSpeed + next.speed - birth.speed);
     birth = next;
     return true;
+}
+
+void NpcActor::SetHeroTitle(int village)
+{
+    if (heroVillage == village)
+    {
+        return;
+    }
+    if (const auto* previous = HeroTitle())
+    {
+        LevelScaling::RescaleHealth(vitals.health, vitals.maxHealth, 1 / previous->health);
+        vitals.strength /= previous->strength;
+        vitals.armor /= previous->armor;
+    }
+    heroVillage = village;
+    if (const auto* hero = HeroTitle())
+    {
+        LevelScaling::RescaleHealth(vitals.health, vitals.maxHealth, hero->health);
+        vitals.strength *= hero->strength;
+        vitals.armor *= hero->armor;
+    }
 }
 
 void NpcActor::ApplyLevelScaling(int playerLevel)
@@ -183,25 +212,31 @@ void NpcActor::DrawOverlay(Renderer& r)
 {
     const Point p = m_Game.Project(WorldX(), WorldY());
     const float z = m_Game.Zoom();
-    const Color color = vitals.frenzy ? GameRules::Violet : GameRules::Paper;
+    const auto* hero = HeroTitle();
+    const Color color = hero            ? GameRules::Gold
+                        : vitals.frenzy ? GameRules::Violet
+                                        : GameRules::Paper;
     const float height = vitals.corruption >= GameRules::MutationThreshold ? 78.0f : 72.0f;
-    const std::string title =
-        "Lv." + std::to_string(scalingLevel) + " " + profile.name
-        + (!vitals.alive ? " · 사망"
-                         : " · "
-                               + std::string(mission.type != VillageMission::None
-                                                 ? VillageMissionName(mission.type)
-                                                 : NpcActivityName(profile.role, execution.action))
-                               + " / " + NpcPhaseName(execution.phase));
+    const std::string rank = hero ? std::string("[영웅] ") + hero->title + " · " : "";
+    const std::string activity =
+        heroCast != VillageHeroSkill::None ? HeroSkillName(heroCast)
+        : heroJourney >= 0 ? (heroReturning ? "귀환" : "영웅 원정")
+                           : std::string(mission.type != VillageMission::None
+                                             ? VillageMissionName(mission.type)
+                                             : NpcActivityName(profile.role, execution.action))
+                                 + " / " + NpcPhaseName(execution.phase);
+    const std::string title = rank + "Lv." + std::to_string(scalingLevel) + " " + profile.name
+                              + (!vitals.alive ? " · 사망" : " · " + activity);
     r.Text(p.x - r.TextWidth(title, 0.85f) * 0.5f, p.y - (height + 21) * z, title, color, 0.85f);
     if (vitals.alive)
     {
-        r.Rect(p.x - 20 * z, p.y - (height + 6) * z, 40 * z, 3 * z, GameRules::Ink);
-        r.Rect(p.x - 20 * z,
+        const float width = (hero ? 65 : 40) * z;
+        r.Rect(p.x - width * .5f, p.y - (height + 6) * z, width, 3 * z, GameRules::Ink);
+        r.Rect(p.x - width * .5f,
                p.y - (height + 6) * z,
-               40 * z * vitals.health / vitals.maxHealth,
+               width * vitals.health / vitals.maxHealth,
                3 * z,
-               Color(0.35f, 0.65f, 0.42f));
+               hero ? GameRules::Gold : Color(0.35f, 0.65f, 0.42f));
     }
 }
 

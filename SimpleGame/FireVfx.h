@@ -49,6 +49,10 @@ public:
                         double dy,
                         bool corrupted,
                         bool impact = false);
+    void HeroSkillBurst(const Prototype& game,
+                        WorldPoint position,
+                        float radius,
+                        const std::array<float, 3>& glow);
     void Update(float dt);
     void WeaponContact(HeroSkillKind kind,
                        WorldPoint origin,
@@ -89,6 +93,7 @@ private:
         float duration = 0;
         int shape = 2;
         bool corrupted = false;
+        std::array<float, 3> glow{};
     };
 
     float Random();
@@ -108,7 +113,8 @@ private:
                    float height,
                    float duration,
                    int shape,
-                   bool corrupted);
+                   bool corrupted,
+                   const std::array<float, 3>& glow = {});
     void AddInstance(const FireVfxInstance& instance, const Renderer& renderer);
 
     std::array<Particle, ParticleCapacity> m_Particles{};

@@ -227,6 +227,7 @@ NpcWorld::NpcWorld(Prototype& game, std::uint64_t seed)
     game.m_Help = false;
     RebuildNpcSpatialIndex();
     InitializeSociety();
+    RefreshVillageHeroes();
     InitializeOutposts();
     std::cout << "[WorldScale] villages=" << Villages.size()
               << " populationPerVillage=" << VillageInitialPopulation
@@ -413,6 +414,7 @@ void NpcWorld::Update(float dt)
             m_NextWorldSimulation = m_Time + 1;
             UpdateOutposts();
             UpdateSociety();
+            RefreshVillageHeroes();
             if (m_Time >= m_NextMigrationReview)
             {
                 m_NextMigrationReview = m_Time + 10;
@@ -549,6 +551,10 @@ void NpcWorld::UpdateActor(NpcActor& npc, float dt)
     if (oldMode != npc.mode)
     {
         npc.nextDecision = (std::min)(npc.nextDecision, m_Time);
+    }
+    if (UpdateVillageHero(npc, dt))
+    {
+        return;
     }
     TryPriestHealing(npc);
     const bool healing = npc.profile.role == NpcRole::Priest

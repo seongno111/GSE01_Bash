@@ -53,7 +53,7 @@ void NpcWorld::RecordWorldEvent(const std::string& type,
         {
             ++m_Conduct[actor->Id()].violence;
         }
-        if (type == "heal" || type == "blessing" || type == "hunt")
+        if (type == "heal" || type == "blessing" || type == "hunt" || type == "hero_revive")
         {
             ++m_Conduct[actor->Id()].care;
         }
@@ -259,6 +259,10 @@ struct NpcWorld::MonitorSnapshot
         NpcVitals vitals;
         NpcBirthStats birth{};
         int level = 1;
+        int heroVillage = -1;
+        int heroJourney = -1;
+        VillageHeroSkill heroCast = VillageHeroSkill::None;
+        unsigned heroGeneration = 0;
         double priestHealReadyAt = 0;
         NpcMission mission;
         NpcExecution execution;
@@ -406,6 +410,13 @@ std::shared_ptr<NpcWorld::MonitorSnapshot> NpcWorld::CaptureMonitorSnapshot()
         record.vitals = npc->vitals;
         record.birth = npc->birth;
         record.level = npc->scalingLevel;
+        record.heroVillage = npc->heroVillage;
+        record.heroJourney = npc->heroJourney;
+        record.heroCast = npc->heroCast;
+        if (npc->HeroTitle())
+        {
+            record.heroGeneration = m_Heroes[size_t(npc->heroVillage)].generations;
+        }
         record.priestHealReadyAt = npc->cooldown[size_t(NpcAction::Bless)];
         record.mission = npc->mission;
         record.execution = npc->execution;
@@ -695,6 +706,18 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
         }
         const auto& mission = npc->mission;
         const auto& birth = npc->birth;
+        std::string hero = "null";
+        if (npc->heroVillage >= 0)
+        {
+            const auto& title = VillageHeroCatalog[size_t(npc->heroVillage)];
+            hero = O({{"title", S(title.title)},
+                      {"skills", S(title.skills)},
+                      {"generation", N(double(npc->heroGeneration))},
+                      {"journeyVillageId", npc->heroJourney >= 0
+                          ? S(Villages[size_t(npc->heroJourney)].id) : "null"},
+                      {"casting", npc->heroCast == VillageHeroSkill::None
+                          ? "null" : S(HeroSkillName(npc->heroCast))}});
+        }
         npcs.push_back(
             O({{"id", S(std::to_string(npc->entity))},
                {"name", S(npc->profile.name)},
@@ -729,6 +752,7 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                {"mode", S(NpcModeName(npc->mode))},
                {"health", N(v.health)},
                {"level", N(npc->level)},
+               {"hero", hero},
                {"maxHealth", N(v.maxHealth)},
                {"gold", N(v.gold)},
                {"corruption", N(v.corruption)},

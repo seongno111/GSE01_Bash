@@ -31,6 +31,11 @@ public:
         return m_Actors;
     }
 
+    const NpcActor* VillageHero(size_t village) const
+    {
+        return Npc(m_Heroes.at(village).holder);
+    }
+
     bool PKEnabled() const
     {
         return m_PK;
@@ -135,6 +140,13 @@ private:
     bool Hostile(const NpcActor& npc, NpcEntity entity) const;
     bool HealingAlly(const NpcActor& npc, NpcEntity entity) const;
     bool TryPriestHealing(NpcActor& npc);
+    void RefreshVillageHeroes();
+    void SucceedVillageHero(size_t village, const NpcActor* predecessor = nullptr);
+    void ResetHeroAction(NpcActor& npc);
+    bool UpdateVillageHero(NpcActor& npc, float dt);
+    bool ResolveHeroSkill(NpcActor& npc);
+    bool HeroFriendlyVillage(size_t home, size_t other) const;
+    bool CanReviveWithHero(const NpcActor& hero, const NpcActor& patient) const;
     void Sense(NpcActor& npc);
     void Decide(NpcActor& npc);
     void BuildCandidates(NpcActor& npc);
@@ -248,6 +260,7 @@ private:
     };
 
     std::array<VillageSociety, Villages.size()> m_Societies{};
+    std::array<VillageHeroProgress, Villages.size()> m_Heroes{};
     std::array<ActorId, Villages.size()> m_VillageRoots{};
     std::vector<EnemyOutpost> m_Outposts;
     double m_NextWorldSimulation = 0;

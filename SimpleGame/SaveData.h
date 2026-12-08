@@ -474,6 +474,7 @@ namespace Saves
         NpcWorld::SavedProgress world;
         // Optional extension in the v1 envelope; older saves have an empty journal.
         std::vector<Quests::Progress> villageQuests;
+        std::vector<VillageHeroProgress> villageHeroes;
         NLOHMANN_DEFINE_TYPE_INTRUSIVE(Snapshot,
                                        seed,
                                        time,

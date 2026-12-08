@@ -8,6 +8,7 @@ let data = null;
 let selected = null;
 let paused = false;
 const eventNames = { murder: '살인', kill: '인간 격퇴', death: '사망', rumor: '소문 전달', hunt: '토벌', raid: '약탈', heal: '치료', blessing: '축복', trade: '거래', frenzy: '광폭화' };
+Object.assign(eventNames, { hero_succession: '영웅 계승', hero_journey: '영웅 원정', hero_skill: '영웅 스킬', hero_revive: '부활' });
 Object.assign(eventNames, { monster_ability: '몬스터 특수 행동', monster_heal: '오염 봉합', monster_enrage: '몬스터 광폭화', expedition: '원정 출발', expedition_arrival: '원정 도착', expedition_return: '원정 귀환', expedition_failed: '원정 중단', village_rumor: '마을 소문 교환', outpost: '적 거점 형성', outpost_spawn: '거점 증원', outpost_expansion: '행동 반경 확대', monster_wave: '집단 습격', wave_retreat: '습격 철수', pigeon_departure: '전서구 발송', pigeon_arrival: '전서구 도착', pigeon_rumor: '전서구 소식', migration_departure: '이사 출발', migration_arrival: '이사 완료', migration_failed: '이사 보류' });
 
 function structuredEvents() {
@@ -78,7 +79,7 @@ function renderResidents() {
     const rows = filteredNpcs();
     $('npcs').innerHTML = rows.map(npc => `<tr class="${selected === npc.id ? 'selected' : ''}">
         <td><button class="name-button" data-id="${escape(npc.id)}">${escape(npc.name)}</button><small>Lv.${number(npc.level ?? 1)} · #${escape(npc.id)} · ${npc.alive ? '생존' : '사망'}</small></td>
-        <td>${escape(npc.role)}<small>${escape(npc.goal)} · ${escape(npc.alignment?.label || '성향 미수신')}</small></td>
+        <td>${escape(npc.hero?.title || npc.role)}<small>${escape(npc.goal)} · ${escape(npc.alignment?.label || '성향 미수신')}</small></td>
         <td>${escape(villageName(npc.currentVillageId))}<small>${position(npc.position)}</small></td>
         <td>${number(npc.health)} / ${number(npc.maxHealth)}<progress max="${Math.max(1, npc.maxHealth || 1)}" value="${Math.max(0, npc.health || 0)}" aria-label="체력"></progress></td>
         <td>${escape(npc.mode)} · ${escape(npc.action)}<small>${escape(npc.phase)}${npc.mission?.active ? ` · ${escape(npc.mission.name)} (${escape(npc.mission.stage)})` : ''}${npc.distant ? ' · 원거리 관측' : ''}</small></td>
@@ -99,6 +100,11 @@ function renderDetail() {
     const candidates = [...npc.candidates].sort((a, b) => b.probability - a.probability);
     $('detail').innerHTML = `<h2>${escape(npc.name)} · ${escape(npc.weapon)}</h2>${stats([
         ['레벨', number(npc.level ?? 1)],
+        ...(npc.hero ? [
+            ['영웅 칭호', `${npc.hero.title} · ${number(npc.hero.generation)}대`],
+            ['전용 스킬', npc.hero.skills],
+            ['영웅 임무', npc.hero.casting || (npc.hero.journeyVillageId ? villageName(npc.hero.journeyVillageId) : '—')],
+        ] : []),
         ['소속 마을', npc.homeVillageId ? villageName(npc.homeVillageId) : '소속 없음'],
         ['성향 / 점수', npc.alignment ? `${npc.alignment.label} / ${number(npc.alignment.score, 1)}` : '이전 데이터'],
         ['돌봄·토벌 / 불법 폭력', npc.alignment ? `${npc.alignment.careEvents} / ${npc.alignment.violentEvents}` : '—'],

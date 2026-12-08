@@ -3,6 +3,12 @@
 #include "Dependencies/nlohmann/json.hpp"
 
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(WorldPoint, x, y)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(VillageHeroProgress,
+                                   holder,
+                                   previousHolder,
+                                   generations,
+                                   skillReadyAt,
+                                   reviveReadyAt)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(NpcProfile,
                                    id,
                                    village,
