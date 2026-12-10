@@ -366,11 +366,6 @@ void NpcWorld::Execute(NpcActor& npc, float dt)
             }
             return;
         }
-        if (run.tactical && run.action == NpcAction::Flee)
-        {
-            Finish(npc, true, "대피 지점 도착");
-            return;
-        }
         m_Game.CancelRoute(npc.Id());
         run.phase = NpcPhase::Perform;
         const double duration = attack          ? weapon.windup

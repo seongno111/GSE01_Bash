@@ -146,19 +146,23 @@ private:
     {
         const NpcMemory* closest = nullptr;
         const NpcMemory* objective = nullptr;
+        const NpcMemory* villageThreat = nullptr;
         unsigned count = 0;
         bool boss = false;
     };
 
     ThreatAssessment AssessThreats(const NpcActor& npc) const;
+    bool HeroVillageThreat(const NpcActor& npc, WorldPoint position) const;
     bool NeedsRetreat(const NpcActor& npc, const ThreatAssessment& threat) const;
     void RequestCombatSupport(NpcActor& npc, const ThreatAssessment& threat);
+    void CallForSupport(NpcActor& npc, NpcEntity enemy, unsigned threats, bool atHome);
+    bool UpdateVillageRetreat(NpcActor& npc, const ThreatAssessment& threat, float dt);
     bool RespondToThreat(NpcActor& npc, const ThreatAssessment& threat, float dt);
-    WorldPoint RetreatPoint(const NpcActor& npc, WorldPoint enemy) const;
+    WorldPoint VillageRetreatPoint(const NpcActor& npc, bool repath) const;
     void RefreshVillageHeroes();
     void SucceedVillageHero(size_t village, const NpcActor* predecessor = nullptr);
     void ResetNpcAction(NpcActor& npc);
-    bool UpdateVillageHero(NpcActor& npc, float dt);
+    bool UpdateVillageHero(NpcActor& npc, float dt, NpcEntity priorityThreat);
     bool ResolveHeroSkill(NpcActor& npc);
     bool HeroFriendlyVillage(size_t home, size_t other) const;
     bool CanReviveWithHero(const NpcActor& hero, const NpcActor& patient) const;
@@ -213,8 +217,11 @@ private:
     EnemyActor* EnsureOutpostBoss(size_t index);
     void RestoreOutpostBosses();
     int OutpostPopulation(size_t index) const;
+    bool CanMusterBossHunt(const NpcActor& npc) const;
     bool CanJoinBossHunt(const NpcActor& npc) const;
-    std::vector<NpcActor*> BossHuntVolunteers(size_t village, int maximum, int reserved);
+    std::vector<NpcActor*>
+    BossHuntVolunteers(size_t village, int maximum, int reserved, bool includeRecovering = false);
+    bool UpdateBossHuntMuster(NpcActor& npc, float dt);
     void AssignBossHunt(NpcActor& npc, size_t target, int survivorLimit, double deadline);
     bool DispatchBossHunt(size_t village, int residents);
     void UpdateBossHuntSupport(size_t target, const NpcActor& expedition, int activeMembers);
@@ -240,8 +247,12 @@ private:
     {
         float alignment = 0;
         bool threatened = false;
+        bool underAttack = false;
         double nextDispatch = 0;
         unsigned dispatches = 0;
+        double nextBossHunt = 0;
+        unsigned bossHunts = 0;
+        std::string bossHuntStatus;
         double nextPost = 3;
         unsigned postsSent = 0;
         unsigned postsReceived = 0;
@@ -251,19 +262,21 @@ private:
         std::array<float, Villages.size()> relations{};
         std::array<float, Villages.size()> incidents{};
 
-        NLOHMANN_DEFINE_TYPE_INTRUSIVE(VillageSociety,
-                                       alignment,
-                                       threatened,
-                                       nextDispatch,
-                                       dispatches,
-                                       nextPost,
-                                       postsSent,
-                                       postsReceived,
-                                       immigrants,
-                                       emigrants,
-                                       known,
-                                       relations,
-                                       incidents)
+        NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(VillageSociety,
+                                                    alignment,
+                                                    threatened,
+                                                    nextDispatch,
+                                                    dispatches,
+                                                    nextBossHunt,
+                                                    bossHunts,
+                                                    nextPost,
+                                                    postsSent,
+                                                    postsReceived,
+                                                    immigrants,
+                                                    emigrants,
+                                                    known,
+                                                    relations,
+                                                    incidents)
     };
 
     struct EnemyOutpost

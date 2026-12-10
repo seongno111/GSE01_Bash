@@ -107,9 +107,9 @@ void NpcWorld::UpdateMigrationChoices()
             auto* npc = static_cast<NpcActor*>(m_Game.Scene().Find(id));
             if (!npc || !npc->vitals.alive || npc->profile.village != origin || npc->HeroTitle()
                 || npc->mission.type != VillageMission::None || npc->mode != NpcMode::Daily
-                || npc->vitals.frenzy || m_Time < npc->nextMigration
-                || npc->vitals.health < npc->vitals.maxHealth * .65f || npc->vitals.fatigue > .6f
-                || VillageAt(npc->WorldPosition()) != int(origin)
+                || npc->bossHuntMusterUntil > m_Time || npc->vitals.frenzy
+                || m_Time < npc->nextMigration || npc->vitals.health < npc->vitals.maxHealth * .65f
+                || npc->vitals.fatigue > .6f || VillageAt(npc->WorldPosition()) != int(origin)
                 || (npc->execution.playerRequest && npc->execution.phase != NpcPhase::Complete))
             {
                 continue;

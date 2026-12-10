@@ -381,6 +381,7 @@ public:
     double nextSense = 0;
     NpcSupportCall supportCall;
     double nextSupportCall = 0;
+    double bossHuntMusterUntil = 0;
     double nextDecision = 0;
     double calmSince = 0;
     double lastHurt = -100;

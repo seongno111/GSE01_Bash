@@ -10,6 +10,7 @@ let paused = false;
 const eventNames = { murder: '살인', kill: '인간 격퇴', death: '사망', rumor: '소문 전달', hunt: '토벌', raid: '약탈', heal: '치료', blessing: '축복', trade: '거래', frenzy: '광폭화' };
 Object.assign(eventNames, { hero_succession: '영웅 계승', hero_journey: '영웅 원정', hero_skill: '영웅 스킬', hero_revive: '부활' });
 eventNames.support_call = '전투 지원 요청';
+eventNames.retreat_support = '마을 복귀 지원 요청';
 Object.assign(eventNames, {
     boss_hunt_departure: '보스 토벌 원정 출발',
     boss_hunt_hero_joined: '원정대 영웅 합류',
@@ -234,6 +235,7 @@ function renderSnapshot(value) {
         ['마을 금고 / 주민 금화', `${number(v.treasury)} / ${number(v.residentGold)}`],
         ['시장 식량 / 약품 / 전리품', `${v.food} / ${v.medicine} / ${v.goods}`],
         ['원정 파견 횟수', number(v.expeditions)],
+        ...(v.bossHuntStatus ? [['보스 토벌', `${v.bossHuntStatus} · ${number(v.bossHunts)}회 출정`]] : []),
         ['전서구 발송 / 수신', `${number(v.postsSent)} / ${number(v.postsReceived)}`],
         ['이사 완료 전입 / 전출', `${number(v.immigrants)} / ${number(v.emigrants)}`],
         ['이사 중 전입 / 전출', `${number(v.migratingIn)} / ${number(v.migratingOut)}`],

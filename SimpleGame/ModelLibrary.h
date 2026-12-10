@@ -4,6 +4,7 @@
 #include <map>
 
 struct HeroWeapon;
+enum class MonsterKind;
 
 namespace Terrain
 {
@@ -167,7 +168,10 @@ namespace Models
 
         bool LoadPackage(const std::filesystem::path& path);
         void LoadVillageBuildings(const std::filesystem::path& path);
-        void LoadMonsterSpecies(const std::filesystem::path& path);
+        void LoadMonsterSpecies(const std::filesystem::path& path,
+                                const char* catalogFile,
+                                MonsterKind first,
+                                MonsterKind last);
         void LoadWorldChunks(const std::filesystem::path& path);
         ModelInstance Assemble(const Appearance& appearance, int action = -1) const;
         std::shared_ptr<Asset> ReadCached(const std::filesystem::path& path);

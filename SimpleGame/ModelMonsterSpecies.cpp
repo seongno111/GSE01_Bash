@@ -43,9 +43,12 @@ namespace Models
         }
     } // namespace
 
-    void ModelLibrary::LoadMonsterSpecies(const std::filesystem::path& path)
+    void ModelLibrary::LoadMonsterSpecies(const std::filesystem::path& path,
+                                          const char* catalogFile,
+                                          MonsterKind first,
+                                          MonsterKind last)
     {
-        const auto catalog = ReadCatalog(path / "monster_catalog.json");
+        const auto catalog = ReadCatalog(path / catalogFile);
         const auto validation = ReadCatalog(path / "validation.json");
         Require(catalog.at("schema_version") == 1 && catalog.at("units") == "meter"
                     && catalog.at("up_gltf") == "Y" && catalog.at("front_gltf") == "+Z",
@@ -61,9 +64,8 @@ namespace Models
         for (const auto& entry : catalog.at("monsters"))
         {
             const int kind = entry.at("monster_kind");
-            Require(kind >= static_cast<int>(MonsterKind::AshWolf)
-                        && kind < static_cast<int>(MonsterKind::Count),
-                    "Unknown monster species kind");
+            Require(kind >= static_cast<int>(first) && kind <= static_cast<int>(last),
+                    "Unexpected monster species kind in " + std::string(catalogFile));
             const auto& stats = MonsterStats(static_cast<MonsterKind>(kind));
             const std::string key = entry.at("modelKey");
             Require(key == stats.modelKey && entry.at("speciesId") == stats.id,
@@ -178,7 +180,8 @@ namespace Models
                             < .04f,
                         "Monster special length differs from gameplay");
             }
-            Require(visuals.emplace(key, std::move(visual)).second,
+            Require(m_MonsterSpecies.count(key) == 0
+                        && visuals.emplace(key, std::move(visual)).second,
                     "Duplicate monster species: " + key);
             totalClips += matched.size();
             std::cout << "[MonsterModels] species=" << stats.id << " model=" << key
@@ -186,17 +189,15 @@ namespace Models
                       << " triangles=" << triangles << " height=" << entry.at("height_m")
                       << " scale=1\n";
         }
-        for (int kind = static_cast<int>(MonsterKind::AshWolf);
-             kind <= static_cast<int>(MonsterKind::FallenPriest);
-             ++kind)
+        for (int kind = static_cast<int>(first); kind <= static_cast<int>(last); ++kind)
         {
             const auto& stats = MonsterStats(static_cast<MonsterKind>(kind));
             Require(visuals.count(stats.modelKey) != 0,
                     std::string("Missing required monster species: ") + stats.modelKey);
         }
-        m_MonsterSpecies = std::move(visuals);
-        std::cout << "[MonsterModels] ready species=" << m_MonsterSpecies.size()
-                  << " clips=" << totalClips << " legacyIndicesUnchanged=1\n";
+        m_MonsterSpecies.merge(visuals);
+        std::cout << "[MonsterModels] ready pack=" << path.filename().string()
+                  << " species=" << m_MonsterSpecies.size() << " packClips=" << totalClips << '\n';
     }
 
     const MonsterVisual* ModelLibrary::MonsterSpecies(const std::string& modelKey) const

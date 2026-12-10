@@ -644,6 +644,7 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
         int recentRumors = 0;
         int migratingOut = 0;
         int migratingIn = 0;
+        int bossHuntMembers = 0;
     };
 
     std::array<VillageStats, Villages.size()> villageStats{};
@@ -662,6 +663,7 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
         if (active && npc->mission.type == VillageMission::BossHunt && !npc->mission.returning)
         {
             ++expeditionMembers[npc->mission.destination];
+            ++villageStats[npc->profile.village].bossHuntMembers;
         }
         const auto foundConduct = snapshot.conduct.find(id);
         const auto conduct =
@@ -986,6 +988,11 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
             : town.goodPresent > town.harmfulPresent && town.goodPresent * 2 >= town.present
                 ? "신뢰와 안정"
                 : "다양한 성향이 공존";
+        const std::string huntStatus =
+            town.bossHuntMembers ? "토벌 원정 중"
+            : society.bossHuntStatus.empty() || society.bossHuntStatus == "토벌 원정 중"
+                ? "다음 출정 대기"
+                : society.bossHuntStatus;
         villages.push_back(
             O({{"id", S(definition.id)},
                {"name", S(definition.name)},
@@ -993,6 +1000,9 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                {"knowledge", A(knowledge)},
                {"expeditions", N(society.dispatches)},
                {"nextDispatch", N(society.nextDispatch)},
+               {"bossHunts", N(society.bossHunts)},
+               {"bossHuntStatus", S(huntStatus)},
+               {"nextBossHunt", N(society.nextBossHunt)},
                {"geographicRisk", N(society.known.at(i).geographicRisk)},
                {"postsSent", N(society.postsSent)},
                {"postsReceived", N(society.postsReceived)},
@@ -1310,7 +1320,9 @@ bool NpcWorld::WriteDiagnosticSnapshot(const MonitorSnapshot& snapshot)
         const auto& society = snapshot.societies[village];
         file << "SOCIETY village=" << Villages[village].id << " alignment=" << society.alignment
              << " threatened=" << society.threatened << " dispatches=" << society.dispatches
-             << " nextDispatch=" << society.nextDispatch << " postsSent=" << society.postsSent
+             << " nextDispatch=" << society.nextDispatch << " bossHunts=" << society.bossHunts
+             << " nextBossHunt=" << society.nextBossHunt
+             << " bossHuntStatus=" << society.bossHuntStatus << " postsSent=" << society.postsSent
              << " postsReceived=" << society.postsReceived << " immigrants=" << society.immigrants
              << " emigrants=" << society.emigrants << '\n';
         for (const auto& item : society.known)

@@ -329,7 +329,7 @@ bool NpcWorld::ResolveHeroSkill(NpcActor& npc)
     return true;
 }
 
-bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt)
+bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt, NpcEntity priorityThreat)
 {
     if (!npc.HeroTitle())
     {
@@ -411,6 +411,11 @@ bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt)
             {
                 for (const auto& report : npc.knowledge)
                 {
+                    if (duty == HeroDuty::Seekers && priorityThreat
+                        && report.entity != priorityThreat)
+                    {
+                        continue;
+                    }
                     auto* target = Resolve(report.entity);
                     if (!target || !Alive(report.entity) || InsideSanctuary(origin.x, origin.y)
                         || InsideSanctuary(target->WorldX(), target->WorldY()))

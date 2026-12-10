@@ -326,13 +326,19 @@ void NpcWorld::Sense(NpcActor& npc)
 {
     const auto position = npc.WorldPosition();
     const double sight = npc.SightRange();
-    const auto observe = [&](NpcEntity id)
+    const auto observe = [&](NpcEntity id, bool villageWatch = false)
     {
         const auto* actor = Resolve(id);
         const bool hostile = Hostile(npc, id);
-        if (id == npc.Entity() || !actor
-            || Separation(position, actor->WorldPosition()) > (hostile ? sight : 8) || !Alive(id)
-            || !m_Game.ClearShot(position.x, position.y, actor->WorldX(), actor->WorldY()))
+        if (id == npc.Entity() || !actor || !Alive(id))
+        {
+            return;
+        }
+        const bool visible =
+            Separation(position, actor->WorldPosition()) <= (hostile ? sight : 8)
+            && m_Game.ClearShot(position.x, position.y, actor->WorldX(), actor->WorldY());
+        if (!visible
+            && (!villageWatch || !hostile || !HeroVillageThreat(npc, actor->WorldPosition())))
         {
             return;
         }
@@ -360,7 +366,12 @@ void NpcWorld::Sense(NpcActor& npc)
         {
             ratio = m_Game.Player().health / m_Game.MaxHealth();
         }
-        *found = {id, actor->WorldPosition(), m_Time, ratio, hostile, "시야 목격"};
+        *found = {id,
+                  actor->WorldPosition(),
+                  m_Time,
+                  ratio,
+                  hostile,
+                  visible ? "시야 목격" : "마을 경계"};
     };
     observe(PlayerEntity);
     for (auto id : NearbyNpcs(position, sight))
@@ -374,6 +385,26 @@ void NpcWorld::Sense(NpcActor& npc)
     for (auto entity : Nearby(m_EnemySpatialIndex, position, sight))
     {
         observe(entity);
+    }
+    if (npc.HeroTitle())
+    {
+        const auto center = Villages[size_t(npc.heroVillage)].center;
+        if (HeroVillageThreat(npc, center))
+        {
+            constexpr double WatchRadius = (VillageHalfExtent + 10) * 1.415;
+            for (auto entity : Nearby(m_EnemySpatialIndex, center, WatchRadius))
+            {
+                observe(entity, true);
+            }
+            for (ActorId actorId : NearbyNpcs(center, WatchRadius))
+            {
+                const auto* other = static_cast<const NpcActor*>(m_Game.Scene().Find(actorId));
+                if (other && Hostile(npc, other->Entity()))
+                {
+                    observe(other->Entity(), true);
+                }
+            }
+        }
     }
     npc.knowledge.erase(std::remove_if(npc.knowledge.begin(),
                                        npc.knowledge.end(),
@@ -526,7 +557,7 @@ void NpcWorld::UpdateActor(NpcActor& npc, float dt)
     const bool threat = threats.closest != nullptr;
     if (npc.supportCall.caller
         && (npc.supportCall.expires <= m_Time || !Alive(npc.supportCall.caller)
-            || !Alive(npc.supportCall.threat) || v.frenzy))
+            || (npc.supportCall.threat && !Alive(npc.supportCall.threat)) || v.frenzy))
     {
         npc.supportCall = {};
     }
@@ -547,18 +578,35 @@ void NpcWorld::UpdateActor(NpcActor& npc, float dt)
     {
         npc.nextDecision = (std::min)(npc.nextDecision, m_Time);
     }
-    RequestCombatSupport(npc, threats);
+    if (UpdateBossHuntMuster(npc, dt))
+    {
+        return;
+    }
     if (npc.mode == NpcMode::Evacuate && npc.heroCast != VillageHeroSkill::None)
     {
         npc.heroCast = VillageHeroSkill::None;
         npc.nextHeroCheck = m_Time + 2.5;
     }
     const bool bossHunt = npc.mission.type == VillageMission::BossHunt;
+    const bool retreating = npc.execution.tactical && npc.execution.action == NpcAction::Flee
+                            && npc.execution.phase != NpcPhase::Complete;
+    const bool defendOnReturn =
+        bossHunt && npc.mission.returning && threats.villageThreat && npc.mode == NpcMode::Combat
+        && (!retreating || !npc.execution.target) && v.health >= v.maxHealth * .4f
+        && !InsideSanctuary(npc.WorldX(), npc.WorldY());
+    if (defendOnReturn && retreating)
+    {
+        ResetNpcAction(npc);
+    }
     const bool useHeroSkills =
-        !bossHunt
-        || (!npc.mission.returning
-            && (npc.mode == NpcMode::Combat || npc.heroCast != VillageHeroSkill::None));
-    if (npc.mode != NpcMode::Evacuate && useHeroSkills && UpdateVillageHero(npc, dt))
+        defendOnReturn
+        || (!retreating
+            && (!bossHunt
+                || (!npc.mission.returning
+                    && (npc.mode == NpcMode::Combat || npc.heroCast != VillageHeroSkill::None))));
+    const auto priorityThreat = threats.villageThreat ? threats.villageThreat->entity : NoNpcEntity;
+    if (npc.mode != NpcMode::Evacuate && useHeroSkills
+        && UpdateVillageHero(npc, dt, priorityThreat))
     {
         return;
     }
@@ -566,6 +614,11 @@ void NpcWorld::UpdateActor(NpcActor& npc, float dt)
     {
         return;
     }
+    if (!defendOnReturn && UpdateVillageRetreat(npc, threats, dt))
+    {
+        return;
+    }
+    RequestCombatSupport(npc, threats);
     if (npc.mode != NpcMode::Evacuate)
     {
         TryPriestHealing(npc);

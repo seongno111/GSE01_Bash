@@ -46,6 +46,7 @@ void NpcWorld::InitializeSociety()
     {
         auto& society = m_Societies[village];
         society.nextDispatch = 12 + village * 5;
+        society.nextBossHunt = 12 + village * 5;
         society.nextPost = 3 + village * 2;
         // Road signs reveal nearby locations, but not an unseen community's character.
         std::vector<std::pair<double, size_t>> neighbors;
@@ -76,6 +77,7 @@ void NpcWorld::UpdateSociety()
         float sum = 0;
         int residents = 0;
         society.threatened = false;
+        society.underAttack = false;
         for (auto id : m_Actors)
         {
             const auto* npc = dynamic_cast<const NpcActor*>(m_Game.Scene().Find(id));
@@ -90,9 +92,31 @@ void NpcWorld::UpdateSociety()
                 ++residents;
             }
             if (VillageAt(npc->WorldPosition()) == int(village)
-                && (npc->mode == NpcMode::Combat || npc->vitals.frenzy))
+                && (npc->mode == NpcMode::Combat || npc->mode == NpcMode::Evacuate
+                    || npc->vitals.frenzy))
             {
-                society.threatened = true;
+                society.threatened |= npc->mode == NpcMode::Combat || npc->vitals.frenzy;
+                if (!society.underAttack)
+                {
+                    society.underAttack =
+                        npc->vitals.frenzy
+                        || std::any_of(
+                            npc->knowledge.begin(),
+                            npc->knowledge.end(),
+                            [&](const NpcMemory& memory)
+                            {
+                                if (!memory.hostile || m_Time - memory.seenAt > 1.6
+                                    || (memory.source != "시야 목격"
+                                        && memory.source != "마을 경계")
+                                    || VillageAt(memory.position) != int(village)
+                                    || !Alive(memory.entity))
+                                {
+                                    return false;
+                                }
+                                const auto* enemy = Resolve(memory.entity);
+                                return enemy && VillageAt(enemy->WorldPosition()) == int(village);
+                            });
+                }
             }
         }
         for (auto id : m_Enemies)
@@ -101,6 +125,7 @@ void NpcWorld::UpdateSociety()
             if (enemy && enemy->alive && VillageAt(enemy->WorldPosition()) == int(village))
             {
                 society.threatened = true;
+                society.underAttack = true;
             }
         }
         society.alignment = residents ? std::clamp(sum / residents, -1.0f, 1.0f) : 0;
@@ -125,6 +150,24 @@ void NpcWorld::UpdateSociety()
             society.relations[other] =
                 std::clamp(affinity + society.incidents[other], -100.0f, 100.0f);
         }
+        if (m_Time >= society.nextBossHunt)
+        {
+            if (society.underAttack)
+            {
+                society.bossHuntStatus = "마을 방어 우선";
+                society.nextBossHunt = m_Time + 8;
+            }
+            else if (DispatchBossHunt(village, residents))
+            {
+                ++society.bossHunts;
+                ++society.dispatches;
+                society.nextBossHunt = m_Time + 150;
+            }
+            else
+            {
+                society.nextBossHunt = m_Time + 8;
+            }
+        }
         if (m_Time < society.nextDispatch)
         {
             continue;
@@ -132,11 +175,6 @@ void NpcWorld::UpdateSociety()
         society.nextDispatch = m_Time + 45 + village * 2;
         if (residents < 4 || society.threatened)
         {
-            continue;
-        }
-        if (society.dispatches % 3 == 0 && DispatchBossHunt(village, residents))
-        {
-            ++society.dispatches;
             continue;
         }
         std::vector<std::pair<double, size_t>> destinations;
@@ -201,7 +239,7 @@ void NpcWorld::UpdateSociety()
             }
             away += npc->mission.type != VillageMission::None;
             if (npc->mission.type == VillageMission::None && npc->mode == NpcMode::Daily
-                && !npc->HeroTitle() && !npc->vitals.frenzy
+                && npc->bossHuntMusterUntil <= m_Time && !npc->HeroTitle() && !npc->vitals.frenzy
                 && npc->vitals.health > npc->vitals.maxHealth * .7f && npc->vitals.fatigue < .65f
                 && VillageAt(npc->WorldPosition()) == int(village)
                 && !(npc->execution.playerRequest && npc->execution.phase != NpcPhase::Complete))

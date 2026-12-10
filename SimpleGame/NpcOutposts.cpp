@@ -17,6 +17,10 @@ namespace
     constexpr int BossHuntReinforcementSize = 4;
     constexpr int BossHuntActiveLimit = 16;
     constexpr double BossHuntReinforcementInterval = 60;
+    constexpr float BossHuntMinHealth = .8f;
+    constexpr float BossHuntMinMorale = .45f;
+    constexpr float BossHuntMaxFatigue = .55f;
+    constexpr float BossHuntHeroMaxFatigue = .75f;
 } // namespace
 
 void NpcWorld::InitializeOutposts()
@@ -160,19 +164,27 @@ int NpcWorld::OutpostPopulation(size_t index) const
     return alive;
 }
 
-bool NpcWorld::CanJoinBossHunt(const NpcActor& npc) const
+bool NpcWorld::CanMusterBossHunt(const NpcActor& npc) const
 {
-    const bool hero = npc.HeroTitle() != nullptr;
     return npc.vitals.alive && npc.EnabledInHierarchy() && !npc.IsStunned() && !npc.vitals.frenzy
            && npc.mode == NpcMode::Daily && npc.mission.type == VillageMission::None
-           && npc.heroJourney < 0 && npc.heroCast == VillageHeroSkill::None
-           && npc.vitals.health >= npc.vitals.maxHealth * .8f && npc.vitals.morale >= .5f
-           && npc.vitals.fatigue <= (hero ? .75f : .55f)
-           && VillageAt(npc.WorldPosition()) == int(npc.profile.village)
+           && npc.heroCast == VillageHeroSkill::None
+           && !(npc.execution.tactical && npc.execution.action == NpcAction::Flee
+                && npc.execution.phase != NpcPhase::Complete)
            && (!npc.execution.playerRequest || npc.execution.phase == NpcPhase::Complete);
 }
 
-std::vector<NpcActor*> NpcWorld::BossHuntVolunteers(size_t village, int maximum, int reserved)
+bool NpcWorld::CanJoinBossHunt(const NpcActor& npc) const
+{
+    return CanMusterBossHunt(npc) && npc.heroJourney < 0
+           && VillageAt(npc.WorldPosition()) == int(npc.profile.village)
+           && npc.vitals.health >= npc.vitals.maxHealth * BossHuntMinHealth
+           && npc.vitals.morale >= BossHuntMinMorale
+           && npc.vitals.fatigue <= (npc.HeroTitle() ? BossHuntHeroMaxFatigue : BossHuntMaxFatigue);
+}
+
+std::vector<NpcActor*>
+NpcWorld::BossHuntVolunteers(size_t village, int maximum, int reserved, bool includeRecovering)
 {
     std::vector<NpcActor*> fighters;
     NpcActor* priest = nullptr;
@@ -187,46 +199,127 @@ std::vector<NpcActor*> NpcWorld::BossHuntVolunteers(size_t village, int maximum,
         }
         ++residents;
         away += member->mission.type != VillageMission::None ? 1 : 0;
-        if (member->HeroTitle() || !CanJoinBossHunt(*member))
+        const bool ready = CanJoinBossHunt(*member);
+        if (member->HeroTitle()
+            || (!ready
+                && (!includeRecovering || !CanMusterBossHunt(*member)
+                    || VillageAt(member->WorldPosition()) != int(village))))
         {
             continue;
         }
-        if (member->profile.role == NpcRole::Priest)
+        fighters.push_back(member);
+        if (ready && member->profile.role == NpcRole::Priest)
         {
             if (!priest || member->vitals.holyPower > priest->vitals.holyPower)
             {
                 priest = member;
             }
         }
-        else if (member->profile.role != NpcRole::Merchant)
-        {
-            fighters.push_back(member);
-        }
     }
-    const int count = (std::min)({maximum,
-                                  residents / 2 - away - reserved,
-                                  int(fighters.size()) + (priest ? 1 : 0)});
+    const int count = (std::min)({maximum, residents / 2 - away - reserved, int(fighters.size())});
     if (count <= 0)
     {
         return {};
     }
     std::stable_sort(fighters.begin(),
                      fighters.end(),
-                     [](const auto* a, const auto* b)
+                     [&](const auto* a, const auto* b)
                      {
-                         return a->vitals.strength > b->vitals.strength;
+                         if (includeRecovering)
+                         {
+                             const bool readyA = CanJoinBossHunt(*a);
+                             const bool readyB = CanJoinBossHunt(*b);
+                             if (readyA != readyB)
+                             {
+                                 return readyA;
+                             }
+                         }
+                         return a->vitals.strength + a->vitals.armor * .25f
+                                > b->vitals.strength + b->vitals.armor * .25f;
                      });
-    fighters.resize(size_t(count - (priest ? 1 : 0)));
-    if (priest)
+    fighters.resize(size_t(count));
+    if (priest
+        && std::none_of(fighters.begin(),
+                        fighters.end(),
+                        [](const auto* member)
+                        {
+                            return member->profile.role == NpcRole::Priest;
+                        }))
     {
-        fighters.push_back(priest);
+        fighters.back() = priest;
     }
     return fighters;
+}
+
+bool NpcWorld::UpdateBossHuntMuster(NpcActor& npc, float dt)
+{
+    if (m_Time >= npc.bossHuntMusterUntil || !CanMusterBossHunt(npc)
+        || m_Societies[npc.profile.village].underAttack)
+    {
+        return false;
+    }
+    if (npc.heroJourney >= 0)
+    {
+        npc.heroJourney = -1;
+        npc.heroJourneyTarget = NoNpcEntity;
+        npc.heroReturning = false;
+        npc.heroNextRouteRetry = m_Time + 15;
+        ResetNpcAction(npc);
+    }
+
+    const auto origin = npc.WorldPosition();
+    auto& run = npc.execution;
+    if (VillageAt(origin) != int(npc.profile.village))
+    {
+        if (run.phase != NpcPhase::Complete)
+        {
+            ResetNpcAction(npc);
+        }
+        npc.lastResult = "토벌 원정 집결을 위해 소속 마을로 복귀";
+        if (m_Time >= npc.nextDecision
+            && Travel(npc, VillageRetreatPoint(npc, false), dt) == TravelResult::Unreachable)
+        {
+            npc.nextDecision = m_Time + 1.5;
+        }
+        return true;
+    }
+    if (run.phase != NpcPhase::Complete
+        && (run.action == NpcAction::Rest || run.action == NpcAction::Reflect)
+        && Length(run.destination.x - origin.x, run.destination.y - origin.y) < .85)
+    {
+        Execute(npc, dt);
+        return true;
+    }
+    if (run.phase != NpcPhase::Complete)
+    {
+        ResetNpcAction(npc);
+    }
+    if (CanJoinBossHunt(npc))
+    {
+        npc.lastResult = "토벌 원정 집결 대기";
+        return true;
+    }
+
+    const auto& vitals = npc.vitals;
+    const bool needsRest =
+        vitals.health < vitals.maxHealth * BossHuntMinHealth
+        || vitals.fatigue > (npc.HeroTitle() ? BossHuntHeroMaxFatigue : BossHuntMaxFatigue);
+    const NpcAction action = needsRest ? NpcAction::Rest : NpcAction::Reflect;
+    if (m_Time >= npc.cooldown[size_t(action)])
+    {
+        NpcCandidate recovery;
+        recovery.action = action;
+        recovery.destination = origin;
+        recovery.allowed = true;
+        Start(npc, recovery);
+    }
+    return true;
 }
 
 void NpcWorld::AssignBossHunt(NpcActor& npc, size_t target, int survivorLimit, double deadline)
 {
     ResetNpcAction(npc);
+    npc.bossHuntMusterUntil = 0;
     npc.mission = {};
     npc.mission.type = VillageMission::BossHunt;
     npc.mission.destination = target;
@@ -237,10 +330,17 @@ void NpcWorld::AssignBossHunt(NpcActor& npc, size_t target, int survivorLimit, d
 
 bool NpcWorld::DispatchBossHunt(size_t village, int residents)
 {
+    auto& society = m_Societies[village];
     auto* hero = Npc(m_Heroes[village].holder);
-    if (m_Outposts.empty() || residents < 12 || !hero || hero->heroVillage != int(village)
-        || hero->profile.village != village || !CanJoinBossHunt(*hero))
+    if (residents < 12)
     {
+        society.bossHuntStatus = "마을 인원 부족";
+        return false;
+    }
+    if (!hero || !hero->vitals.alive || hero->heroVillage != int(village)
+        || hero->profile.village != village)
+    {
+        society.bossHuntStatus = "영웅 계승 대기";
         return false;
     }
     std::array<bool, Outposts.size()> occupied{};
@@ -254,6 +354,7 @@ bool NpcWorld::DispatchBossHunt(size_t village, int residents)
         }
         if (member->profile.village == village)
         {
+            society.bossHuntStatus = "토벌 원정 중";
             return false;
         }
         occupied[member->mission.destination] = true;
@@ -277,11 +378,26 @@ bool NpcWorld::DispatchBossHunt(size_t village, int residents)
     }
     if (target == m_Outposts.size())
     {
+        society.bossHuntStatus = "공격 가능한 거점 대기";
         return false;
     }
     auto fighters = BossHuntVolunteers(village, BossHuntInitialLimit - 1, 1);
-    if (fighters.size() < 4)
+    const bool heroReady = CanJoinBossHunt(*hero);
+    if (!heroReady || fighters.size() < 4)
     {
+        auto muster = BossHuntVolunteers(village, 4, 1, true);
+        if (muster.size() < 4)
+        {
+            society.bossHuntStatus = "토벌 대원 모집 중";
+            return false;
+        }
+        const double musterUntil = m_Time + 12;
+        hero->bossHuntMusterUntil = musterUntil;
+        for (auto* member : muster)
+        {
+            member->bossHuntMusterUntil = musterUntil;
+        }
+        society.bossHuntStatus = heroReady ? "토벌 대원 회복·집결 중" : "영웅 복귀·회복 대기";
         return false;
     }
     fighters.push_back(hero);
@@ -303,6 +419,7 @@ bool NpcWorld::DispatchBossHunt(size_t village, int residents)
     }
     camp.nextReinforcement = m_Time + BossHuntReinforcementInterval;
     camp.expeditionHeroDispatched = true;
+    society.bossHuntStatus = "토벌 원정 중";
     RecordWorldEvent("boss_hunt_departure",
                      std::string(Villages[village].name) + " → " + Outposts[target].name + " · "
                          + std::to_string(fighters.size()) + "명 · 지휘 " + hero->HeroTitle()->title
@@ -346,7 +463,7 @@ void NpcWorld::UpdateBossHuntSupport(size_t target, const NpcActor& expedition, 
         }
     }
     if (m_Time < camp.nextReinforcement || activeMembers >= BossHuntActiveLimit
-        || m_Societies[village].threatened)
+        || m_Societies[village].underAttack)
     {
         return;
     }
@@ -393,8 +510,10 @@ bool NpcWorld::UpdateBossHunt(NpcActor& npc, float dt)
         member.mission.returning = true;
         member.mission.pathFailures = 0;
         member.mission.nextService = 0;
-        member.mission.deadline =
-            m_Time + JourneyBudget(member.WorldPosition(), member.home, member.MoveSpeed());
+        member.mission.deadline = m_Time
+                                  + JourneyBudget(member.WorldPosition(),
+                                                  Villages[member.profile.village].center,
+                                                  member.MoveSpeed() * 1.4f);
         member.lastResult = reason;
     };
     if (!mission.returning && boss && !boss->alive)
@@ -431,21 +550,8 @@ bool NpcWorld::UpdateBossHunt(NpcActor& npc, float dt)
                          npc.WorldPosition(),
                          &npc);
     }
-    if (mission.returning
-        && (m_Time >= mission.deadline
-            || Length(npc.WorldX() - npc.home.x, npc.WorldY() - npc.home.y) < 1))
-    {
-        const bool arrived = m_Time < mission.deadline;
-        ResetNpcAction(npc);
-        mission = {};
-        RecordWorldEvent(arrived ? "expedition_return" : "expedition_failed",
-                         npc.profile.name + (arrived ? " · 토벌 원정 귀환" : " · 귀환로 차단"),
-                         npc.WorldPosition(),
-                         &npc);
-        return false;
-    }
-    if (!mission.returning
-        && (npc.mode != NpcMode::Daily || npc.execution.phase != NpcPhase::Complete))
+    if (mission.returning || npc.mode != NpcMode::Daily
+        || npc.execution.phase != NpcPhase::Complete)
     {
         return false;
     }
@@ -453,43 +559,39 @@ bool NpcWorld::UpdateBossHunt(NpcActor& npc, float dt)
     {
         return true;
     }
-    WorldPoint goal = npc.home;
-    if (!mission.returning)
+    if (!mission.arrived
+        && Length(npc.WorldX() - site.center.x, npc.WorldY() - site.center.y)
+               <= OutpostGarrisonRadius)
     {
-        if (!mission.arrived
-            && Length(npc.WorldX() - site.center.x, npc.WorldY() - site.center.y)
-                   <= OutpostGarrisonRadius)
+        mission.arrived = true;
+    }
+    // Approach the known command post. Once there, search surviving garrison positions.
+    WorldPoint goal = boss ? WorldPoint{boss->homeX, boss->homeY} : site.center;
+    if (mission.arrived)
+    {
+        const EnemyActor* chosen = boss && boss->alive ? boss : nullptr;
+        if (!chosen)
         {
-            mission.arrived = true;
-        }
-        // Approach the known command post. Once there, search surviving garrison positions.
-        goal = boss ? WorldPoint{boss->homeX, boss->homeY} : site.center;
-        if (mission.arrived)
-        {
-            const EnemyActor* chosen = boss && boss->alive ? boss : nullptr;
-            if (!chosen)
+            double nearest = std::numeric_limits<double>::max();
+            for (ActorId id : camp.members)
             {
-                double nearest = std::numeric_limits<double>::max();
-                for (ActorId id : camp.members)
+                const auto* enemy = static_cast<const EnemyActor*>(m_Game.Scene().Find(id));
+                if (!enemy || !enemy->alive || !enemy->EnabledInHierarchy())
                 {
-                    const auto* enemy = static_cast<const EnemyActor*>(m_Game.Scene().Find(id));
-                    if (!enemy || !enemy->alive || !enemy->EnabledInHierarchy())
-                    {
-                        continue;
-                    }
-                    const double distance =
-                        Length(npc.WorldX() - enemy->WorldX(), npc.WorldY() - enemy->WorldY());
-                    if (distance < nearest)
-                    {
-                        nearest = distance;
-                        chosen = enemy;
-                    }
+                    continue;
+                }
+                const double distance =
+                    Length(npc.WorldX() - enemy->WorldX(), npc.WorldY() - enemy->WorldY());
+                if (distance < nearest)
+                {
+                    nearest = distance;
+                    chosen = enemy;
                 }
             }
-            if (chosen)
-            {
-                goal = chosen->WorldPosition();
-            }
+        }
+        if (chosen)
+        {
+            goal = chosen->WorldPosition();
         }
     }
     if (Length(npc.WorldX() - goal.x, npc.WorldY() - goal.y) < .7)

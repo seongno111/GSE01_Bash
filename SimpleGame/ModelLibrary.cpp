@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "ModelLibrary.h"
+#include "MonsterDefinitions.h"
 #include "Dependencies/nlohmann/json.hpp"
 
 #include <Windows.h>
@@ -471,18 +472,31 @@ namespace Models
                 std::cerr << "[ModelAssets] hero unavailable: " << error.what() << '\n';
             }
         }
-        const auto species = path.parent_path() / "Monsters_v1";
-        if (std::filesystem::is_regular_file(species / "monster_catalog.json"))
+        const auto loadMonsters =
+            [&](const char* folder, const char* catalog, MonsterKind first, MonsterKind last)
         {
+            const auto pack = path.parent_path() / folder;
+            if (!std::filesystem::is_regular_file(pack / catalog))
+            {
+                return;
+            }
             try
             {
-                LoadMonsterSpecies(species);
+                LoadMonsterSpecies(pack, catalog, first, last);
             }
             catch (const std::exception& error)
             {
-                std::cerr << "[ModelAssets] monster species unavailable: " << error.what() << '\n';
+                std::cerr << "[ModelAssets] " << folder << " unavailable: " << error.what() << '\n';
             }
-        }
+        };
+        loadMonsters("Monsters_v1",
+                     "monster_catalog.json",
+                     MonsterKind::AshWolf,
+                     MonsterKind::FallenPriest);
+        loadMonsters("Bosses_20261208",
+                     "boss_catalog.json",
+                     MonsterKind::AshCaptain,
+                     MonsterKind::FangAlpha);
         const auto chunks = path.parent_path() / "WorldChunks_v1";
         if (std::filesystem::is_regular_file(chunks / "chunk_catalog.json"))
         {

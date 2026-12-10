@@ -8,26 +8,60 @@
 
 using namespace GameRules;
 
+bool NpcWorld::HeroVillageThreat(const NpcActor& npc, WorldPoint position) const
+{
+    if (!npc.HeroTitle() || npc.vitals.frenzy)
+    {
+        return false;
+    }
+    const auto center = Villages[size_t(npc.heroVillage)].center;
+    const auto nearVillage = [&](WorldPoint point, double margin)
+    {
+        return std::abs(point.x - center.x) <= VillageHalfExtent + margin
+               && std::abs(point.y - center.y) <= VillageHalfExtent + margin;
+    };
+    return nearVillage(npc.WorldPosition(), npc.SightRange()) && nearVillage(position, 10);
+}
+
 NpcWorld::ThreatAssessment NpcWorld::AssessThreats(const NpcActor& npc) const
 {
     ThreatAssessment result;
     const auto position = npc.WorldPosition();
-    if (InsideSanctuary(position.x, position.y))
+    const bool sheltered = InsideSanctuary(position.x, position.y);
+    if (sheltered && (!npc.HeroTitle() || npc.vitals.health < npc.vitals.maxHealth * .20f))
     {
         return result;
     }
     double nearest = npc.SightRange();
     double nearestObjective = nearest;
+    double nearestVillageThreat = std::numeric_limits<double>::infinity();
     for (const auto& memory : npc.knowledge)
     {
-        if (!memory.hostile || memory.source != "시야 목격" || m_Time - memory.seenAt > 1.6
-            || !Alive(memory.entity) || InsideSanctuary(memory.position.x, memory.position.y))
+        if (!memory.hostile || (memory.source != "시야 목격" && memory.source != "마을 경계")
+            || m_Time - memory.seenAt > 1.6 || !Alive(memory.entity)
+            || InsideSanctuary(memory.position.x, memory.position.y))
         {
             continue;
         }
         const double distance =
             Length(position.x - memory.position.x, position.y - memory.position.y);
-        if (distance > npc.SightRange())
+        const bool defending = HeroVillageThreat(npc, memory.position);
+        if (!defending && memory.source == "마을 경계")
+        {
+            continue;
+        }
+        if (defending)
+        {
+            const auto center = Villages[size_t(npc.heroVillage)].center;
+            const double distanceToVillage =
+                Length(center.x - memory.position.x, center.y - memory.position.y);
+            if (distanceToVillage < nearestVillageThreat)
+            {
+                nearestVillageThreat = distanceToVillage;
+                result.villageThreat = &memory;
+            }
+        }
+        if (sheltered || distance > npc.SightRange())
         {
             continue;
         }
@@ -50,6 +84,10 @@ NpcWorld::ThreatAssessment NpcWorld::AssessThreats(const NpcActor& npc) const
             result.closest = &memory;
         }
     }
+    if (!result.closest)
+    {
+        result.closest = result.villageThreat;
+    }
     return result;
 }
 
@@ -57,6 +95,15 @@ bool NpcWorld::NeedsRetreat(const NpcActor& npc, const ThreatAssessment& threat)
 {
     const auto& v = npc.vitals;
     const float health = v.health / v.maxHealth;
+    if (m_Time < npc.cooldown[size_t(NpcAction::Flee)]
+        || InsideSanctuary(npc.WorldX(), npc.WorldY()))
+    {
+        return false;
+    }
+    if (threat.villageThreat)
+    {
+        return health < .20f;
+    }
     const bool pressured = threat.boss || threat.count >= 3;
     const float threshold =
         .27f + npc.profile.caution * .09f + (npc.mode == NpcMode::Evacuate ? .08f : 0.0f);
@@ -66,36 +113,47 @@ bool NpcWorld::NeedsRetreat(const NpcActor& npc, const ThreatAssessment& threat)
 
 void NpcWorld::RequestCombatSupport(NpcActor& npc, const ThreatAssessment& threat)
 {
-    if (!threat.closest || npc.vitals.frenzy || m_Time < npc.nextSupportCall
-        || (npc.supportCall.expires > m_Time && npc.mode != NpcMode::Evacuate))
+    if (!threat.closest || npc.mode != NpcMode::Combat || npc.supportCall.expires > m_Time)
     {
         return;
     }
     const auto& v = npc.vitals;
-    if (npc.mode != NpcMode::Evacuate && threat.count < 2 && !threat.boss
-        && v.health >= v.maxHealth * .65f && v.morale >= .50f && v.fatigue < .75f)
+    if (threat.count < 2 && !threat.boss && v.health >= v.maxHealth * .65f && v.morale >= .50f
+        && v.fatigue < .75f)
     {
         return;
     }
-    constexpr double CallRange = 14;
+    CallForSupport(npc, threat.closest->entity, threat.count, false);
+}
+
+void NpcWorld::CallForSupport(NpcActor& npc, NpcEntity enemy, unsigned threats, bool atHome)
+{
+    if (npc.vitals.frenzy || (!atHome && m_Time < npc.nextSupportCall))
+    {
+        return;
+    }
+    const double callRange = atHome ? 28 : 14;
     constexpr size_t MaxResponders = 3;
     npc.nextSupportCall = m_Time + 12;
     const auto origin = npc.WorldPosition();
-    const auto enemy = threat.closest->entity;
     std::vector<std::pair<double, NpcActor*>> eligible;
-    for (ActorId id : NearbyNpcs(origin, CallRange))
+    for (ActorId id : NearbyNpcs(origin, callRange))
     {
         auto* ally = static_cast<NpcActor*>(m_Game.Scene().Find(id));
         if (!ally || ally == &npc || ally->mode == NpcMode::Evacuate
             || ally->mode == NpcMode::Combat || ally->supportCall.expires > m_Time
-            || !HealingAlly(npc, ally->Entity()) || !Hostile(*ally, enemy)
+            || !HealingAlly(npc, ally->Entity()) || (enemy && !Hostile(*ally, enemy))
+            || (atHome
+                && (ally->profile.village != npc.profile.village
+                    || VillageAt(ally->WorldPosition()) != int(npc.profile.village)
+                    || ally->mission.type != VillageMission::None || ally->heroJourney >= 0))
             || ally->vitals.health < ally->vitals.maxHealth * .55f || ally->vitals.morale < .35f
             || ally->vitals.fatigue > .85f)
         {
             continue;
         }
         const double distance = Length(origin.x - ally->WorldX(), origin.y - ally->WorldY());
-        if (distance <= CallRange)
+        if (distance <= callRange)
         {
             eligible.emplace_back(distance, ally);
         }
@@ -112,72 +170,132 @@ void NpcWorld::RequestCombatSupport(NpcActor& npc, const ThreatAssessment& threa
     {
         auto& ally = *eligible[i].second;
         // A shout gives the caller's position. The helper still needs sight to attack.
-        ally.supportCall = {npc.Entity(), enemy, origin, m_Time + 14};
+        ally.supportCall = {npc.Entity(), enemy, origin, m_Time + (atHome ? 24 : 14)};
         ally.nextSense = m_Time;
         ally.nextDecision = m_Time;
     }
-    RecordWorldEvent("support_call",
-                     npc.profile.name + " 지원 요청 · 응답 " + std::to_string(count) + "명 · 위협 "
-                         + std::to_string(threat.count) + "개체",
-                     origin,
-                     &npc,
-                     count ? eligible.front().second : nullptr);
+    RecordWorldEvent(
+        atHome ? "retreat_support" : "support_call",
+        npc.profile.name
+            + (atHome ? " · 소속 마을에 지원 요청 · 응답 " : " · 전투 지원 요청 · 응답 ")
+            + std::to_string(count) + "명 · 위협 " + std::to_string(threats) + "개체",
+        origin,
+        &npc,
+        count ? eligible.front().second : nullptr);
 }
 
-WorldPoint NpcWorld::RetreatPoint(const NpcActor& npc, WorldPoint enemy) const
+WorldPoint NpcWorld::VillageRetreatPoint(const NpcActor& npc, bool repath) const
 {
+    const auto center = Villages[npc.profile.village].center;
     const auto origin = npc.WorldPosition();
-    const double fromEnemy = Length(origin.x - enemy.x, origin.y - enemy.y);
-    const double away = std::atan2(origin.y - enemy.y, origin.x - enemy.x);
-    const WorldPoint shrine{NearestShrine(origin.x), NearestShrine(origin.y)};
-    WorldPoint best = origin;
-    double bestScore = -std::numeric_limits<double>::infinity();
-    const auto failed = npc.failedUntil.find({NpcAction::Flee, NoNpcEntity});
-    const bool avoidPrevious = npc.execution.action == NpcAction::Flee
-                               && failed != npc.failedUntil.end() && m_Time < failed->second;
-    const auto consider = [&](WorldPoint point, bool shelter)
+    // The sanctuary's central altar is solid. Aim for the open paths around it.
+    constexpr WorldPoint offsets[] = {{1.7, 0}, {0, 1.7}, {-1.7, 0}, {0, -1.7}};
+    WorldPoint best = repath ? npc.execution.destination : WorldPoint{center.x + 1.7, center.y};
+    double nearest = std::numeric_limits<double>::infinity();
+    for (const auto offset : offsets)
     {
-        const double travel = Length(point.x - origin.x, point.y - origin.y);
-        const double separation = Length(point.x - enemy.x, point.y - enemy.y);
-        if (travel < 1 || separation < fromEnemy + (shelter ? .25 : 1.5)
-            || (avoidPrevious
-                && Length(point.x - npc.execution.destination.x,
-                          point.y - npc.execution.destination.y)
-                       < 1)
-            || !Walkable(point.x, point.y))
+        const WorldPoint point{center.x + offset.x, center.y + offset.y};
+        if (repath
+            && Length(point.x - npc.execution.destination.x, point.y - npc.execution.destination.y)
+                   < .1)
         {
-            return;
+            continue;
         }
-        const double score = separation - travel * .25 + (shelter ? 10 : 0)
-                             + (m_Game.ClearMovement(origin, point, .2) ? 6 : 0);
-        if (score > bestScore)
+        const double distance = Length(point.x - origin.x, point.y - origin.y);
+        if (distance < nearest && Walkable(point.x, point.y))
         {
+            nearest = distance;
             best = point;
-            bestScore = score;
-        }
-    };
-    if (Length(shrine.x - origin.x, shrine.y - origin.y) <= 13)
-    {
-        const double angle = std::atan2(origin.y - shrine.y, origin.x - shrine.x);
-        for (double offset : {0.0, .7, -.7})
-        {
-            consider({shrine.x + std::cos(angle + offset) * 1.9,
-                      shrine.y + std::sin(angle + offset) * 1.9},
-                     true);
-        }
-    }
-    // Try direct and oblique retreats first. The existing pathfinder routes around obstructions.
-    const double turn = npc.failedActions % 2 ? .32 : -.32;
-    for (double distance : {8.0, 4.0})
-    {
-        for (double offset : {0.0, turn, -turn, turn * 2, -turn * 2})
-        {
-            consider({origin.x + std::cos(away + offset) * distance,
-                      origin.y + std::sin(away + offset) * distance},
-                     false);
         }
     }
     return best;
+}
+
+bool NpcWorld::UpdateVillageRetreat(NpcActor& npc, const ThreatAssessment& threat, float dt)
+{
+    auto& run = npc.execution;
+    auto& mission = npc.mission;
+    const bool returning = mission.type == VillageMission::BossHunt && mission.returning;
+    const bool retreating =
+        run.tactical && run.action == NpcAction::Flee && run.phase != NpcPhase::Complete;
+    if (!retreating && !returning && npc.mode != NpcMode::Evacuate)
+    {
+        return false;
+    }
+    if (!retreating)
+    {
+        NpcCandidate choice;
+        choice.action = NpcAction::Flee;
+        choice.destination = VillageRetreatPoint(npc, false);
+        choice.allowed = true;
+        if (!Start(npc, choice))
+        {
+            return false;
+        }
+        run.tactical = true;
+        run.phase = NpcPhase::Approach;
+        run.phaseUntil = m_Time;
+        run.timeBudget =
+            JourneyBudget(npc.WorldPosition(), run.destination, npc.MoveSpeed() * 1.4f);
+        npc.supportCall = {};
+        npc.heroCast = VillageHeroSkill::None;
+        npc.lastResult =
+            returning ? "소속 마을로 토벌 원정 귀환 중" : "지원받기 위해 소속 마을로 대피";
+        if (!returning && mission.type == VillageMission::BossHunt)
+        {
+            mission.returning = true;
+            mission.deadline = m_Time + run.timeBudget;
+            RecordWorldEvent("expedition_failed",
+                             npc.profile.name + " · 위험으로 토벌 중단, 마을로 대피",
+                             npc.WorldPosition(),
+                             &npc);
+        }
+    }
+    if (threat.closest)
+    {
+        run.target = threat.closest->entity;
+    }
+    const auto origin = npc.WorldPosition();
+    const bool atRefuge =
+        VillageAt(origin) == int(npc.profile.village) && InsideSanctuary(origin.x, origin.y);
+    const bool bossReturn = mission.type == VillageMission::BossHunt && mission.returning;
+    const bool timedOut =
+        m_Time >= run.startedAt + run.timeBudget || (bossReturn && m_Time >= mission.deadline);
+    if (atRefuge || timedOut)
+    {
+        if (atRefuge
+            && (run.target || !bossReturn || npc.vitals.health < npc.vitals.maxHealth * .8f))
+        {
+            const auto* pursuer = Alive(run.target) ? Resolve(run.target) : nullptr;
+            const bool nearby =
+                pursuer && Length(origin.x - pursuer->WorldX(), origin.y - pursuer->WorldY()) < 28;
+            CallForSupport(npc, nearby ? run.target : NoNpcEntity, nearby ? 1 : 0, true);
+        }
+        if (bossReturn)
+        {
+            mission = {};
+            RecordWorldEvent(atRefuge ? "expedition_return" : "expedition_failed",
+                             npc.profile.name + (atRefuge ? " · 토벌 원정 귀환" : " · 귀환로 차단"),
+                             origin,
+                             &npc);
+        }
+        Finish(npc, atRefuge, atRefuge ? "소속 마을 성소에 도착" : "대피 경로를 확보하지 못했다");
+        run = {};
+        npc.cooldown[size_t(NpcAction::Flee)] = m_Time + 8;
+        npc.mode = NpcMode::Daily;
+        return true;
+    }
+    npc.mode = bossReturn && !run.target ? NpcMode::Daily : NpcMode::Evacuate;
+    if (m_Time >= run.phaseUntil && Travel(npc, run.destination, dt) == TravelResult::Unreachable)
+    {
+        run.destination = VillageRetreatPoint(npc, true);
+        m_Game.CancelRoute(npc.Id());
+        npc.path.clear();
+        npc.pathIndex = 0;
+        npc.nextPath = 0;
+        run.phaseUntil = m_Time + 1;
+    }
+    return true;
 }
 
 bool NpcWorld::RespondToThreat(NpcActor& npc, const ThreatAssessment& threat, float dt)
@@ -194,19 +312,18 @@ bool NpcWorld::RespondToThreat(NpcActor& npc, const ThreatAssessment& threat, fl
         }
         return false;
     }
-    const bool retreat = npc.mode == NpcMode::Evacuate;
-    const auto* targetMemory = threat.objective ? threat.objective : threat.closest;
+    const auto* priority = threat.villageThreat ? threat.villageThreat : threat.objective;
+    const auto* targetMemory = priority ? priority : threat.closest;
     const bool attacking = run.action == NpcAction::Attack || run.action == NpcAction::Raid;
     const auto canEngage = [&](NpcEntity target)
     {
         const auto failed = npc.failedUntil.find({NpcAction::Attack, target});
         return (failed == npc.failedUntil.end() || m_Time >= failed->second) && Visible(npc, target);
     };
-    const bool switchTarget =
-        active && attacking && !retreat && threat.objective && run.target != targetMemory->entity
-        && (run.phase == NpcPhase::Prepare || run.phase == NpcPhase::Approach)
-        && canEngage(targetMemory->entity);
-    if (active && !retreat
+    const bool switchTarget = active && attacking && priority && run.target != targetMemory->entity
+                              && (run.phase == NpcPhase::Prepare || run.phase == NpcPhase::Approach)
+                              && (threat.villageThreat || canEngage(targetMemory->entity));
+    if (active
         && ((attacking && !switchTarget && (Alive(run.target) || run.phase == NpcPhase::Recover))
             || run.action == NpcAction::Bless || run.action == NpcAction::Heal))
     {
@@ -214,21 +331,18 @@ bool NpcWorld::RespondToThreat(NpcActor& npc, const ThreatAssessment& threat, fl
         return true;
     }
 
-    const NpcAction action = retreat          ? NpcAction::Flee
-                             : threat.closest ? NpcAction::Attack
-                                              : NpcAction::Patrol;
-    bool canAttack = !retreat && targetMemory && (switchTarget || canEngage(targetMemory->entity));
-    if (!retreat && !canAttack && threat.objective && threat.closest
+    bool canAttack = targetMemory && canEngage(targetMemory->entity);
+    if (!canAttack && !threat.villageThreat && threat.objective && threat.closest
         && threat.closest != threat.objective)
     {
         targetMemory = threat.closest;
         canAttack = canEngage(targetMemory->entity);
     }
+    const auto searchPoint = targetMemory ? targetMemory->position : npc.supportCall.position;
     const bool samePlan =
-        active && run.tactical
-        && (retreat ? (run.action == NpcAction::Flee || run.action == NpcAction::Guard)
-                    : !canAttack
-                          && (run.action == NpcAction::Patrol || run.action == NpcAction::Guard));
+        active && run.tactical && !canAttack
+        && (run.action == NpcAction::Patrol || run.action == NpcAction::Guard)
+        && Length(run.destination.x - searchPoint.x, run.destination.y - searchPoint.y) < 1;
     if (samePlan)
     {
         Execute(npc, dt);
@@ -244,32 +358,24 @@ bool NpcWorld::RespondToThreat(NpcActor& npc, const ThreatAssessment& threat, fl
     }
     const auto origin = npc.WorldPosition();
     NpcCandidate choice;
-    choice.action = action;
+    choice.action = targetMemory ? NpcAction::Attack : NpcAction::Patrol;
     choice.allowed = true;
     choice.base = choice.weight = 100;
     choice.probability = 1;
-    if (retreat)
-    {
-        choice.destination = RetreatPoint(npc, threat.closest->position);
-        choice.reason = "부상·사기·피로를 고려해 안전한 방향으로 도주";
-        if (Length(choice.destination.x - origin.x, choice.destination.y - origin.y) < 1)
-        {
-            choice.action = NpcAction::Guard;
-            choice.reason = "퇴로를 찾는 동안 제자리 방어";
-        }
-    }
-    else if (threat.closest)
+    if (targetMemory)
     {
         choice.target = targetMemory->entity;
         choice.destination = targetMemory->position;
-        choice.reason =
-            helping ? "아군 지원 요청에 응해 적과 교전" : "관측한 적에게 직업별 무기로 대응";
+        choice.reason = threat.villageThreat ? "영웅이 소속 마을 인근의 적을 우선 공격"
+                        : helping            ? "아군 지원 요청에 응해 적과 교전"
+                                             : "관측한 적에게 직업별 무기로 대응";
         if (!canAttack)
         {
             // Path around the last sighting without attacking a target behind cover.
             choice.target = NoNpcEntity;
             choice.action = NpcAction::Patrol;
-            choice.reason = "시야를 되찾기 위해 마지막 관측 지점으로 이동";
+            choice.reason = threat.villageThreat ? "영웅이 마을 인근 적의 접근을 차단"
+                                                 : "시야를 되찾기 위해 마지막 관측 지점으로 이동";
         }
     }
     else
