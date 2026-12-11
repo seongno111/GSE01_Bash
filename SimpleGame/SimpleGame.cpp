@@ -23,6 +23,13 @@ but WITHOUT ANY WARRANTY.
 #include <memory>
 #include <exception>
 
+// Hybrid graphics drivers look for these exports in the game executable.
+extern "C"
+{
+    __declspec(dllexport) DWORD NvOptimusEnablement = 1;
+    __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+}
+
 namespace
 {
     using FrameClock = std::chrono::steady_clock;
