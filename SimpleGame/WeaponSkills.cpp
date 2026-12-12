@@ -86,7 +86,8 @@ void Prototype::BeginWeaponSkill()
     cast.duration = skill.duration;
     cast.yaw = m_Player.ModelYaw();
     cast.center = origin;
-    cast.damage = ProjectileDamage() * skill.damageScale;
+    cast.damage = weapon.SkillDamage(m_Player.level, m_Player.weaponRank, m_Player.corruption);
+    cast.vfxIntensity = HeroWeapon::VfxIntensity(m_Player.level, true);
     cast.contacts.reserve(skill.hits);
     if (const auto* clip = m_ModelAssets.HeroWeaponSkill(weapon))
     {
@@ -154,7 +155,7 @@ void Prototype::BeginWeaponSkill()
     m_Player.weaponAttack = nullptr;
     m_Player.weaponAttackStart = -1;
     m_Player.attackReleaseAt = -1;
-    m_Player.skillCooldown = skill.cooldown;
+    m_Player.skillCooldown = weapon.SkillCooldown(m_Player.level);
     m_Player.BeginAttackAnimation(std::sin(cast.yaw), std::cos(cast.yaw), cast.duration, true);
     m_Player.skillCast = std::move(cast);
 }
@@ -188,9 +189,13 @@ bool Prototype::UpdateWeaponSkill()
     return true;
 }
 
-void Prototype::ApplyPlayerHit(::Actor& target, float damage, float stun)
+void Prototype::ApplyPlayerHit(::Actor& target, float damage, float vfxIntensity, float stun)
 {
-    m_FireVfx.Hit(target.WorldPosition(), .85f, 1, m_Player.corruption >= MutationThreshold);
+    m_FireVfx.Hit(target.WorldPosition(),
+                  .85f,
+                  1,
+                  m_Player.corruption >= MutationThreshold,
+                  vfxIntensity);
     if (auto* enemy = dynamic_cast<EnemyActor*>(&target))
     {
         const float applied = enemy->ReceiveDamage(damage, m_Player.Id());
@@ -256,7 +261,8 @@ void Prototype::ResolveWeaponSkill()
                             skill.width,
                             true,
                             int(cast.nextHit) - 1,
-                            m_Player.corruption >= MutationThreshold);
+                            m_Player.corruption >= MutationThreshold,
+                            cast.vfxIntensity);
     if (skill.kind == HeroSkillKind::ArrowFan)
     {
         for (int i = 0; i < FanArrows; ++i)
@@ -270,6 +276,7 @@ void Prototype::ResolveWeaponSkill()
                                              cast.damage,
                                              skill.range);
             shot.arrow = true;
+            shot.fireVfxIntensity = cast.vfxIntensity;
         }
         return;
     }
@@ -329,7 +336,10 @@ void Prototype::ResolveWeaponSkill()
                 damage *= 1.6f;
             }
         }
-        ApplyPlayerHit(actor, damage, skill.kind == HeroSkillKind::GroundSlam ? HammerStun : 0);
+        ApplyPlayerHit(actor,
+                       damage,
+                       cast.vfxIntensity,
+                       skill.kind == HeroSkillKind::GroundSlam ? HammerStun : 0);
         if (skill.kind == HeroSkillKind::GuardBreak && (!enemy || !enemy->Definition().boss)
             && TargetPosition(x, y, id))
         {

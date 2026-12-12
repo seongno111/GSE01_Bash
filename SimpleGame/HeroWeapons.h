@@ -1,7 +1,5 @@
 #pragma once
 #include <array>
-#include <algorithm>
-#include <cmath>
 
 enum class HeroSkillKind
 {
@@ -42,15 +40,11 @@ struct HeroWeapon
     float range;
     HeroSkill skill;
 
-    float Damage(int level, int rank, int corruption) const
-    {
-        return damage + 5.0f * (level - 1) + 4.0f * rank + .3f * corruption;
-    }
-
-    float Cooldown(int level) const
-    {
-        return (std::max)(cooldown * .25f, cooldown * std::pow(.94f, float(level - 1)));
-    }
+    float Damage(int level, int rank, int corruption) const;
+    float Cooldown(int level) const;
+    float SkillDamage(int level, int rank, int corruption) const;
+    float SkillCooldown(int level) const;
+    static float VfxIntensity(int level, bool skill);
 };
 
 inline constexpr std::array<HeroWeapon, 8> HeroWeapons = {{{"WPN_Staff_00_CinderCrook",

@@ -60,10 +60,21 @@ public:
                        float range,
                        float width,
                        bool skill,
-                       int contact = 0,
-                       bool corrupted = false);
-    void Hit(WorldPoint position, float height = .85f, float strength = 1, bool corrupted = false);
-    void Trail(WorldPoint position, double dx, double dy, bool arrow, bool corrupted = false);
+                       int contact,
+                       bool corrupted,
+                       float intensity);
+    void Hit(WorldPoint position,
+             float height = .85f,
+             float strength = 1,
+             bool corrupted = false,
+             float intensity = 1);
+    void Trail(WorldPoint position,
+               double dx,
+               double dy,
+               bool arrow,
+               bool corrupted = false,
+               float intensity = 1,
+               bool ring = false);
     void Draw(const Prototype& game, Renderer& renderer);
 
 private:
@@ -77,6 +88,7 @@ private:
         float life = 0;
         float duration = 0;
         float size = 0;
+        float intensity = 1;
         float seed = 0;
         int shape = 0;
         bool corrupted = false;
@@ -94,18 +106,25 @@ private:
         int shape = 2;
         bool corrupted = false;
         std::array<float, 3> glow{};
+        float intensity = 1;
     };
 
     float Random();
     bool Visible(const Prototype& game, WorldPoint position, float radius) const;
     Particle* NewParticle();
-    void Burst(WorldPoint position, float height, int count, float speed, bool corrupted);
+    void Burst(WorldPoint position,
+               float height,
+               int count,
+               float speed,
+               bool corrupted,
+               float intensity = 1);
     void SlashFlames(WorldPoint origin,
                      double yaw,
                      float radius,
                      float halfAngle,
                      bool skill,
-                     bool corrupted);
+                     bool corrupted,
+                     float intensity = 1);
     void AddEffect(WorldPoint position,
                    double yaw,
                    float radius,
@@ -114,7 +133,8 @@ private:
                    float duration,
                    int shape,
                    bool corrupted,
-                   const std::array<float, 3>& glow = {});
+                   const std::array<float, 3>& glow = {},
+                   float intensity = 1);
     void AddInstance(const FireVfxInstance& instance, const Renderer& renderer);
 
     std::array<Particle, ParticleCapacity> m_Particles{};

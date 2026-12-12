@@ -133,6 +133,14 @@ void main()
         mask = edge * tips * (.45 + turbulence * .55);
         core = pow(max(0.0, 1.0 - abs(p.x + sway) / (taper * .45)), 2.0) * tips;
     }
+    else if (shape == 14)
+    {
+        // A hollow projectile ring with a hot edge and a soft halo.
+        float distanceToRing = abs(radius - .72);
+        core = 1.0 - smoothstep(.018, .08, distanceToRing);
+        float halo = 1.0 - smoothstep(.035, .21, distanceToRing);
+        mask = max(core, halo * .45);
+    }
     else
     {
         float sector = 1.0 - smoothstep(v_Shape.z - .08, v_Shape.z, abs(angle));

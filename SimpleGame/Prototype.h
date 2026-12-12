@@ -220,7 +220,7 @@ private:
     bool UpdateWeaponSkill();
     void ResolveWeaponSkill();
     std::vector<ActorId> WeaponSkillTargets() const;
-    void ApplyPlayerHit(::Actor& target, float damage, float stun = 0);
+    void ApplyPlayerHit(::Actor& target, float damage, float vfxIntensity, float stun = 0);
     float WeaponCooldown(int weapon) const;
     void DefeatEnemy(EnemyActor& enemy, bool rewardPlayer = true);
     void AddExperience(int amount);

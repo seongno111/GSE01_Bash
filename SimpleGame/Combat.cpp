@@ -69,6 +69,7 @@ void Prototype::FireProjectile()
     m_Player.attackWeapon = m_Player.weapon;
     m_Player.attackMutant = mutant;
     m_Player.attackDamage = ProjectileDamage();
+    m_Player.attackVfxIntensity = HeroWeapon::VfxIntensity(m_Player.level, false);
     const auto* action = m_Player.weaponAttack;
     const float contact = action ? action->contact / action->duration : .45f;
     m_Player.attackReleaseAt = m_Time + m_Player.weaponAttackDuration * contact;
@@ -93,7 +94,8 @@ void Prototype::ResolvePlayerAttack()
                             weapon.skill.width,
                             false,
                             0,
-                            m_Player.attackMutant);
+                            m_Player.attackMutant,
+                            m_Player.attackVfxIntensity);
     double targetX = 0;
     double targetY = 0;
     if (m_Player.attackTarget == InvalidActor
@@ -116,7 +118,7 @@ void Prototype::ResolvePlayerAttack()
     {
         if (auto* target = m_Scene.Find(m_Player.attackTarget))
         {
-            ApplyPlayerHit(*target, m_Player.attackDamage);
+            ApplyPlayerHit(*target, m_Player.attackDamage, m_Player.attackVfxIntensity);
         }
     }
     else
@@ -129,6 +131,7 @@ void Prototype::ResolvePlayerAttack()
                                                m_Player.attackDamage,
                                                m_Player.range);
         projectile.arrow = m_Player.weapon == 1;
+        projectile.fireVfxIntensity = m_Player.attackVfxIntensity;
     }
 }
 

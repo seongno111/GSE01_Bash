@@ -117,6 +117,7 @@ public:
         WorldPoint center;
         double yaw = 0;
         float damage = 0;
+        float vfxIntensity = 1;
     };
 
     SkillCast skillCast;
@@ -130,6 +131,7 @@ public:
     bool attackMutant = false;
     size_t nextAttack = 0;
     float attackDamage = 0;
+    float attackVfxIntensity = 1;
     int level = 1;
     int experience = 0;
     int shards = 0;
@@ -357,7 +359,9 @@ public:
     // Snapshot at launch so purification cannot recolor an in-flight attack.
     bool corruptedVfx = false;
     bool bossVfx = false;
+    float fireVfxIntensity = 1;
     float fireTrailTime = 0;
+    unsigned fireTrailSamples = 0;
     ActorId source = InvalidActor;
     float travelSpeed = 4.2f;
     Color tint = Color(1, .19f, .12f);

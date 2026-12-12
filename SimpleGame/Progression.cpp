@@ -11,6 +11,46 @@
 
 using namespace GameRules;
 
+namespace
+{
+    constexpr int WeaponUpgradeInterval = 5;
+
+    float WeaponLevelsGained(int level)
+    {
+        const int milestone =
+            std::clamp(level, 1, MaximumLevel) / WeaponUpgradeInterval * WeaponUpgradeInterval;
+        return float((std::max)(0, milestone - 1));
+    }
+} // namespace
+
+float HeroWeapon::Damage(int level, int rank, int corruption) const
+{
+    const float growth = WeaponLevelsGained(level);
+    return damage * (1 + .05f * growth) + 5.0f * growth + 4.0f * rank + .3f * corruption;
+}
+
+float HeroWeapon::Cooldown(int level) const
+{
+    return (std::max)(cooldown * .25f, cooldown * std::pow(.94f, WeaponLevelsGained(level)));
+}
+
+float HeroWeapon::SkillDamage(int level, int rank, int corruption) const
+{
+    return Damage(level, rank, corruption) * skill.damageScale
+           * (1 + .015f * WeaponLevelsGained(level));
+}
+
+float HeroWeapon::SkillCooldown(int level) const
+{
+    return skill.cooldown * (1 - .006f * WeaponLevelsGained(level));
+}
+
+float HeroWeapon::VfxIntensity(int level, bool skill)
+{
+    const float progress = WeaponLevelsGained(level) / (MaximumLevel - 1);
+    return 1 + (skill ? .75f : .45f) * std::sqrt(progress);
+}
+
 void Prototype::CollectLoot(LootActor& loot)
 {
     ++m_CollectedItems;
@@ -103,6 +143,7 @@ void Prototype::AddExperience(int amount)
         return;
     }
 
+    const int previousLevel = m_Player.level;
     m_Player.experience += amount;
     while (m_Player.level < MaximumLevel && m_Player.experience >= ExperienceRequired())
     {
@@ -110,9 +151,14 @@ void Prototype::AddExperience(int amount)
         ++m_Player.level;
         m_Player.health = (std::min)(MaxHealth(), m_Player.health + 15.0f + MaxHealth() * 0.20f);
         m_Player.shotCooldown = (std::min)(m_Player.shotCooldown, ProjectileCooldown());
-        Notice("레벨 " + std::to_string(m_Player.level)
-               + " 달성! 최대 체력·발사체 피해 증가, 발사 대기시간 감소.");
         AddCombatText(m_Player.WorldX(), m_Player.WorldY(), "레벨 상승!", ExperienceColor);
+    }
+    if (m_Player.level > previousLevel)
+    {
+        const bool upgraded =
+            WeaponLevelsGained(m_Player.level) > WeaponLevelsGained(previousLevel);
+        Notice("레벨 " + std::to_string(m_Player.level)
+               + (upgraded ? " 달성! 평타·스킬·전투 이펙트 강화." : " 달성! 최대 체력 상승."));
     }
 
     if (m_Player.level == MaximumLevel)

@@ -11,16 +11,29 @@ namespace
 {
     constexpr float Pi = 3.14159265f;
     constexpr float Radians = Pi / 180;
+    constexpr int ProjectileRingShape = 14;
+    constexpr int ProjectileTrailShape = 15;
+
+    float EffectScale(float intensity)
+    {
+        return 1 + 1.5f * (intensity - 1);
+    }
 
     WorldPoint Forward(WorldPoint origin, double yaw, float distance)
     {
         return {origin.x + std::sin(yaw) * distance, origin.y + std::cos(yaw) * distance};
     }
 
-    std::array<float, 4> FireColor(float alpha, bool corrupted)
+    std::array<float, 4> FireColor(float alpha, bool corrupted, float intensity = 1)
     {
-        return corrupted ? std::array<float, 4>{2.6f, .12f, 4.5f, alpha}
-                         : std::array<float, 4>{4.5f, .85f, .065f, alpha};
+        return corrupted ? std::array<float, 4>{2.6f * intensity,
+                                                .12f * intensity,
+                                                4.5f * intensity,
+                                                alpha}
+                         : std::array<float, 4>{4.5f * intensity,
+                                                .85f * intensity,
+                                                .065f * intensity,
+                                                alpha};
     }
 } // namespace
 
@@ -85,7 +98,12 @@ FireVfx::Particle* FireVfx::NewParticle()
     return &particle;
 }
 
-void FireVfx::Burst(WorldPoint position, float height, int count, float speed, bool corrupted)
+void FireVfx::Burst(WorldPoint position,
+                    float height,
+                    int count,
+                    float speed,
+                    bool corrupted,
+                    float intensity)
 {
     for (int i = 0; i < count; ++i)
     {
@@ -96,6 +114,7 @@ void FireVfx::Burst(WorldPoint position, float height, int count, float speed, b
         }
         auto& p = *particle;
         p.corrupted = corrupted;
+        p.intensity = intensity;
         const float angle = Random() * 2 * Pi;
         const float velocity = (.25f + Random() * .75f) * speed;
         p.position = position;
@@ -124,7 +143,8 @@ void FireVfx::SlashFlames(WorldPoint origin,
                           float radius,
                           float halfAngle,
                           bool skill,
-                          bool corrupted)
+                          bool corrupted,
+                          float intensity)
 {
     const int count = skill ? 32 : 18;
     for (int i = 0; i < count; ++i)
@@ -136,6 +156,7 @@ void FireVfx::SlashFlames(WorldPoint origin,
         }
         auto& p = *particle;
         p.corrupted = corrupted;
+        p.intensity = intensity;
         const double angle = yaw + (Random() * 2 - 1) * halfAngle;
         p.position = Forward(origin, angle, radius * (.65f + .25f * Random()));
         const float tangent = (skill ? 1.8f : 1.1f) * (.5f + Random());
@@ -160,7 +181,8 @@ void FireVfx::AddEffect(WorldPoint position,
                         float duration,
                         int shape,
                         bool corrupted,
-                        const std::array<float, 3>& glow)
+                        const std::array<float, 3>& glow,
+                        float intensity)
 {
     size_t searched = 0;
     while (m_Effects[m_EffectCursor].life > 0 && searched < EffectCapacity)
@@ -175,7 +197,18 @@ void FireVfx::AddEffect(WorldPoint position,
     }
     auto& e = m_Effects[m_EffectCursor];
     m_EffectCursor = (m_EffectCursor + 1) % EffectCapacity;
-    e = {position, yaw, height, radius, halfAngle, duration, duration, shape, corrupted, glow};
+    duration *= 1 + 1.15f * (intensity - 1);
+    e = {position,
+         yaw,
+         height,
+         radius,
+         halfAngle,
+         duration,
+         duration,
+         shape,
+         corrupted,
+         glow,
+         intensity};
 }
 
 void FireVfx::HeroSkillBurst(const Prototype& game,
@@ -190,16 +223,45 @@ void FireVfx::HeroSkillBurst(const Prototype& game,
     }
 }
 
-void FireVfx::Hit(WorldPoint position, float height, float strength, bool corrupted)
+void FireVfx::Hit(WorldPoint position,
+                  float height,
+                  float strength,
+                  bool corrupted,
+                  float intensity)
 {
-    Burst(position, height, int(9 * strength), 1.3f * strength, corrupted);
-    AddEffect(position, 0, .3f * strength, Pi, height, .22f, 2, corrupted);
+    Burst(position, height, int(9 * strength), 1.3f * strength, corrupted, intensity);
+    AddEffect(position,
+              0,
+              .3f * strength * EffectScale(intensity),
+              Pi,
+              height,
+              .22f,
+              2,
+              corrupted,
+              {},
+              intensity);
 }
 
-void FireVfx::Trail(WorldPoint position, double dx, double dy, bool arrow, bool corrupted)
+void FireVfx::Trail(WorldPoint position,
+                    double dx,
+                    double dy,
+                    bool arrow,
+                    bool corrupted,
+                    float intensity,
+                    bool ring)
 {
-    Burst(position, .98f, 2, .18f, corrupted);
-    AddEffect(position, std::atan2(dx, dy), arrow ? .25f : .38f, Pi, .98f, .12f, 7, corrupted);
+    Burst(position, .98f, 2, .18f, corrupted, intensity);
+    const float radius = ring ? .34f : (arrow ? .25f : .38f) * EffectScale(intensity);
+    AddEffect(position,
+              std::atan2(dx, dy),
+              radius,
+              Pi,
+              .98f,
+              ring ? .28f : .12f,
+              ring ? ProjectileRingShape : ProjectileTrailShape,
+              corrupted,
+              {},
+              intensity);
 }
 
 bool FireVfx::Visible(const Prototype& game, WorldPoint position, float radius) const
@@ -287,29 +349,30 @@ void FireVfx::WeaponContact(HeroSkillKind kind,
                             float width,
                             bool skill,
                             int contact,
-                            bool corrupted)
+                            bool corrupted,
+                            float intensity)
 {
     switch (kind)
     {
     case HeroSkillKind::AshField:
         if (skill)
         {
-            AddEffect(origin, yaw, width, Pi, .02f, .55f, 4, corrupted);
-            AddEffect(origin, yaw, width, Pi, .04f, .45f, 2, corrupted);
+            AddEffect(origin, yaw, width, Pi, .02f, .55f, 4, corrupted, {}, intensity);
+            AddEffect(origin, yaw, width, Pi, .04f, .45f, 2, corrupted, {}, intensity);
             for (int i = 0; i < 10; ++i)
             {
                 const auto point = Forward(origin, Random() * 2 * Pi, Random() * width);
-                Burst(point, .05f, 3, .45f, corrupted);
+                Burst(point, .05f, 3, .45f, corrupted, intensity);
             }
         }
         else
         {
-            Hit(Forward(origin, yaw, .55f), 1.1f, .7f, corrupted);
+            Hit(Forward(origin, yaw, .55f), 1.1f, .7f, corrupted, intensity);
         }
         break;
     case HeroSkillKind::ArrowFan:
-        Burst(Forward(origin, yaw, .6f), 1.0f, skill ? 15 : 6, .65f, corrupted);
-        AddEffect(origin, yaw, .7f, Pi, 1.0f, .18f, 7, corrupted);
+        Burst(Forward(origin, yaw, .6f), 1.0f, skill ? 15 : 6, .65f, corrupted, intensity);
+        AddEffect(origin, yaw, .7f, Pi, 1.0f, .18f, 7, corrupted, {}, intensity);
         break;
     case HeroSkillKind::GuardBreak:
         AddEffect(origin,
@@ -319,23 +382,40 @@ void FireVfx::WeaponContact(HeroSkillKind kind,
                   .65f,
                   .3f,
                   skill ? 2 : 3,
-                  corrupted);
+                  corrupted,
+                  {},
+                  intensity);
         if (!skill)
         {
-            SlashFlames(origin, yaw, range, 35 * Radians, false, corrupted);
+            SlashFlames(origin, yaw, range, 35 * Radians, false, corrupted, intensity);
         }
-        Burst(Forward(origin, yaw, 1.2f), .8f, skill ? 22 : 10, 1.6f, corrupted);
+        Burst(Forward(origin, yaw, 1.2f), .8f, skill ? 22 : 10, 1.6f, corrupted, intensity);
         break;
     case HeroSkillKind::Execution:
-        AddEffect(origin, yaw, range, (skill ? width : 65) * Radians, .85f, .35f, 3, corrupted);
-        SlashFlames(origin, yaw, range, (skill ? width : 65) * Radians, skill, corrupted);
+        AddEffect(origin,
+                  yaw,
+                  range,
+                  (skill ? width : 65) * Radians,
+                  .85f,
+                  .35f,
+                  3,
+                  corrupted,
+                  {},
+                  intensity);
+        SlashFlames(origin,
+                    yaw,
+                    range,
+                    (skill ? width : 65) * Radians,
+                    skill,
+                    corrupted,
+                    intensity);
         break;
     case HeroSkillKind::GroundSlam:
     {
         const auto impact = Forward(origin, yaw, 1.0f);
         const float radius = range * .72f;
-        AddEffect(impact, yaw, radius, Pi, .015f, skill ? 1.1f : .7f, 5, corrupted);
-        Burst(impact, .05f, skill ? 38 : 16, 2.0f, corrupted);
+        AddEffect(impact, yaw, radius, Pi, .015f, skill ? 1.1f : .7f, 5, corrupted, {}, intensity);
+        Burst(impact, .05f, skill ? 38 : 16, 2.0f, corrupted, intensity);
         const int plumes = skill ? 7 : 3;
         for (int i = 0; i < plumes; ++i)
         {
@@ -343,17 +423,27 @@ void FireVfx::WeaponContact(HeroSkillKind kind,
                   .04f,
                   3,
                   .7f,
-                  corrupted);
+                  corrupted,
+                  intensity);
         }
     }
     break;
     case HeroSkillKind::LongThrust:
-        AddEffect(origin, yaw, range, Pi, .9f, .25f, 7, corrupted);
-        Burst(Forward(origin, yaw, range * .7f), .9f, skill ? 16 : 6, .7f, corrupted);
+        AddEffect(origin, yaw, range, Pi, .9f, .25f, 7, corrupted, {}, intensity);
+        Burst(Forward(origin, yaw, range * .7f), .9f, skill ? 16 : 6, .7f, corrupted, intensity);
         break;
     case HeroSkillKind::Flurry:
-        AddEffect(origin, yaw + (contact % 2 ? -.045 : .045), range, Pi, .9f, .16f, 8, corrupted);
-        Burst(Forward(origin, yaw, range * .85f), .9f, skill ? 8 : 5, .45f, corrupted);
+        AddEffect(origin,
+                  yaw + (contact % 2 ? -.045 : .045),
+                  range,
+                  Pi,
+                  .9f,
+                  .16f,
+                  8,
+                  corrupted,
+                  {},
+                  intensity);
+        Burst(Forward(origin, yaw, range * .85f), .9f, skill ? 8 : 5, .45f, corrupted, intensity);
         break;
     case HeroSkillKind::Whirlwind:
         AddEffect(origin,
@@ -363,13 +453,16 @@ void FireVfx::WeaponContact(HeroSkillKind kind,
                   .8f,
                   .4f,
                   3,
-                  corrupted);
+                  corrupted,
+                  {},
+                  intensity);
         SlashFlames(origin,
                     yaw + contact * Pi,
                     range,
                     (skill ? 180 : 75) * Radians,
                     skill,
-                    corrupted);
+                    corrupted,
+                    intensity);
         break;
     }
 }
@@ -413,7 +506,8 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
                             float halfAngle,
                             float opacity,
                             bool corrupted,
-                            const std::array<float, 3>& glow = {})
+                            const std::array<float, 3>& glow = {},
+                            float intensity = 1)
     {
         FireVfxInstance instance;
         instance.center = project(origin, height);
@@ -426,8 +520,28 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
         instance.yAxis = {(forwardX - forwardY) * 40 * radius * zoom,
                           (forwardX + forwardY) * 20 * radius * zoom};
         instance.color = glow[0] > 0 ? std::array<float, 4>{glow[0], glow[1], glow[2], opacity}
-                                     : FireColor(opacity, corrupted);
+                                     : FireColor(opacity, corrupted, intensity);
         instance.shape = {float(shape), phase, halfAngle, 3};
+        AddInstance(instance, renderer);
+    };
+    const auto ring = [&](WorldPoint origin,
+                          double yaw,
+                          float height,
+                          float radius,
+                          float phase,
+                          float opacity,
+                          bool corrupted,
+                          float intensity)
+    {
+        const float dx = float(std::sin(yaw) - std::cos(yaw));
+        const float dy = float(std::sin(yaw) + std::cos(yaw)) * .5f;
+        const float unit = radius * EffectScale(intensity) * 40 * zoom / std::hypot(dx, dy);
+        FireVfxInstance instance;
+        instance.center = project(origin, height);
+        instance.xAxis = {-dy * unit, dx * unit};
+        instance.yAxis = {dx * unit * .54f, dy * unit * .54f};
+        instance.color = FireColor(opacity, corrupted, intensity);
+        instance.shape = {float(ProjectileRingShape), phase, Pi, 0};
         AddInstance(instance, renderer);
     };
 
@@ -630,6 +744,21 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
         flame.shape = {0, std::fmod(game.Time() * 2 + float(shot.Id() % 19), 1.0f), Pi, 7};
         AddInstance(flame, renderer);
     }
+    for (const auto& shot : game.m_Projectiles)
+    {
+        if (!shot.alive || !shot.EnabledInHierarchy() || shot.fireVfxIntensity <= 1)
+        {
+            continue;
+        }
+        ring(shot.WorldPosition(),
+             std::atan2(shot.directionX, shot.directionY),
+             .98f,
+             .38f,
+             0,
+             .87f,
+             shot.corruptedVfx,
+             shot.fireVfxIntensity);
+    }
 
     // A small charcoal haze goes behind the emissive shapes.
     const auto particles = [&](bool smoke)
@@ -642,7 +771,8 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
             }
             const float phase = 1 - p.life / p.duration;
             const float fade = (1 - phase) * (1 - phase);
-            const float size = p.size * 40 * zoom * (smoke ? 1 + phase * 2 : 1);
+            const float size =
+                p.size * EffectScale(p.intensity) * 40 * zoom * (smoke ? 1 + phase * 2 : 1);
             FireVfxInstance instance;
             instance.center = project(p.position, p.height);
             instance.xAxis = {size * (p.shape == 1 ? .18f : 1), 0};
@@ -656,7 +786,7 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
                 instance.yAxis = {dx / length * size * 2.3f, dy / length * size * 2.3f};
             }
             instance.color = smoke ? std::array<float, 4>{.025f, .015f, .012f, fade * .30f}
-                                   : FireColor(fade * .8f, p.corrupted);
+                                   : FireColor(fade * .8f, p.corrupted, p.intensity);
             instance.shape = {float(p.shape), phase, Pi, p.seed};
             AddInstance(instance, renderer);
         }
@@ -669,11 +799,24 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
             continue;
         }
         const float phase = 1 - e.life / e.duration;
-        const float radius =
-            e.shape == 4 || e.shape == 5 || e.shape == 7 || e.shape == 8 || e.shape == 13
-                ? e.radius
-                : e.radius * (.45f + .55f * phase);
-        if (e.shape == 13)
+        const float fade = 1 - phase;
+        const float radius = e.shape == 4 || e.shape == 5 || e.shape == 7 || e.shape == 8
+                                     || e.shape == 13 || e.shape == ProjectileTrailShape
+                                     || e.shape == ProjectileRingShape
+                                 ? e.radius
+                                 : e.radius * (.45f + .55f * phase);
+        if (e.shape == ProjectileRingShape)
+        {
+            ring(e.position,
+                 e.yaw,
+                 e.height,
+                 radius * (1 + .45f * phase),
+                 phase,
+                 .64f * fade * fade,
+                 e.corrupted,
+                 e.intensity);
+        }
+        else if (e.shape == 13)
         {
             FireVfxInstance instance;
             instance.center = project(e.position, e.height);
@@ -682,11 +825,11 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
             const float opacity = (1 - phase) * .85f;
             instance.color = e.glow[0] > 0
                                  ? std::array<float, 4>{e.glow[0], e.glow[1], e.glow[2], opacity}
-                                 : FireColor(opacity, e.corrupted);
+                                 : FireColor(opacity, e.corrupted, e.intensity);
             instance.shape = {13, phase, Pi, 5};
             AddInstance(instance, renderer);
         }
-        else if (e.shape == 7 || e.shape == 8)
+        else if (e.shape == 7 || e.shape == 8 || e.shape == ProjectileTrailShape)
         {
             // Project a narrow strip along the actual world-space thrust/flight direction.
             const auto a = project(e.position, e.height);
@@ -696,25 +839,52 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
             const float length = (std::max)(.001f, std::hypot(dx, dy));
             FireVfxInstance instance;
             instance.center = {(a[0] + b[0]) * .5f, (a[1] + b[1]) * .5f};
-            const float thickness = (e.shape == 8 ? 2.5f : 5.0f) * zoom;
+            const float thickness = (e.shape == 8 ? 2.5f : 5.0f) * zoom * EffectScale(e.intensity);
             instance.xAxis = {-dy / length * thickness, dx / length * thickness};
             instance.yAxis = {dx * .5f, dy * .5f};
-            instance.color = FireColor((1 - phase) * .9f, e.corrupted);
+            instance.color = FireColor(fade * .9f, e.corrupted, e.intensity);
             instance.shape = {e.shape == 8 ? 8.0f : 1.0f, phase, Pi, 0};
+            if (e.shape != ProjectileTrailShape && e.intensity > 1)
+            {
+                auto afterimage = instance;
+                afterimage.center[0] -= dx * .12f;
+                afterimage.center[1] -= dy * .12f;
+                afterimage.xAxis[0] *= 1.65f;
+                afterimage.xAxis[1] *= 1.65f;
+                afterimage.color[3] *= .32f;
+                afterimage.shape[1] *= .6f;
+                AddInstance(afterimage, renderer);
+            }
             AddInstance(instance, renderer);
         }
         else
         {
+            const float size = radius * (1 + .40f * (e.intensity - 1));
+            if (e.shape == 3 && e.intensity > 1)
+            {
+                ground(e.position,
+                       e.yaw - .16,
+                       size * 1.12f,
+                       e.height,
+                       e.shape,
+                       phase * .6f,
+                       e.halfAngle,
+                       fade * .25f,
+                       e.corrupted,
+                       e.glow,
+                       e.intensity);
+            }
             ground(e.position,
                    e.yaw,
-                   radius,
+                   size,
                    e.height,
                    e.shape,
                    phase,
                    e.halfAngle,
-                   (1 - phase) * .8f,
+                   fade * .8f,
                    e.corrupted,
-                   e.glow);
+                   e.glow,
+                   e.intensity);
         }
     }
 
@@ -728,11 +898,12 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
         const float duration = player.attackReleaseAt - player.weaponAttackStart;
         const float charge = std::clamp(elapsed / (std::max)(.001f, duration), 0.0f, 1.0f);
         const auto position = Forward(player.WorldPosition(), player.ModelYaw(), .45f);
+        const float scale = zoom * EffectScale(player.attackVfxIntensity);
         FireVfxInstance flame;
         flame.center = project(position, 1.05f);
-        flame.xAxis = {(3 + charge * 3) * zoom, 0};
-        flame.yAxis = {0, (6 + charge * 6) * zoom};
-        flame.color = FireColor(.35f + .35f * charge, corrupted);
+        flame.xAxis = {(3 + charge * 3) * scale, 0};
+        flame.yAxis = {0, (6 + charge * 6) * scale};
+        flame.color = FireColor(.35f + .35f * charge, corrupted, player.attackVfxIntensity);
         flame.shape = {0, charge, Pi, 2};
         AddInstance(flame, renderer);
     }
@@ -745,9 +916,20 @@ void FireVfx::Draw(const Prototype& game, Renderer& renderer)
         {
             const auto center =
                 skill.kind == HeroSkillKind::AshField ? cast.center : player.WorldPosition();
-            const float radius =
-                skill.kind == HeroSkillKind::AshField ? skill.width : .5f + charge * .3f;
-            ground(center, cast.yaw, radius, .02f, 4, charge, Pi, .2f + .3f * charge, corrupted);
+            const float radius = skill.kind == HeroSkillKind::AshField
+                                     ? skill.width
+                                     : (.5f + charge * .3f) * EffectScale(cast.vfxIntensity);
+            ground(center,
+                   cast.yaw,
+                   radius,
+                   .02f,
+                   4,
+                   charge,
+                   Pi,
+                   .2f + .3f * charge,
+                   corrupted,
+                   {},
+                   cast.vfxIntensity);
         }
     }
     particles(false);

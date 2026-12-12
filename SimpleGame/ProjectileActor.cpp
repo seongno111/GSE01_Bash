@@ -194,13 +194,13 @@ void ProjectileActor::Update(float dt)
         }
         else if (!hostile)
         {
-            m_Game.m_FireVfx.Hit(WorldPosition(), .98f, .6f, corruptedVfx);
+            m_Game.m_FireVfx.Hit(WorldPosition(), .98f, .6f, corruptedVfx, fireVfxIntensity);
         }
         Destroy();
     }
     if (!hostile || bossVfx)
     {
-        const float TrailInterval = hostile ? .04f : .025f;
+        const float TrailInterval = hostile ? .04f : fireVfxIntensity > 1 ? .03f : .025f;
         fireTrailTime += dt;
         const int count = (std::min)(hostile ? 4 : 8, int(fireTrailTime / TrailInterval));
         if (count > 0)
@@ -222,7 +222,16 @@ void ProjectileActor::Update(float dt)
                 }
                 else
                 {
-                    m_Game.m_FireVfx.Trail(point, directionX, directionY, arrow, corruptedVfx);
+                    // Every fifth sample leaves a ring at a fixed point on the flight path.
+                    const bool ring = fireVfxIntensity > 1 && fireTrailSamples % 5 == 0;
+                    ++fireTrailSamples;
+                    m_Game.m_FireVfx.Trail(point,
+                                           directionX,
+                                           directionY,
+                                           arrow,
+                                           corruptedVfx,
+                                           fireVfxIntensity,
+                                           ring);
                 }
             }
         }
@@ -264,7 +273,8 @@ void ProjectileActor::Draw(Renderer& r)
         }
         const Color flame = corruptedVfx ? Color(.58f, .08f, 1.0f) : Color(1.0f, .62f, .24f);
         const Color core = corruptedVfx ? Color(.82f, .42f, 1.0f) : Color(1.0f, .88f, .59f);
-        r.Line(tail, head, 3 * m_Game.m_Zoom, flame.Radiance(5));
-        r.Ellipse(head, 3 * m_Game.m_Zoom, 3 * m_Game.m_Zoom, core.Radiance(7));
+        const float size = 3 * m_Game.m_Zoom * fireVfxIntensity;
+        r.Line(tail, head, size, flame.Radiance(5 * fireVfxIntensity));
+        r.Ellipse(head, size, size, core.Radiance(7 * fireVfxIntensity));
     }
 }
