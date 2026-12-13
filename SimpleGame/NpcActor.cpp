@@ -154,6 +154,11 @@ void NpcActor::GainServiceExperience(int amount)
     nextServiceExperienceAt = m_World.Time() + NpcRules::ServiceExperienceInterval;
 }
 
+bool NpcActor::IsMutated() const
+{
+    return vitals.corruption >= GameRules::MutationThreshold;
+}
+
 void NpcActor::Update(float dt)
 {
     m_World.UpdateActor(*this, dt);
@@ -192,7 +197,7 @@ void NpcActor::Draw(Renderer& r)
         return;
     }
     r.Ellipse({p.x, p.y + 2 * z}, 15 * z, 6 * z, Color(0.01f, 0.02f, 0.02f, 0.6f));
-    const bool mutant = vitals.corruption >= GameRules::MutationThreshold;
+    const bool mutant = IsMutated();
     const unsigned sprite = mutant ? 9u : 1u + static_cast<unsigned>(profile.role);
     const Color tint = vitals.frenzy ? Color(1, 0.55f, 0.7f) : Color();
     if (!r.DrawUnitSprite(sprite, p, (mutant ? 78.0f : 72.0f) * z, SpritePose(), tint))
@@ -260,7 +265,7 @@ void NpcActor::DrawOverlay(Renderer& r)
     const Color color = hero            ? GameRules::Gold
                         : vitals.frenzy ? GameRules::Violet
                                         : GameRules::Paper;
-    const float height = vitals.corruption >= GameRules::MutationThreshold ? 78.0f : 72.0f;
+    const float height = IsMutated() ? 78.0f : 72.0f;
     const std::string rank = hero ? std::string("[영웅] ") + hero->title + " · " : "";
     const std::string activity =
         heroCast != VillageHeroSkill::None ? HeroSkillName(heroCast)

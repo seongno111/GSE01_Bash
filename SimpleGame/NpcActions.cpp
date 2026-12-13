@@ -727,6 +727,10 @@ bool NpcWorld::Crime(NpcEntity attacker, NpcEntity target)
     }
     const auto* initiator = Npc(attacker);
     const auto* victimNpc = Npc(target);
+    if ((initiator && initiator->IsMutated()) || (victimNpc && victimNpc->IsMutated()))
+    {
+        return false;
+    }
     const bool beginsCrime = initiator ? initiator->vitals.frenzy
                                              || initiator->profile.role == NpcRole::Raider
                                              || !Hostile(*initiator, target)
@@ -825,13 +829,17 @@ void NpcWorld::Damage(NpcEntity attacker, NpcEntity target, float amount, bool r
             }
             Event(victim->profile.name + " 사망.");
             const auto* killer = Resolve(attacker);
-            RecordWorldEvent(killer && unlawful ? "murder"
+            const bool hunted = victim->IsMutated() && (source || attacker == PlayerEntity);
+            RecordWorldEvent(hunted ? "mutant_hunt"
+                             : killer && unlawful ? "murder"
                              : killer           ? "kill"
                                                 : "death",
-                             victim->profile.name + (killer && unlawful ? " 살해됨" : " 사망"),
+                             victim->profile.name + (hunted ? " · 변이체 토벌"
+                                                     : killer && unlawful ? " 살해됨" : " 사망"),
                              victim->WorldPosition(),
                              killer,
                              victim);
+            SendRevivalRequest(*victim);
             if (victim->heroVillage >= 0)
             {
                 const size_t village = size_t(victim->heroVillage);
@@ -856,7 +864,10 @@ void NpcWorld::Damage(NpcEntity attacker, NpcEntity target, float amount, bool r
         bool unlawful = false;
         if (source)
         {
-            source->relations[PlayerEntity].grudge = 1;
+            if (!source->IsMutated())
+            {
+                source->relations[PlayerEntity].grudge = 1;
+            }
             if (robbery)
             {
                 const int taken = (std::min)(12, m_Game.Player().gold);

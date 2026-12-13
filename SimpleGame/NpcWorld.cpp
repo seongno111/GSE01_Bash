@@ -309,7 +309,12 @@ bool NpcWorld::Hostile(const NpcActor& npc, NpcEntity entity) const
     {
         return false;
     }
-    if (entity >= 10000 || npc.vitals.frenzy)
+    if (entity >= 10000 || npc.vitals.frenzy || npc.IsMutated())
+    {
+        return true;
+    }
+    const auto* other = Npc(entity);
+    if (other && other->vitals.alive && other->IsMutated())
     {
         return true;
     }
@@ -535,12 +540,28 @@ void NpcWorld::UpdateActor(NpcActor& npc, float dt)
     {
         v.holyPower = (std::min)(100.0f, v.holyPower + dt * NpcRules::PriestHolyRegeneration);
     }
+    const bool wasMutated = npc.IsMutated();
     if (!InVillage(npc.WorldPosition()))
     {
         const float resistance = std::clamp(v.holyPower * 0.005f + v.wisdom * 0.002f, 0.0f, 0.75f);
         v.corruption = (std::min)(150.0f, v.corruption + dt * 0.12f * (1 - resistance));
     }
-    if (!v.frenzy && v.corruption >= 85 && npc.profile.corruptionWeight >= 0.8f)
+    if (npc.IsMutated() && (!wasMutated || !v.frenzy || npc.mission.type != VillageMission::None
+                            || npc.heroJourney >= 0 || npc.execution.IsTacticalRetreat()))
+    {
+        ResetNpcAction(npc);
+        npc.mission = {};
+        npc.bossHuntMusterUntil = 0;
+        npc.heroJourney = -1;
+        npc.heroJourneyTarget = NoNpcEntity;
+        npc.heroReturning = false;
+        npc.heroCast = VillageHeroSkill::None;
+        npc.supportCall = {};
+        v.frenzy = true;
+        npc.nextSense = 0;
+        RecordWorldEvent("mutation", npc.profile.name + " · 오염 변이", npc.WorldPosition(), &npc);
+    }
+    else if (!v.frenzy && v.corruption >= 85 && npc.profile.corruptionWeight >= 0.8f)
     {
         v.frenzy = true;
         Event(npc.profile.name + "의 오염 광폭화: 주변 대상을 가리지 않는다.");
@@ -565,7 +586,7 @@ void NpcWorld::UpdateActor(NpcActor& npc, float dt)
     const bool bossHunt = npc.mission.type == VillageMission::BossHunt;
     const bool retreat = bossHunt && !npc.mission.returning
                              ? v.health <= v.maxHealth * .30f || npc.mission.regrouping
-                             : threat && NeedsRetreat(npc, threats);
+                             : threat && !npc.IsMutated() && NeedsRetreat(npc, threats);
     npc.mode = retreat ? NpcMode::Evacuate
                : threat || npc.supportCall.expires > m_Time ? NpcMode::Combat
                                                             : NpcMode::Daily;
@@ -912,7 +933,7 @@ void NpcWorld::BuildCandidates(NpcActor& npc)
             require(
                 combat
                     && (npc.mode == NpcMode::Evacuate
-                        || (npc.mission.type != VillageMission::BossHunt
+                        || (!npc.IsMutated() && npc.mission.type != VillageMission::BossHunt
                             && role == NpcRole::Merchant && v.health < v.maxHealth * 0.6f)),
                 "대피가 필요한 부상/자원 고갈 없음");
             break;

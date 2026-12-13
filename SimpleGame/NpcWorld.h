@@ -235,6 +235,7 @@ private:
     void UpdateOutposts();
     bool UpdateOutpostEnemy(EnemyActor& enemy, float dt);
     void VillageIncident(size_t from, size_t to, float amount);
+    void SendRevivalRequest(NpcActor& patient);
     void UpdateCommunication();
     void UpdateMigrationChoices();
     bool UpdateMigration(NpcActor& npc, float dt);
@@ -350,6 +351,7 @@ private:
                                        events)
     };
 
+    void LaunchCarrier(CarrierPost post);
     std::vector<CarrierPost> m_CarrierPosts;
     std::uint64_t m_NextCarrierPost = 1;
 

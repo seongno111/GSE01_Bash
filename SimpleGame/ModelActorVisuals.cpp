@@ -102,7 +102,7 @@ const Models::Pose& GameActor::ModelRenderPose(const Models::ModelInstance&,
 
 bool NpcActor::DrawNpcModel(Renderer& renderer)
 {
-    const bool mutant = vitals.corruption >= GameRules::MutationThreshold;
+    const bool mutant = IsMutated();
     const bool performing = execution.phase == NpcPhase::Perform;
     const bool recovering = execution.phase == NpcPhase::Recover;
     const bool attacking =

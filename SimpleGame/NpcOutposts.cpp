@@ -386,6 +386,11 @@ bool NpcWorld::DispatchBossHunt(size_t village, int residents)
         society.bossHuntStatus = "공격 가능한 거점 대기";
         return false;
     }
+    if (hero->heroJourney >= 0 && hero->heroJourneyTarget != NoNpcEntity)
+    {
+        society.bossHuntStatus = "대사제 부활 지원 복귀 대기";
+        return false;
+    }
     auto fighters = BossHuntVolunteers(village, BossHuntInitialLimit - 1, 1);
     const bool heroReady = CanJoinBossHunt(*hero);
     if (!heroReady || fighters.size() < 4)

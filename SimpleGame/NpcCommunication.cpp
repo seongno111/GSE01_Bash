@@ -125,6 +125,55 @@ double NpcWorld::JourneyBudget(WorldPoint from, WorldPoint to, float speed) cons
     return (std::abs(from.x - to.x) + std::abs(from.y - to.y)) / (std::max)(0.5f, speed) * 1.8 + 60;
 }
 
+void NpcWorld::LaunchCarrier(CarrierPost post)
+{
+    const auto source = post.source;
+    post.id = m_NextCarrierPost++;
+    post.departedAt = m_Time;
+    const auto from = Villages[source].center;
+    const auto to = Villages[post.destination].center;
+    post.arrivesAt = m_Time + Length(to.x - from.x, to.y - from.y) / CarrierPigeonSpeed;
+    auto& bird = m_Game.Scene().Spawn<CarrierBirdActor>(m_Game.m_GameplayRoot, m_Game, *this);
+    bird.SetWorldPosition(from.x, from.y);
+    post.bird = bird.Id();
+    ++m_Societies[source].postsSent;
+    RecordWorldEvent("pigeon_departure",
+                     std::string(Villages[source].name) + " → "
+                         + Villages[post.destination].name + " 전서구 발송 #"
+                         + std::to_string(post.id) + ", 비행 "
+                         + std::to_string(int(std::ceil(post.arrivesAt - m_Time))) + "초",
+                     from);
+    m_CarrierPosts.push_back(std::move(post));
+}
+
+void NpcWorld::SendRevivalRequest(NpcActor& patient)
+{
+    constexpr size_t Cathedral = 0;
+    patient.vitals.revivalRequest = 0;
+    patient.vitals.revivalDelivered = false;
+    const auto position = patient.WorldPosition();
+    const int source = VillageAt(position);
+    if (source < 0 || size_t(source) == Cathedral || !HeroFriendlyVillage(Cathedral, size_t(source))
+        || !HeroFriendlyVillage(Cathedral, patient.profile.village))
+    {
+        return;
+    }
+    CarrierPost post;
+    post.source = size_t(source);
+    post.destination = Cathedral;
+    RecordWorldEvent("revival_request",
+                     std::string(Villages[post.source].name) + " → 성당 마을 · "
+                         + patient.profile.name + " (" + NpcRoleName(patient.profile.role)
+                         + ") 부활 요청 · 사망 위치 (" + std::to_string(int(std::round(position.x)))
+                         + ", " + std::to_string(int(std::round(position.y))) + ")",
+                     position,
+                     nullptr,
+                     &patient);
+    post.events.push_back(m_WorldEvents.back());
+    patient.vitals.revivalRequest = post.events.front().id;
+    LaunchCarrier(std::move(post));
+}
+
 void NpcWorld::UpdateCommunication()
 {
     for (auto it = m_CarrierPosts.begin(); it != m_CarrierPosts.end();)
@@ -183,6 +232,22 @@ void NpcWorld::UpdateCommunication()
                          noticeboard);
         for (const auto& event : it->events)
         {
+            if (event.type == "revival_request")
+            {
+                auto* patient = dynamic_cast<NpcActor*>(m_Game.Scene().Find(event.subject));
+                if (patient && !patient->vitals.alive && patient->vitals.revivalRequest == event.id
+                    && HeroFriendlyVillage(it->destination, it->source))
+                {
+                    patient->vitals.revivalDelivered = true;
+                    RecordWorldEvent("revival_received",
+                                     "대사제 부활 요청 접수 · " + event.text,
+                                     event.position,
+                                     Npc(m_Heroes[it->destination].holder),
+                                     patient,
+                                     event.id);
+                }
+                continue;
+            }
             RecordWorldEvent("pigeon_rumor",
                              "전서구 소식: " + event.text,
                              noticeboard,
@@ -230,13 +295,8 @@ void NpcWorld::UpdateCommunication()
             continue;
         }
         CarrierPost post;
-        post.id = m_NextCarrierPost++;
         post.source = source;
         post.destination = neighbors[sender.postsSent % neighbors.size()];
-        post.departedAt = m_Time;
-        const auto from = Villages[source].center;
-        const auto to = Villages[post.destination].center;
-        post.arrivesAt = m_Time + Length(to.x - from.x, to.y - from.y) / CarrierPigeonSpeed;
         post.reports = sender.known;
         for (auto event = m_WorldEvents.rbegin();
              event != m_WorldEvents.rend() && post.events.size() < 4;
@@ -265,16 +325,6 @@ void NpcWorld::UpdateCommunication()
                 post.events.push_back(*event);
             }
         }
-        auto& bird = m_Game.Scene().Spawn<CarrierBirdActor>(m_Game.m_GameplayRoot, m_Game, *this);
-        bird.SetWorldPosition(from.x, from.y);
-        post.bird = bird.Id();
-        ++sender.postsSent;
-        RecordWorldEvent("pigeon_departure",
-                         std::string(Villages[source].name) + " → "
-                             + Villages[post.destination].name + " 전서구 발송 #"
-                             + std::to_string(post.id) + ", 비행 "
-                             + std::to_string(int(std::ceil(post.arrivesAt - m_Time))) + "초",
-                         from);
-        m_CarrierPosts.push_back(std::move(post));
+        LaunchCarrier(std::move(post));
     }
 }

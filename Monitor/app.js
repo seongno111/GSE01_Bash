@@ -11,6 +11,11 @@ const eventNames = { murder: '살인', kill: '인간 격퇴', death: '사망', r
 Object.assign(eventNames, { hero_succession: '영웅 계승', hero_journey: '영웅 원정', hero_skill: '영웅 스킬', hero_revive: '부활' });
 eventNames.npc_level_up = 'NPC 레벨 상승';
 eventNames.support_call = '전투 지원 요청';
+eventNames.revival_request = '전서구 부활 요청';
+eventNames.revival_received = '대사제 부활 요청 접수';
+eventNames.mutation = 'NPC 오염 변이';
+eventNames.mutant_hunt = '변이 NPC 토벌';
+eventNames.mutant_purified = '변이 NPC 정화 부활';
 eventNames.retreat_support = '마을 복귀 지원 요청';
 Object.assign(eventNames, {
     boss_hunt_departure: '보스 토벌 원정 출발',

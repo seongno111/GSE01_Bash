@@ -126,6 +126,8 @@ struct NpcVitals
     int dawnOil = 0;
     bool alive = true;
     bool frenzy = false;
+    std::uint64_t revivalRequest = 0;
+    bool revivalDelivered = false;
 };
 
 struct NpcBirthStats
@@ -353,6 +355,7 @@ public:
         return vitals.moveSpeed * (HeroTitle() ? NpcRules::HeroMoveMultiplier : 1);
     }
     bool DrawNpcModel(Renderer& renderer);
+    bool IsMutated() const;
     void Update(float dt) override;
     void Draw(Renderer& renderer) override;
     void DrawOverlay(Renderer& renderer) override;

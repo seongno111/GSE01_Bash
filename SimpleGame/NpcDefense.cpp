@@ -135,14 +135,36 @@ void NpcWorld::CallForSupport(NpcActor& npc, NpcEntity enemy, unsigned threats, 
     }
     const double callRange = atHome ? 28 : 14;
     constexpr size_t MaxResponders = 3;
-    npc.nextSupportCall = m_Time + 12;
     const auto origin = npc.WorldPosition();
+    WorldPoint searchPoint = origin;
+    if (atHome)
+    {
+        const auto* pursuer = Alive(enemy) ? Resolve(enemy) : nullptr;
+        if (!pursuer || InsideSanctuary(pursuer->WorldX(), pursuer->WorldY())
+            || Length(origin.x - pursuer->WorldX(), origin.y - pursuer->WorldY()) >= callRange)
+        {
+            return;
+        }
+        searchPoint = pursuer->WorldPosition();
+    }
+    npc.nextSupportCall = m_Time + 12;
+    size_t responders = 0;
     std::vector<std::pair<double, NpcActor*>> eligible;
     for (ActorId id : NearbyNpcs(origin, callRange))
     {
         auto* ally = static_cast<NpcActor*>(m_Game.Scene().Find(id));
+        if (ally && ally->vitals.alive && ally->profile.village == npc.profile.village
+            && ally->supportCall.expires > m_Time && ally->supportCall.threat == enemy)
+        {
+            if (++responders >= MaxResponders)
+            {
+                return;
+            }
+            continue;
+        }
         if (!ally || ally == &npc || ally->mode == NpcMode::Evacuate
             || ally->mode == NpcMode::Combat || ally->supportCall.expires > m_Time
+            || ally->cooldown[size_t(NpcAction::Guard)] > m_Time
             || !HealingAlly(npc, ally->Entity()) || (enemy && !Hostile(*ally, enemy))
             || (atHome
                 && (ally->profile.village != npc.profile.village
@@ -166,12 +188,12 @@ void NpcWorld::CallForSupport(NpcActor& npc, NpcEntity enemy, unsigned threats, 
                   return a.first == b.first ? a.second->Entity() < b.second->Entity()
                                             : a.first < b.first;
               });
-    const size_t count = (std::min)(MaxResponders, eligible.size());
+    const size_t count = (std::min)(MaxResponders - responders, eligible.size());
     for (size_t i = 0; i < count; ++i)
     {
         auto& ally = *eligible[i].second;
-        // A shout gives the caller's position. The helper still needs sight to attack.
-        ally.supportCall = {npc.Entity(), enemy, origin, m_Time + (atHome ? 24 : 14)};
+        // Search the reported location. The helper still needs sight to attack.
+        ally.supportCall = {npc.Entity(), enemy, searchPoint, m_Time + (atHome ? 24 : 14)};
         ally.nextSense = m_Time;
         ally.nextDecision = m_Time;
     }
@@ -350,13 +372,9 @@ bool NpcWorld::UpdateVillageRetreat(NpcActor& npc, const ThreatAssessment& threa
         m_Time >= run.startedAt + run.timeBudget || (returning && m_Time >= mission.deadline);
     if (atRefuge || timedOut)
     {
-        if (atRefuge
-            && (run.target || !returning || npc.vitals.health < npc.vitals.maxHealth * .8f))
+        if (atRefuge && run.target)
         {
-            const auto* pursuer = Alive(run.target) ? Resolve(run.target) : nullptr;
-            const bool nearby =
-                pursuer && Length(origin.x - pursuer->WorldX(), origin.y - pursuer->WorldY()) < 28;
-            CallForSupport(npc, nearby ? run.target : NoNpcEntity, nearby ? 1 : 0, true);
+            CallForSupport(npc, run.target, 1, true);
         }
         if (returning)
         {
@@ -433,6 +451,12 @@ bool NpcWorld::RespondToThreat(NpcActor& npc, const ThreatAssessment& threat, fl
     if (samePlan)
     {
         Execute(npc, dt);
+        if (helping && !targetMemory && run.phase == NpcPhase::Complete
+            && (run.action == NpcAction::Guard || !run.applied))
+        {
+            npc.supportCall = {};
+            npc.nextSense = m_Time;
+        }
         return true;
     }
     if (active)

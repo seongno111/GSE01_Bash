@@ -155,11 +155,15 @@ bool NpcWorld::HeroFriendlyVillage(size_t home, size_t other) const
 
 bool NpcWorld::CanReviveWithHero(const NpcActor& hero, const NpcActor& patient) const
 {
+    if (patient.vitals.alive || !patient.EnabledInHierarchy())
+    {
+        return false;
+    }
     const int location = VillageAt(patient.WorldPosition());
-    return !patient.vitals.alive && patient.EnabledInHierarchy() && !patient.vitals.frenzy
-           && patient.vitals.corruption < MutationThreshold && !Hostile(hero, patient.Entity())
-           && !Hostile(patient, hero.Entity())
-           && HeroFriendlyVillage(hero.profile.village, patient.profile.village)
+    const bool eligible = patient.IsMutated()
+                          || (!patient.vitals.frenzy && !Hostile(hero, patient.Entity())
+                              && !Hostile(patient, hero.Entity()));
+    return eligible && HeroFriendlyVillage(hero.profile.village, patient.profile.village)
            && (location >= 0 ? HeroFriendlyVillage(hero.profile.village, size_t(location))
                              : DistanceBetween(hero.WorldPosition(), patient.WorldPosition()) <= 6);
 }
@@ -187,14 +191,30 @@ bool NpcWorld::ResolveHeroSkill(NpcActor& npc)
         ResetNpcAction(*patient);
         patient->mission = {};
         patient->ResetAnimation();
+        const bool purified = patient->IsMutated();
+        if (purified)
+        {
+            patient->vitals.corruption = 0;
+            patient->vitals.frenzy = false;
+            patient->knowledge.clear();
+            patient->supportCall = {};
+            RecordWorldEvent("mutant_purified",
+                             patient->profile.name + " · 대사제의 정화 부활",
+                             patient->WorldPosition(),
+                             &npc,
+                             patient);
+        }
         patient->vitals.alive = true;
+        patient->vitals.revivalRequest = 0;
+        patient->vitals.revivalDelivered = false;
         patient->vitals.health = patient->vitals.maxHealth * .55f;
         patient->vitals.morale = (std::max)(.55f, patient->vitals.morale);
         patient->vitals.fatigue = (std::min)(.45f, patient->vitals.fatigue);
         patient->heroWardUntil = m_Time + 5;
         patient->mode = NpcMode::Daily;
         patient->nextSense = m_Time;
-        patient->lastResult = "대사제의 기도로 되살아났다";
+        patient->lastResult = purified ? "대사제의 기도로 정화되어 되살아났다"
+                                       : "대사제의 기도로 되살아났다";
         seat.reviveReadyAt = m_Time + 90;
         affected = patient;
         count = 1;
@@ -486,11 +506,13 @@ bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt, NpcEntity priorityThre
             && !npc.heroReturning)
         {
             const NpcActor* nearest = nullptr;
+            const NpcActor* requested = nullptr;
             double best = std::numeric_limits<double>::max();
             for (ActorId id : m_Actors)
             {
                 const auto* patient = static_cast<const NpcActor*>(m_Game.Scene().Find(id));
-                if (!patient || !CanReviveWithHero(npc, *patient)
+                if (!patient || (npc.heroJourney >= 0 && patient->Entity() != npc.heroJourneyTarget)
+                    || !CanReviveWithHero(npc, *patient)
                     || !Walkable(patient->WorldX(), patient->WorldY()))
                 {
                     continue;
@@ -500,25 +522,37 @@ bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt, NpcEntity priorityThre
                 {
                     return start(VillageHeroSkill::Revive, 6, 2.2, patient, patient->Entity());
                 }
-                if (distance < best && VillageAt(patient->WorldPosition()) >= 0)
+                const int location = VillageAt(patient->WorldPosition());
+                if (location == int(home) && distance < best)
                 {
                     best = distance;
                     nearest = patient;
                 }
+                else if (location >= 0 && location != int(home) && patient->vitals.revivalDelivered
+                         && (!requested || patient->vitals.revivalRequest < requested->vitals.revivalRequest))
+                {
+                    requested = patient;
+                }
             }
-            if (nearest && npc.heroJourney < 0 && npc.mode == NpcMode::Daily
-                && m_Time >= npc.heroNextRouteRetry)
+            const bool canLeave = !m_Societies[home].underAttack && !m_Societies[home].threatened
+                                  && npc.vitals.health >= npc.vitals.maxHealth * .70f
+                                  && npc.bossHuntMusterUntil <= m_Time;
+            const auto* patient = nearest ? nearest : (canLeave ? requested : nullptr);
+            if (patient && npc.heroJourney < 0 && npc.mode == NpcMode::Daily
+                && npc.mission.type == VillageMission::None && m_Time >= npc.heroNextRouteRetry)
             {
-                npc.heroJourney = VillageAt(nearest->WorldPosition());
-                npc.heroJourneyTarget = nearest->Entity();
+                npc.heroJourney = VillageAt(patient->WorldPosition());
+                npc.heroJourneyTarget = patient->Entity();
                 npc.heroJourneyDeadline =
-                    m_Time + JourneyBudget(origin, nearest->WorldPosition(), npc.MoveSpeed());
+                    m_Time + JourneyBudget(origin, patient->WorldPosition(), npc.MoveSpeed());
                 ResetNpcAction(npc);
                 RecordWorldEvent("hero_journey",
-                                 npc.profile.name + "의 부활 원정",
+                                 npc.profile.name + " · " + Villages[size_t(npc.heroJourney)].name
+                                     + "의 " + patient->profile.name + " 부활 지원 출발",
                                  origin,
                                  &npc,
-                                 nearest);
+                                 patient,
+                                 patient->vitals.revivalRequest);
             }
         }
         if (!committed && npc.heroJourney < 0 && npc.mode == NpcMode::Daily
