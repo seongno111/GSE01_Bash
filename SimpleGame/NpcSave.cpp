@@ -102,6 +102,28 @@ void NpcWorld::RestoreProgress(SavedProgress state, const std::map<ActorId, Acto
     m_Accumulator = std::move(state.Accumulator);
     m_Economies = std::move(state.Economies);
     m_Societies = std::move(state.Societies);
+    for (size_t village = 0; village < m_Societies.size(); ++village)
+    {
+        auto& society = m_Societies[village];
+        const double interval = NpcRules::BossHuntDepartureInterval;
+        if (society.bossHuntInterval < interval)
+        {
+            if (society.bossHunts == 0)
+            {
+                society.nextBossHunt = (std::max)(society.nextBossHunt,
+                                                  m_Time + NpcRules::FirstBossHuntDelay(village));
+            }
+            else
+            {
+                // Saves without an interval used the original 150-second departure cooldown.
+                const double previous =
+                    society.bossHuntInterval > 0 ? society.bossHuntInterval : 150;
+                society.nextBossHunt =
+                    (std::max)(society.nextBossHunt, m_Time) + interval - previous;
+            }
+        }
+        society.bossHuntInterval = interval;
+    }
     m_Outposts = std::move(state.Outposts);
     m_Enemies = std::move(state.Enemies);
     m_CarrierPosts = std::move(state.CarrierPosts);

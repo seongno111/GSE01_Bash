@@ -238,7 +238,6 @@ public:
     void ApplyLevelScaling(int playerLevel);
     float Armor() const;
     void PromoteOutpostBoss(MonsterKind species);
-    float DamageMultiplier() const;
     float SpecialPower() const;
     void ResetCombat();
     bool UpdateMonsterTactics(float dt, Actor* target, bool forcedReturn);

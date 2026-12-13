@@ -239,6 +239,9 @@ function renderSnapshot(value) {
         ['원정 파견 횟수', number(v.expeditions)],
         ...(v.baseLevel ? [['지역 기준 레벨', number(v.baseLevel)]] : []),
         ...(v.bossHuntStatus ? [['보스 토벌', `${v.bossHuntStatus} · ${number(v.bossHunts)}회 출정`]] : []),
+        ...(v.nextBossHunt > data.simulationTime && v.bossHuntStatus !== '토벌 원정 중'
+            ? [['다음 토벌 출정 검토', `${Math.ceil(v.nextBossHunt - data.simulationTime)}초 후`]]
+            : []),
         ['전서구 발송 / 수신', `${number(v.postsSent)} / ${number(v.postsReceived)}`],
         ['이사 완료 전입 / 전출', `${number(v.immigrants)} / ${number(v.emigrants)}`],
         ['이사 중 전입 / 전출', `${number(v.migratingIn)} / ${number(v.migratingOut)}`],

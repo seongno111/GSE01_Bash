@@ -154,6 +154,12 @@ namespace NpcRules
     inline constexpr int AidExperience = 4;
     inline constexpr int TradeExperience = 3;
     inline constexpr double ServiceExperienceInterval = 30;
+    inline constexpr double BossHuntDepartureInterval = 8 * 60;
+
+    constexpr double FirstBossHuntDelay(size_t village)
+    {
+        return 90 + 12 * double(village);
+    }
 
     constexpr int ExperienceRequired(int personalLevel)
     {

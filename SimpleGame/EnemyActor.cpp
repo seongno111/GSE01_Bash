@@ -47,17 +47,19 @@ void EnemyActor::ApplyLevelScaling(int playerLevel)
         const auto ry = Terrain::FloorDiv(ChunkOf(homeY), Terrain::ChunksPerRegion);
         regionalBonus = BiomeBonus[size_t(Terrain::RegionBiome(rx, ry, m_Game.m_WorldSeed))];
     }
-    const int bossBonus = Definition().boss ? 2 : 0;
+    const auto& stats = Definition();
+    const int bossBonus = stats.boss ? 2 : 0;
     const auto next =
         LevelScaling::ForLevel(LevelScaling::WorldLevel(playerLevel) + regionalBonus + bossBonus);
-    if (scalingLevel == next.level)
+    const float nextMaxHealth = stats.health * next.health;
+    if (maxHealth != nextMaxHealth)
     {
-        return;
+        const float fraction = maxHealth > 0 ? std::clamp(health / maxHealth, 0.0f, 1.0f) : 0;
+        maxHealth = nextMaxHealth;
+        health = nextMaxHealth * fraction;
     }
-    const auto previous = LevelScaling::ForLevel(scalingLevel);
-    LevelScaling::RescaleHealth(health, maxHealth, next.health / previous.health);
-    damage *= next.damage / previous.damage;
-    experience = static_cast<int>(std::lround(Definition().experience * next.experience));
+    damage = stats.damage * next.damage;
+    experience = static_cast<int>(std::lround(stats.experience * next.experience));
     scalingLevel = next.level;
 }
 
@@ -83,11 +85,6 @@ void EnemyActor::PromoteOutpostBoss(MonsterKind species)
     respawn = 0;
     raidVillage = -1;
     SetEnabled(true);
-}
-
-float EnemyActor::DamageMultiplier() const
-{
-    return LevelScaling::ForLevel(scalingLevel).damage;
 }
 
 float EnemyActor::SpecialPower() const
@@ -213,6 +210,7 @@ void EnemyActor::Update(float dt)
                                             enemy.WorldPosition());
                 const int count = enraged ? 12 : 8;
                 const double startAngle = std::atan2(dy, dx);
+                const float burstDamage = SpecialPower() * (enraged ? 1.3f : 1.0f);
                 for (int i = 0; i < count; ++i)
                 {
                     const double angle = startAngle + i * 6.283185307 / count;
@@ -221,8 +219,7 @@ void EnemyActor::Update(float dt)
                                                                  enemy.WorldY(),
                                                                  std::cos(angle),
                                                                  std::sin(angle),
-                                                                 (enraged ? 18.0f : 14.0f)
-                                                                     * DamageMultiplier(),
+                                                                 burstDamage,
                                                                  8.0f,
                                                                  true);
                     shot.source = enemy.Id();

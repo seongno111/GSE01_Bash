@@ -46,7 +46,8 @@ void NpcWorld::InitializeSociety()
     {
         auto& society = m_Societies[village];
         society.nextDispatch = 12 + village * 5;
-        society.nextBossHunt = 12 + village * 5;
+        society.nextBossHunt = NpcRules::FirstBossHuntDelay(village);
+        society.bossHuntInterval = NpcRules::BossHuntDepartureInterval;
         society.nextPost = 3 + village * 2;
         // Road signs reveal nearby locations, but not an unseen community's character.
         std::vector<std::pair<double, size_t>> neighbors;
@@ -161,7 +162,7 @@ void NpcWorld::UpdateSociety()
             {
                 ++society.bossHunts;
                 ++society.dispatches;
-                society.nextBossHunt = m_Time + 150;
+                society.nextBossHunt = m_Time + society.bossHuntInterval;
             }
             else
             {

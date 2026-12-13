@@ -253,6 +253,7 @@ private:
         double nextDispatch = 0;
         unsigned dispatches = 0;
         double nextBossHunt = 0;
+        double bossHuntInterval = 0;
         unsigned bossHunts = 0;
         std::string bossHuntStatus;
         double nextPost = 3;
@@ -270,6 +271,7 @@ private:
                                                     nextDispatch,
                                                     dispatches,
                                                     nextBossHunt,
+                                                    bossHuntInterval,
                                                     bossHunts,
                                                     nextPost,
                                                     postsSent,
