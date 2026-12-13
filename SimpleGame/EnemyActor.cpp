@@ -3,6 +3,8 @@
 #include "GameRules.h"
 #include "NpcWorld.h"
 #include "LevelScaling.h"
+#include "Outposts.h"
+#include "WorldTerrain.h"
 
 #include <algorithm>
 #include <cmath>
@@ -29,12 +31,25 @@ EnemyActor::EnemyActor(Prototype& game, MonsterKind species)
     speed = stats.moveSpeed;
     experience = stats.experience;
     specialCooldown = stats.specialCooldown * .5f;
-    ApplyLevelScaling(m_Game.Player().level);
 }
 
 void EnemyActor::ApplyLevelScaling(int playerLevel)
 {
-    const auto next = LevelScaling::ForLevel(playerLevel);
+    int regionalBonus = kind == MonsterKind::TaintedRaider ? 1 : 0;
+    if (outpost >= 0)
+    {
+        regionalBonus = Outposts[size_t(outpost)].levelBonus;
+    }
+    else if (UsesMonsterTactics())
+    {
+        constexpr std::array<int, size_t(Terrain::Biome::Count)> BiomeBonus{0, 2, 3, 4, 5, 6};
+        const auto rx = Terrain::FloorDiv(ChunkOf(homeX), Terrain::ChunksPerRegion);
+        const auto ry = Terrain::FloorDiv(ChunkOf(homeY), Terrain::ChunksPerRegion);
+        regionalBonus = BiomeBonus[size_t(Terrain::RegionBiome(rx, ry, m_Game.m_WorldSeed))];
+    }
+    const int bossBonus = Definition().boss ? 2 : 0;
+    const auto next =
+        LevelScaling::ForLevel(LevelScaling::WorldLevel(playerLevel) + regionalBonus + bossBonus);
     if (scalingLevel == next.level)
     {
         return;

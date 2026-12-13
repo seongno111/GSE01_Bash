@@ -240,8 +240,9 @@ void NpcWorld::DrawHUD(Renderer& r)
                  Gold);
         }
     }
-    line("Lv." + std::to_string(npc->scalingLevel) + " · 체력 " + std::to_string(int(v.health))
-         + "/" + std::to_string(int(v.maxHealth)) + " · 금화 " + std::to_string(v.gold));
+    line("Lv." + std::to_string(npc->scalingLevel) + " · 개인 Lv."
+         + std::to_string(npc->personalLevel) + " · 체력 " + std::to_string(int(v.health)) + "/"
+         + std::to_string(int(v.maxHealth)) + " · 금화 " + std::to_string(v.gold));
     line("무력 " + std::to_string(int(v.strength)) + " · 성력 " + std::to_string(int(v.holyPower))
          + " · 깨달음 " + std::to_string(int(v.wisdom)));
     if (npc->profile.role == NpcRole::Priest)

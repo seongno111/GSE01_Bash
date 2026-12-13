@@ -250,6 +250,7 @@ bool NpcWorld::UpdateMigration(NpcActor& npc, float dt)
     ++m_Societies[target].immigrants;
     ++npc.migrations;
     npc.profile.village = target;
+    npc.ApplyLevelScaling(m_Game.Player().level);
     npc.home = npc.migrationHome;
     npc.activityAnchor = npc.WorldPosition();
     npc.stationaryTime = 0;

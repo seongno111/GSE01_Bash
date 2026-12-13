@@ -9,6 +9,7 @@ let selected = null;
 let paused = false;
 const eventNames = { murder: '살인', kill: '인간 격퇴', death: '사망', rumor: '소문 전달', hunt: '토벌', raid: '약탈', heal: '치료', blessing: '축복', trade: '거래', frenzy: '광폭화' };
 Object.assign(eventNames, { hero_succession: '영웅 계승', hero_journey: '영웅 원정', hero_skill: '영웅 스킬', hero_revive: '부활' });
+eventNames.npc_level_up = 'NPC 레벨 상승';
 eventNames.support_call = '전투 지원 요청';
 eventNames.retreat_support = '마을 복귀 지원 요청';
 Object.assign(eventNames, {
@@ -17,7 +18,7 @@ Object.assign(eventNames, {
     boss_hunt_reinforcement: '토벌 원정 지원군 출발',
     boss_hunt_complete: '보스 토벌 원정 성공',
     outpost_boss_down: '거점 보스 사망',
-    outpost_boss_return: '거점 보스 복귀',
+    outpost_boss_return: '거점 보스·병력 복귀',
 });
 Object.assign(eventNames, { monster_ability: '몬스터 특수 행동', monster_heal: '오염 봉합', monster_enrage: '몬스터 광폭화', expedition: '원정 출발', expedition_arrival: '원정 도착', expedition_return: '원정 귀환', expedition_failed: '원정 중단', village_rumor: '마을 소문 교환', outpost: '적 거점 형성', outpost_spawn: '거점 증원', outpost_expansion: '행동 반경 확대', monster_wave: '집단 습격', wave_retreat: '습격 철수', pigeon_departure: '전서구 발송', pigeon_arrival: '전서구 도착', pigeon_rumor: '전서구 소식', migration_departure: '이사 출발', migration_arrival: '이사 완료', migration_failed: '이사 보류' });
 
@@ -119,7 +120,8 @@ function renderDetail() {
     }
     const candidates = [...npc.candidates].sort((a, b) => b.probability - a.probability);
     $('detail').innerHTML = `<h2>${escape(npc.name)} · ${escape(npc.weapon)}</h2>${stats([
-        ['레벨', number(npc.level ?? 1)],
+        ['전투 레벨', number(npc.level ?? 1)],
+        ...(npc.personalLevel ? [['개인 성장', `Lv.${npc.personalLevel} · ${npc.experienceRequired ? `${number(npc.experience)} / ${number(npc.experienceRequired)} XP` : '최대 레벨'}`]] : []),
         ...(npc.hero ? [
             ['영웅 칭호', `${npc.hero.title} · ${number(npc.hero.generation)}대`],
             ['전용 스킬', npc.hero.skills],
@@ -235,6 +237,7 @@ function renderSnapshot(value) {
         ['마을 금고 / 주민 금화', `${number(v.treasury)} / ${number(v.residentGold)}`],
         ['시장 식량 / 약품 / 전리품', `${v.food} / ${v.medicine} / ${v.goods}`],
         ['원정 파견 횟수', number(v.expeditions)],
+        ...(v.baseLevel ? [['지역 기준 레벨', number(v.baseLevel)]] : []),
         ...(v.bossHuntStatus ? [['보스 토벌', `${v.bossHuntStatus} · ${number(v.bossHunts)}회 출정`]] : []),
         ['전서구 발송 / 수신', `${number(v.postsSent)} / ${number(v.postsReceived)}`],
         ['이사 완료 전입 / 전출', `${number(v.immigrants)} / ${number(v.emigrants)}`],
@@ -245,6 +248,7 @@ function renderSnapshot(value) {
     $('outposts').innerHTML = (data.outposts || []).map(c => `<article class="village-card"><h3>${escape(c.name)}</h3>${stats([
         ['위치', position(c.position)], ['생존 / 정원', `${c.alive} / ${c.capacity}`],
         ['거점 보스', c.bossName ? `${c.bossName} · ${c.bossAlive ? '생존' : '사망'}` : '—'],
+        ...(c.baseLevel ? [['일반 병력 / 보스 레벨', `${number(c.baseLevel)} / ${number(c.bossLevel)}`]] : []),
         ['주둔 / 출격 임계치', `${c.garrison} / ${c.threshold}`], ['습격 중', c.raiding],
         ['거점 너비 / 출격 규모', `${number((c.halfExtent || 5) * 2)}칸 / ${number(c.waveSize || 6)}마리`],
         ['순찰 반경', c.radius], ['누적 웨이브 / 증원', `${c.waves} / ${c.spawned}`],

@@ -170,8 +170,8 @@ void Prototype::AddExperience(int amount)
 
 void Prototype::SyncWorldLevel()
 {
-    const auto scale = LevelScaling::ForLevel(m_Player.level);
-    if (m_WorldScalingLevel == scale.level)
+    const int worldLevel = LevelScaling::WorldLevel(m_Player.level);
+    if (m_WorldScalingLevel == worldLevel)
     {
         return;
     }
@@ -179,7 +179,7 @@ void Prototype::SyncWorldLevel()
     size_t npcs = 0;
     for (auto& enemy : m_Enemies)
     {
-        enemy.ApplyLevelScaling(scale.level);
+        enemy.ApplyLevelScaling(m_Player.level);
         ++monsters;
     }
     if (m_NpcWorld)
@@ -188,14 +188,12 @@ void Prototype::SyncWorldLevel()
         {
             if (auto* npc = dynamic_cast<NpcActor*>(m_Scene.Find(id)))
             {
-                npc->ApplyLevelScaling(scale.level);
+                npc->ApplyLevelScaling(m_Player.level);
                 ++npcs;
             }
         }
     }
-    m_WorldScalingLevel = scale.level;
-    std::cout << "[LevelScaling] level=" << scale.level << " hpMultiplier=" << scale.health
-              << " damageMultiplier=" << scale.damage << " armorMultiplier=" << scale.armor
-              << " xpMultiplier=" << scale.experience << " npcs=" << npcs
-              << " monsters=" << monsters << " preserveHealthRatio=1\n";
+    m_WorldScalingLevel = worldLevel;
+    std::cout << "[LevelScaling] playerLevel=" << m_Player.level << " worldLevel=" << worldLevel
+              << " npcs=" << npcs << " monsters=" << monsters << " preserveHealthRatio=1\n";
 }

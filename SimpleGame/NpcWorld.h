@@ -216,6 +216,8 @@ private:
     void InitializeOutposts();
     EnemyActor* EnsureOutpostBoss(size_t index);
     void RestoreOutpostBosses();
+    void RespawnOutpostMember(EnemyActor& enemy, WorldPoint home);
+    void RefillOutpostOnBossReturn(size_t index, EnemyActor& boss);
     int OutpostPopulation(size_t index) const;
     bool CanMusterBossHunt(const NpcActor& npc) const;
     bool CanJoinBossHunt(const NpcActor& npc) const;

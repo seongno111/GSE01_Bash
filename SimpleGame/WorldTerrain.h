@@ -20,6 +20,7 @@ namespace Terrain
     };
 
     const char* BiomeId(Biome biome);
+    inline constexpr int ChunksPerRegion = 8;
     Biome RegionBiome(std::int64_t rx, std::int64_t ry, std::uint64_t seed);
     std::int64_t FloorDiv(std::int64_t value, int divisor);
     bool LegacyTile(std::int64_t x, std::int64_t y);

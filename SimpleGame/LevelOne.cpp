@@ -148,6 +148,7 @@ void Prototype::InitializeLevelOne()
         enemy.SetWorldPosition(x, y);
         enemy.homeX = x;
         enemy.homeY = y;
+        enemy.ApplyLevelScaling(m_Player.level);
         enemy.alive = tier != 2;
         enemy.SetEnabled(tier != 2);
         if (tier == 2)

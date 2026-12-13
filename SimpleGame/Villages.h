@@ -9,6 +9,7 @@ struct VillageDefinition
     const char* name;
     const char* culture;
     WorldPoint center;
+    int levelBonus;
 
     bool Contains(WorldPoint point) const
     {
@@ -20,12 +21,12 @@ struct VillageDefinition
 // Adjacent gates are 111 units apart: 30 seconds at the current walking speed.
 inline constexpr double VillageSpacing = GameRules::ShrineSpacing;
 inline constexpr std::array<VillageDefinition, 6> Villages = {
-    {{"cathedral", "성당 마을", "자비와 상호부조", {0, 0}},
-     {"dawn", "새벽 수도촌", "신앙과 정화", {-VillageSpacing, 0}},
-     {"iron", "철벽 주둔촌", "규율과 무력", {0, VillageSpacing}},
-     {"market", "황금 장터", "교역과 부의 축적", {VillageSpacing, VillageSpacing}},
-     {"seekers", "잿빛 탐구촌", "탐험과 깨달음", {-VillageSpacing, VillageSpacing}},
-     {"outlaws", "검은 이빨 소굴", "약탈과 힘의 숭배", {VillageSpacing, 0}}}};
+    {{"cathedral", "성당 마을", "자비와 상호부조", {0, 0}, 0},
+     {"dawn", "새벽 수도촌", "신앙과 정화", {-VillageSpacing, 0}, 1},
+     {"iron", "철벽 주둔촌", "규율과 무력", {0, VillageSpacing}, 4},
+     {"market", "황금 장터", "교역과 부의 축적", {VillageSpacing, VillageSpacing}, 2},
+     {"seekers", "잿빛 탐구촌", "탐험과 깨달음", {-VillageSpacing, VillageSpacing}, 3},
+     {"outlaws", "검은 이빨 소굴", "약탈과 힘의 숭배", {VillageSpacing, 0}, 5}}};
 
 inline constexpr WorldPoint VillageMainBuildingOffset{-3, -3};
 

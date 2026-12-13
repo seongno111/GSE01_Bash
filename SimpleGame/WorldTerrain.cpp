@@ -157,8 +157,8 @@ namespace Terrain
     ChunkPlan Sampler::Generate(std::int64_t cx, std::int64_t cy) const
     {
         ChunkPlan plan;
-        const auto rx = FloorDiv(cx, 8);
-        const auto ry = FloorDiv(cy, 8);
+        const auto rx = FloorDiv(cx, ChunksPerRegion);
+        const auto ry = FloorDiv(cy, ChunksPerRegion);
         const int localX = int(cx - rx * 8);
         const int localY = int(cy - ry * 8);
         plan.biome = RegionBiome(rx, ry, m_Seed);

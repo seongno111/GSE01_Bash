@@ -106,6 +106,7 @@ namespace Saves
         ActorId actor = InvalidActor;
         WorldPoint position;
         bool enabled = true;
+        int scalingLevel = 1;
         decltype(std::declval<EnemyActor>().kind) kind{};
         decltype(std::declval<EnemyActor>().homeX) homeX{};
         decltype(std::declval<EnemyActor>().homeY) homeY{};
@@ -136,6 +137,7 @@ namespace Saves
             result.actor = value.Id();
             result.position = value.WorldPosition();
             result.enabled = value.EnabledInHierarchy();
+            result.scalingLevel = value.scalingLevel;
             result.kind = value.kind;
             result.homeX = value.homeX;
             result.homeY = value.homeY;
@@ -164,6 +166,7 @@ namespace Saves
 
         void Apply(EnemyActor& value) const
         {
+            value.scalingLevel = scalingLevel;
             value.kind = kind;
             value.homeX = homeX;
             value.homeY = homeY;
@@ -317,6 +320,10 @@ namespace Saves
         ActorId actor = InvalidActor;
         WorldPoint position;
         bool enabled = true;
+        int scalingLevel = 1;
+        int personalLevel = 1;
+        int experience = 0;
+        double nextServiceExperienceAt = 0;
         decltype(std::declval<NpcActor>().profile) profile{};
         decltype(std::declval<NpcActor>().vitals) vitals{};
         decltype(std::declval<NpcActor>().birth) birth{};
@@ -352,6 +359,10 @@ namespace Saves
             result.actor = value.Id();
             result.position = value.WorldPosition();
             result.enabled = value.EnabledInHierarchy();
+            result.scalingLevel = value.scalingLevel;
+            result.personalLevel = value.personalLevel;
+            result.experience = value.experience;
+            result.nextServiceExperienceAt = value.nextServiceExperienceAt;
             result.profile = value.profile;
             result.vitals = value.vitals;
             result.birth = value.birth;
@@ -385,6 +396,10 @@ namespace Saves
 
         void Apply(NpcActor& value) const
         {
+            value.scalingLevel = scalingLevel;
+            value.personalLevel = personalLevel;
+            value.experience = experience;
+            value.nextServiceExperienceAt = nextServiceExperienceAt;
             value.profile = profile;
             value.vitals = vitals;
             value.birth = birth;

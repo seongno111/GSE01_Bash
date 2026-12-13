@@ -21,6 +21,12 @@ namespace
     constexpr float BossHuntMinMorale = .45f;
     constexpr float BossHuntMaxFatigue = .55f;
     constexpr float BossHuntHeroMaxFatigue = .75f;
+
+    WorldPoint OutpostSlotHome(WorldPoint center, int slot)
+    {
+        const int location = (slot * 7) % OutpostCapacity;
+        return {center.x + (location % 6 - 2.5) * 3, center.y + (location / 6 - 2.5) * 3};
+    }
 } // namespace
 
 void NpcWorld::InitializeOutposts()
@@ -35,10 +41,7 @@ void NpcWorld::InitializeOutposts()
         EnsureOutpostBoss(index);
         for (int slot = 1; slot < OutpostCapacity; ++slot)
         {
-            const int location = (slot * 7) % OutpostCapacity;
-            const auto center = Outposts[index].center;
-            WorldPoint home{center.x + (location % 6 - 2.5) * 3,
-                            center.y + (location / 6 - 2.5) * 3};
+            auto home = OutpostSlotHome(Outposts[index].center, slot);
             if (!m_Game.FindMonsterSpawn(home, home))
             {
                 std::cerr << "[Monster] skipped blocked outpost slot=" << slot << " camp=" << index
@@ -50,6 +53,7 @@ void NpcWorld::InitializeOutposts()
             enemy.homeY = home.y;
             enemy.SetWorldPosition(enemy.homeX, enemy.homeY);
             enemy.outpost = int(index);
+            enemy.ApplyLevelScaling(m_Game.Player().level);
             enemy.alive = slot < OutpostInitialPopulation;
             camp.spawned += enemy.alive ? 1 : 0;
             enemy.SetEnabled(enemy.alive);
@@ -117,6 +121,7 @@ EnemyActor* NpcWorld::EnsureOutpostBoss(size_t index)
     boss.homeY = home.y;
     boss.patrolRadius = camp.radius;
     boss.SetWorldPosition(home.x, home.y);
+    boss.ApplyLevelScaling(m_Game.Player().level);
     camp.boss = boss.Id();
     camp.members.push_back(boss.Id());
     m_Enemies.push_back(boss.Id());
@@ -536,6 +541,7 @@ bool NpcWorld::UpdateBossHunt(NpcActor& npc, float dt)
                     && member->mission.destination == mission.destination)
                 {
                     returnHome(*member, "거점 토벌 완료, 귀환 중");
+                    member->GainExperience(NpcRules::ExpeditionExperience);
                 }
             }
         }
@@ -656,6 +662,126 @@ void NpcWorld::OnEnemyDefeated(const EnemyActor& enemy)
                      &enemy);
 }
 
+void NpcWorld::RespawnOutpostMember(EnemyActor& enemy, WorldPoint home)
+{
+    auto& camp = m_Outposts[size_t(enemy.outpost)];
+    enemy.homeX = home.x;
+    enemy.homeY = home.y;
+    enemy.SetWorldPosition(home.x, home.y);
+    enemy.ResetAnimation();
+    enemy.ResetCombat();
+    enemy.health = enemy.maxHealth;
+    enemy.respawn = 0;
+    enemy.alive = true;
+    enemy.SetEnabled(true);
+    enemy.raidVillage = -1;
+    enemy.patrolRadius = camp.radius;
+    ++camp.spawned;
+}
+
+void NpcWorld::RefillOutpostOnBossReturn(size_t index, EnemyActor& boss)
+{
+    struct Spawn
+    {
+        EnemyActor* member;
+        WorldPoint home;
+        MonsterKind kind;
+    };
+
+    auto& camp = m_Outposts[index];
+    const auto center = Outposts[index].center;
+    std::vector<Spawn> pending;
+    std::vector<WorldPoint> occupied;
+    for (ActorId id : camp.members)
+    {
+        auto* member = static_cast<EnemyActor*>(m_Game.Scene().Find(id));
+        if (!member)
+        {
+            return;
+        }
+        const WorldPoint home{member->homeX, member->homeY};
+        if (member->alive && member->EnabledInHierarchy())
+        {
+            occupied.push_back(home);
+            occupied.push_back(member->WorldPosition());
+        }
+        else
+        {
+            pending.push_back({member, home, member->kind});
+        }
+    }
+
+    // Older worlds may have fewer slots if the original terrain blocked a spawn.
+    for (int slot = int(camp.members.size()); slot < OutpostCapacity; ++slot)
+    {
+        pending.push_back({nullptr, OutpostSlotHome(center, slot), OutpostMonster(index, slot)});
+    }
+    const auto available = [&](WorldPoint point)
+    {
+        if (std::abs(point.x - center.x) >= OutpostHalfExtent
+            || std::abs(point.y - center.y) >= OutpostHalfExtent
+            || InsideSanctuary(point.x, point.y) || !Walkable(point.x, point.y))
+        {
+            return false;
+        }
+        return std::none_of(occupied.begin(),
+                            occupied.end(),
+                            [&](WorldPoint other)
+                            {
+                                return Length(point.x - other.x, point.y - other.y) < 1.1;
+                            });
+    };
+    // Reserve every position before reviving the boss. A blocked camp can retry as a group.
+    for (auto& spawn : pending)
+    {
+        if (!available(spawn.home))
+        {
+            const auto preferred = spawn.home;
+            double best = std::numeric_limits<double>::infinity();
+            for (int y = 1 - OutpostHalfExtent; y < OutpostHalfExtent; ++y)
+            {
+                for (int x = 1 - OutpostHalfExtent; x < OutpostHalfExtent; ++x)
+                {
+                    const WorldPoint point{center.x + x, center.y + y};
+                    const double distance = Length(point.x - preferred.x, point.y - preferred.y);
+                    if (distance < best && available(point))
+                    {
+                        best = distance;
+                        spawn.home = point;
+                    }
+                }
+            }
+            if (!std::isfinite(best))
+            {
+                return;
+            }
+        }
+        occupied.push_back(spawn.home);
+    }
+
+    for (auto& spawn : pending)
+    {
+        if (!spawn.member)
+        {
+            spawn.member = &m_Game.SpawnEnemy(spawn.kind);
+            spawn.member->outpost = int(index);
+            camp.members.push_back(spawn.member->Id());
+            m_Enemies.push_back(spawn.member->Id());
+        }
+        RespawnOutpostMember(*spawn.member, spawn.home);
+        spawn.member->ApplyLevelScaling(m_Game.Player().level);
+    }
+
+    camp.nextExpansion = m_Time + 40;
+    RecordWorldEvent("outpost_boss_return",
+                     std::string(Outposts[index].name) + " · 보스 포함 "
+                         + std::to_string(pending.size()) + "마리 부활 · 병력 "
+                         + std::to_string(OutpostPopulation(index)) + "/"
+                         + std::to_string(OutpostCapacity),
+                     center,
+                     &boss);
+}
+
 void NpcWorld::UpdateOutposts()
 {
     std::array<const NpcActor*, Outposts.size()> expeditions{};
@@ -732,33 +858,11 @@ void NpcWorld::UpdateOutposts()
             camp.nextSpawn = m_Time + OutpostSpawnInterval;
             if (!commanded && boss && boss->respawn <= 0)
             {
-                vacant = boss;
+                RefillOutpostOnBossReturn(index, *boss);
             }
-            if (vacant && Walkable(vacant->homeX, vacant->homeY))
+            else if (vacant && Walkable(vacant->homeX, vacant->homeY))
             {
-                vacant->SetWorldPosition(vacant->homeX, vacant->homeY);
-                vacant->ResetAnimation();
-                vacant->ResetCombat();
-                vacant->health = vacant->maxHealth;
-                vacant->alive = true;
-                vacant->SetEnabled(true);
-                vacant->raidVillage = -1;
-                vacant->returningHome = false;
-                vacant->combatTarget = InvalidActor;
-                vacant->attackWindup = 0;
-                vacant->recovery = 0;
-                m_Game.CancelRoute(vacant->Id());
-                vacant->route.clear();
-                vacant->nextRoute = 0;
-                ++camp.spawned;
-                if (vacant == boss)
-                {
-                    camp.nextExpansion = m_Time + 40;
-                    RecordWorldEvent("outpost_boss_return",
-                                     std::string(Outposts[index].name) + " · 지휘관 복귀",
-                                     center,
-                                     boss);
-                }
+                RespawnOutpostMember(*vacant, {vacant->homeX, vacant->homeY});
                 garrison.push_back(vacant);
                 RecordWorldEvent("outpost_spawn",
                                  std::string(Outposts[index].name) + " 병력 증원",

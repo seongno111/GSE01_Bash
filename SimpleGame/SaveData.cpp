@@ -69,6 +69,7 @@ namespace Saves
             actor(enemy);
             enemies.insert(enemy.actor);
             require(int(enemy.kind) >= 0 && int(enemy.kind) < int(MonsterKind::Count)
+                        && enemy.scalingLevel >= 1 && enemy.scalingLevel <= GameRules::MaximumLevel
                         && enemy.tier >= 0 && enemy.tier <= 2 && enemy.maxHealth > 0
                         && enemy.outpost >= -1 && enemy.outpost < int(Outposts.size())
                         && enemy.raidVillage >= -1 && enemy.raidVillage < int(Villages.size()),
@@ -119,6 +120,14 @@ namespace Saves
                         && npc.mission.survivorLimit >= 0
                         && npc.mission.survivorLimit <= OutpostHuntSurvivorLimit(OutpostCapacity),
                     "Invalid saved NPC");
+            require(npc.scalingLevel >= 1 && npc.scalingLevel <= GameRules::MaximumLevel
+                        && npc.personalLevel >= 1 && npc.personalLevel <= NpcRules::MaxPersonalLevel
+                        && npc.experience >= 0
+                        && npc.experience < NpcRules::ExperienceRequired(npc.personalLevel)
+                        && (npc.personalLevel < NpcRules::MaxPersonalLevel || npc.experience == 0)
+                        && std::isfinite(npc.nextServiceExperienceAt)
+                        && npc.nextServiceExperienceAt >= 0,
+                    "Invalid saved NPC level progression");
             position(npc.home);
             position(npc.migrationHome);
             position(npc.activityAnchor);

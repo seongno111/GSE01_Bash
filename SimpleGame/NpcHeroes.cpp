@@ -316,6 +316,11 @@ bool NpcWorld::ResolveHeroSkill(NpcActor& npc)
     {
         seat.skillReadyAt = m_Time + SkillCooldown(skill);
     }
+    if (skill == VillageHeroSkill::Revive || skill == VillageHeroSkill::Heal
+        || skill == VillageHeroSkill::Purify || skill == VillageHeroSkill::Supplies)
+    {
+        npc.GainServiceExperience(NpcRules::AidExperience);
+    }
     npc.lastResult = std::string(HeroSkillName(skill)) + " 발동";
     RecordWorldEvent(skill == VillageHeroSkill::Revive ? "hero_revive" : "hero_skill",
                      npc.profile.name + " · " + npc.lastResult + " (" + std::to_string(count) + ")",

@@ -71,6 +71,7 @@ void Prototype::InitializeMonsterEcology()
         enemy.homeX = home.x;
         enemy.homeY = home.y;
         enemy.SetWorldPosition(home.x, home.y);
+        enemy.ApplyLevelScaling(m_Player.level);
         std::cout << "[Monster] spawn species=" << enemy.Definition().id << " home=" << home.x
                   << ',' << home.y << '\n';
     }

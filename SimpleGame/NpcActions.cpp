@@ -561,6 +561,10 @@ bool NpcWorld::Apply(NpcActor& npc)
                          target->WorldPosition(),
                          &npc,
                          target);
+        if (restored > 0 || canCleanse)
+        {
+            npc.GainServiceExperience(NpcRules::AidExperience);
+        }
         return true;
     }
     if (action == NpcAction::Trade)
@@ -617,6 +621,7 @@ bool NpcWorld::Apply(NpcActor& npc)
                          npc.WorldPosition(),
                          &npc,
                          run.playerRequest ? &m_Game.Player() : nullptr);
+        npc.GainServiceExperience(NpcRules::TradeExperience);
         return true;
     }
     switch (action)
@@ -897,6 +902,8 @@ void NpcWorld::Damage(NpcEntity attacker, NpcEntity target, float amount, bool r
                 source->vitals.strength = (std::min)(NpcRules::TrainingStrengthCap * strength,
                                                      source->vitals.strength + .3f * strength);
                 Event(source->profile.name + "가 토벌 전리품을 얻었다");
+                source->GainExperience(enemy->Definition().boss ? NpcRules::BossKillExperience
+                                                                : NpcRules::MonsterKillExperience);
             }
         }
     }

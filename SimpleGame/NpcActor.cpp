@@ -98,7 +98,9 @@ void NpcActor::SetHeroTitle(int village)
 
 void NpcActor::ApplyLevelScaling(int playerLevel)
 {
-    const auto next = LevelScaling::ForLevel(playerLevel);
+    const auto next =
+        LevelScaling::ForLevel(LevelScaling::WorldLevel(playerLevel)
+                               + Villages[profile.village].levelBonus + personalLevel - 1);
     if (scalingLevel == next.level)
     {
         return;
@@ -108,6 +110,48 @@ void NpcActor::ApplyLevelScaling(int playerLevel)
     vitals.strength *= next.damage / previous.damage;
     vitals.armor *= next.armor / previous.armor;
     scalingLevel = next.level;
+}
+
+void NpcActor::GainExperience(int amount)
+{
+    if (!vitals.alive || amount <= 0 || personalLevel >= NpcRules::MaxPersonalLevel)
+    {
+        return;
+    }
+
+    const int previousLevel = personalLevel;
+    experience += amount;
+    while (personalLevel < NpcRules::MaxPersonalLevel
+           && experience >= NpcRules::ExperienceRequired(personalLevel))
+    {
+        experience -= NpcRules::ExperienceRequired(personalLevel);
+        ++personalLevel;
+    }
+    if (personalLevel == previousLevel)
+    {
+        return;
+    }
+
+    if (personalLevel == NpcRules::MaxPersonalLevel)
+    {
+        experience = 0;
+    }
+    ApplyLevelScaling(m_Game.Player().level);
+    m_World.RecordWorldEvent("npc_level_up",
+                             profile.name + " · 개인 레벨 " + std::to_string(personalLevel)
+                                 + " · 전투 레벨 " + std::to_string(scalingLevel),
+                             WorldPosition(),
+                             this);
+}
+
+void NpcActor::GainServiceExperience(int amount)
+{
+    if (m_World.Time() < nextServiceExperienceAt || personalLevel >= NpcRules::MaxPersonalLevel)
+    {
+        return;
+    }
+    GainExperience(amount);
+    nextServiceExperienceAt = m_World.Time() + NpcRules::ServiceExperienceInterval;
 }
 
 void NpcActor::Update(float dt)

@@ -396,7 +396,7 @@ void Prototype::DrawWorldMap(Renderer& r) const
 
 void Prototype::DrawMap(Renderer& r, const MapView& view, bool overview) const
 {
-    constexpr int RegionSize = ChunkSize * 8;
+    constexpr int RegionSize = ChunkSize * Terrain::ChunksPerRegion;
     const auto firstX = std::int64_t(std::floor(view.start.x / RegionSize));
     const auto firstY = std::int64_t(std::floor(view.start.y / RegionSize));
     for (auto ry = firstY; double(ry * RegionSize) < view.end.y; ++ry)

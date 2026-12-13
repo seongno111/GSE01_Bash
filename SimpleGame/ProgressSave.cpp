@@ -68,6 +68,21 @@ namespace
         state.worldScalingLevel = payload.value("worldScalingLevel", 1);
         state.villageQuests = payload.value("villageQuests", std::vector<Quests::Progress>{});
         state.villageHeroes = payload.value("villageHeroes", std::vector<VillageHeroProgress>{});
+        // Legacy snapshots scaled every actor to the same recorded world level.
+        for (size_t i = 0; i < state.enemies.size(); ++i)
+        {
+            state.enemies[i].scalingLevel =
+                payload.at("enemies").at(i).value("scalingLevel", state.worldScalingLevel);
+        }
+        for (size_t i = 0; i < state.npcs.size(); ++i)
+        {
+            const auto& saved = payload.at("npcs").at(i);
+            auto& npc = state.npcs[i];
+            npc.scalingLevel = saved.value("scalingLevel", state.worldScalingLevel);
+            npc.personalLevel = saved.value("personalLevel", 1);
+            npc.experience = saved.value("experience", 0);
+            npc.nextServiceExperienceAt = saved.value("nextServiceExperienceAt", 0.0);
+        }
         for (size_t i = 0; i < state.echoes.size(); ++i)
         {
             state.echoes[i].weapon = payload.at("echoes").at(i).value("weapon", -1);
@@ -182,7 +197,7 @@ Saves::Snapshot ProgressSave::Capture(const Prototype& game)
     state.nextEcho = game.m_NextEcho;
     state.player = Saves::Player::Capture(game.m_Player);
     state.skillCooldown = game.m_Player.skillCooldown;
-    state.worldScalingLevel = LevelScaling::ForLevel(game.m_Player.level).level;
+    state.worldScalingLevel = LevelScaling::WorldLevel(game.m_Player.level);
     state.villageQuests = game.m_Quests.Entries();
     state.villageHeroes.assign(game.m_NpcWorld->m_Heroes.begin(), game.m_NpcWorld->m_Heroes.end());
     for (const auto& enemy : game.m_Enemies)
@@ -242,7 +257,6 @@ void ProgressSave::Restore(Prototype& game)
         {
             auto& actor = game.SpawnEnemy(saved.kind);
             saved.Apply(actor);
-            actor.scalingLevel = state.worldScalingLevel;
             actor.ApplyLevelScaling(game.m_Player.level);
             ids.emplace(saved.actor, actor.Id());
         }
@@ -302,7 +316,6 @@ void ProgressSave::Restore(Prototype& game)
                 // The snapshot already contains the holder's boosted stats.
                 npc.heroVillage = int(village);
             }
-            npc.scalingLevel = state.worldScalingLevel;
             updatedBirthStats += npc.RefreshBirthStats() ? 1 : 0;
             npc.ApplyLevelScaling(game.m_Player.level);
             npc.nextPriestHealCheck = state.world.Time + double(npc.profile.id % 7) * .05;
@@ -350,6 +363,19 @@ ProgressSave::Write(const std::filesystem::path& path, Saves::Snapshot state, bo
         payload["worldScalingLevel"] = state.worldScalingLevel;
         payload["villageQuests"] = state.villageQuests;
         payload["villageHeroes"] = state.villageHeroes;
+        for (size_t i = 0; i < state.enemies.size(); ++i)
+        {
+            payload["enemies"][i]["scalingLevel"] = state.enemies[i].scalingLevel;
+        }
+        for (size_t i = 0; i < state.npcs.size(); ++i)
+        {
+            const auto& npc = state.npcs[i];
+            auto& saved = payload["npcs"][i];
+            saved["scalingLevel"] = npc.scalingLevel;
+            saved["personalLevel"] = npc.personalLevel;
+            saved["experience"] = npc.experience;
+            saved["nextServiceExperienceAt"] = npc.nextServiceExperienceAt;
+        }
         for (size_t i = 0; i < state.echoes.size(); ++i)
         {
             payload["echoes"][i]["weapon"] = state.echoes[i].weapon;

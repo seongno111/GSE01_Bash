@@ -259,6 +259,8 @@ struct NpcWorld::MonitorSnapshot
         NpcVitals vitals;
         NpcBirthStats birth{};
         int level = 1;
+        int personalLevel = 1;
+        int experience = 0;
         double sightRange = NpcRules::SightRange;
         float moveSpeed = 0;
         NpcSupportCall support;
@@ -413,6 +415,8 @@ std::shared_ptr<NpcWorld::MonitorSnapshot> NpcWorld::CaptureMonitorSnapshot()
         record.vitals = npc->vitals;
         record.birth = npc->birth;
         record.level = npc->scalingLevel;
+        record.personalLevel = npc->personalLevel;
+        record.experience = npc->experience;
         record.sightRange = npc->SightRange();
         record.moveSpeed = npc->MoveSpeed();
         record.support = npc->supportCall;
@@ -772,6 +776,12 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                {"mode", S(NpcModeName(npc->mode))},
                {"health", N(v.health)},
                {"level", N(npc->level)},
+               {"personalLevel", N(npc->personalLevel)},
+               {"experience", N(npc->experience)},
+               {"experienceRequired",
+                N(npc->personalLevel < NpcRules::MaxPersonalLevel
+                      ? NpcRules::ExperienceRequired(npc->personalLevel)
+                      : 0)},
                {"sightRange", N(npc->sightRange)},
                {"combatSupport", support},
                {"hero", hero},
@@ -948,6 +958,7 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                {"sourceEventId", event.sourceEvent ? S(std::to_string(event.sourceEvent)) : "null"},
                {"knowers", A(knowers)}}));
     }
+    const auto scaling = LevelScaling::ForLevel(LevelScaling::WorldLevel(snapshot.playerLevel));
     std::vector<std::string> villages;
     for (size_t i = 0; i < Villages.size(); ++i)
     {
@@ -997,6 +1008,7 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
             O({{"id", S(definition.id)},
                {"name", S(definition.name)},
                {"culture", S(definition.culture)},
+               {"baseLevel", N(scaling.level + definition.levelBonus)},
                {"knowledge", A(knowledge)},
                {"expeditions", N(society.dispatches)},
                {"nextDispatch", N(society.nextDispatch)},
@@ -1072,6 +1084,7 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
         int garrison = 0;
         int target = -1;
         bool bossAlive = false;
+        int bossLevel = 0;
         for (auto id : camp.members)
         {
             const auto found = std::find_if(snapshot.monsters.begin(),
@@ -1081,6 +1094,10 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                                                 return monster.id == id && !monster.echo;
                                             });
             const auto* enemy = found == snapshot.monsters.end() ? nullptr : &*found;
+            if (enemy && id == camp.boss)
+            {
+                bossLevel = enemy->level;
+            }
             if (enemy && enemy->alive && enemy->enabled)
             {
                 ++alive;
@@ -1105,6 +1122,8 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                {"position", Position(Outposts[i].center)},
                {"bossName", S(MonsterStats(OutpostBossKind(i)).name)},
                {"bossAlive", B(bossAlive)},
+               {"baseLevel", N(scaling.level + Outposts[i].levelBonus)},
+               {"bossLevel", bossLevel > 0 ? N(bossLevel) : "null"},
                {"alive", N(alive)},
                {"garrison", N(garrison)},
                {"raiding", N(raiding)},
@@ -1154,7 +1173,6 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                    {"walkingSeconds", N(GameRules::VillageRoadGap / GameRules::PlayerWalkSpeed)}}));
         }
     }
-    const auto scaling = LevelScaling::ForLevel(snapshot.playerLevel);
     const auto json =
         O({{"schemaVersion", N(4)},
            {"type", S("world.snapshot")},

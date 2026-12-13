@@ -11,6 +11,12 @@ namespace LevelScaling
     inline constexpr float ArmorPerLevel = .025f;
     inline constexpr float ExperiencePerLevel = .05f;
 
+    constexpr int WorldLevel(int playerLevel)
+    {
+        const int growth = std::clamp(playerLevel, 1, GameRules::MaximumLevel) - 1;
+        return 1 + growth * 3 / 5;
+    }
+
     struct Factors
     {
         int level;

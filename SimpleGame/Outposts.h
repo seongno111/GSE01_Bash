@@ -8,14 +8,15 @@ struct OutpostDefinition
     const char* id;
     const char* name;
     WorldPoint center;
+    int levelBonus;
 };
 
 inline constexpr std::array<OutpostDefinition, 5> Outposts = {
-    {{"ash", "잿더미 야영지", {74, -32}},
-     {"crypt", "무너진 납골지", {-74, -32}},
-     {"thorns", "가시숲 둥지", {-74, 74}},
-     {"quarry", "오염된 채석장", {74, 74}},
-     {"fang", "붉은 이빨 군락", {180, 74}}}};
+    {{"ash", "잿더미 야영지", {74, -32}, 2},
+     {"crypt", "무너진 납골지", {-74, -32}, 5},
+     {"thorns", "가시숲 둥지", {-74, 74}, 3},
+     {"quarry", "오염된 채석장", {74, 74}, 4},
+     {"fang", "붉은 이빨 군락", {180, 74}, 6}}};
 
 inline constexpr int OutpostHalfExtent = 12;
 inline constexpr int OutpostInitialPopulation = 12;

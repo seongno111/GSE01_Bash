@@ -147,6 +147,19 @@ inline constexpr std::array<NpcBirthStats, 5> NpcBirthByRole = {{{135, 12, 90, 2
 
 namespace NpcRules
 {
+    inline constexpr int MaxPersonalLevel = 8;
+    inline constexpr int MonsterKillExperience = 8;
+    inline constexpr int BossKillExperience = 24;
+    inline constexpr int ExpeditionExperience = 12;
+    inline constexpr int AidExperience = 4;
+    inline constexpr int TradeExperience = 3;
+    inline constexpr double ServiceExperienceInterval = 30;
+
+    constexpr int ExperienceRequired(int personalLevel)
+    {
+        return 100 + (personalLevel - 1) * 60;
+    }
+
     inline constexpr float TrainingHealthCap = 300;
     inline constexpr float TrainingStrengthCap = 50;
     inline constexpr float PriestHealRange = 6;
@@ -308,6 +321,8 @@ public:
 
     NpcActor(Prototype& game, NpcWorld& world, NpcProfile profile, WorldPoint home);
     void ApplyLevelScaling(int playerLevel);
+    void GainExperience(int amount);
+    void GainServiceExperience(int amount);
     bool RefreshBirthStats();
     void SetHeroTitle(int village);
 
@@ -344,6 +359,9 @@ public:
     NpcVitals vitals;
     NpcBirthStats birth{};
     int scalingLevel = 1;
+    int personalLevel = 1;
+    int experience = 0;
+    double nextServiceExperienceAt = 0;
     int heroVillage = -1;
     double heroWardUntil = 0;
     double nextHeroCheck = 0;
