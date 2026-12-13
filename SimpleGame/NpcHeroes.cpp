@@ -168,6 +168,25 @@ bool NpcWorld::CanReviveWithHero(const NpcActor& hero, const NpcActor& patient) 
                              : DistanceBetween(hero.WorldPosition(), patient.WorldPosition()) <= 6);
 }
 
+void NpcWorld::DeferRevival(NpcActor& hero, const char* reason)
+{
+    auto* patient = Npc(hero.heroJourneyTarget);
+    if (patient && !patient->vitals.alive)
+    {
+        patient->revivalRetryAt = m_Time + 180;
+        RecordWorldEvent("revival_deferred",
+                         hero.profile.name + " · " + patient->profile.name + " 부활 지원 보류 · " + reason,
+                         hero.WorldPosition(),
+                         &hero,
+                         patient,
+                         patient->vitals.revivalRequest);
+    }
+    ResetNpcAction(hero);
+    hero.heroReturning = true;
+    hero.heroJourneyDeadline = m_Time + JourneyBudget(hero.WorldPosition(), hero.home, hero.MoveSpeed());
+    hero.heroNextRouteRetry = m_Time;
+}
+
 bool NpcWorld::ResolveHeroSkill(NpcActor& npc)
 {
     const auto skill = npc.heroCast;
@@ -205,6 +224,7 @@ bool NpcWorld::ResolveHeroSkill(NpcActor& npc)
                              patient);
         }
         patient->vitals.alive = true;
+        patient->revivalRetryAt = 0;
         patient->vitals.revivalRequest = 0;
         patient->vitals.revivalDelivered = false;
         patient->vitals.health = patient->vitals.maxHealth * .55f;
@@ -430,6 +450,16 @@ bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt, NpcEntity priorityThre
         npc.nextHeroCheck = m_Time + .65;
         const bool committed =
             npc.execution.phase == NpcPhase::Perform || npc.execution.phase == NpcPhase::Recover;
+        if (duty == HeroDuty::Cathedral && npc.heroJourney >= 0 && !npc.heroReturning
+            && m_Time >= seat.reviveReadyAt)
+        {
+            const auto* target = Npc(npc.heroJourneyTarget);
+            if (target && CanReviveWithHero(npc, *target) && ready(*target, 6)
+                && Walkable(target->WorldX(), target->WorldY()))
+            {
+                return start(VillageHeroSkill::Revive, 6, 2.2, target, target->Entity());
+            }
+        }
         if (!committed && m_Time >= seat.skillReadyAt)
         {
             if (duty == HeroDuty::Seekers || duty == HeroDuty::Outlaws)
@@ -503,7 +533,7 @@ bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt, NpcEntity priorityThre
             }
         }
         if (!committed && duty == HeroDuty::Cathedral && m_Time >= seat.reviveReadyAt
-            && !npc.heroReturning)
+            && npc.heroJourney < 0 && !npc.heroReturning)
         {
             const NpcActor* nearest = nullptr;
             const NpcActor* requested = nullptr;
@@ -511,8 +541,7 @@ bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt, NpcEntity priorityThre
             for (ActorId id : m_Actors)
             {
                 const auto* patient = static_cast<const NpcActor*>(m_Game.Scene().Find(id));
-                if (!patient || (npc.heroJourney >= 0 && patient->Entity() != npc.heroJourneyTarget)
-                    || !CanReviveWithHero(npc, *patient)
+                if (!patient || !CanReviveWithHero(npc, *patient)
                     || !Walkable(patient->WorldX(), patient->WorldY()))
                 {
                     continue;
@@ -521,6 +550,10 @@ bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt, NpcEntity priorityThre
                 if (ready(*patient, 6))
                 {
                     return start(VillageHeroSkill::Revive, 6, 2.2, patient, patient->Entity());
+                }
+                if (m_Time < patient->revivalRetryAt)
+                {
+                    continue;
                 }
                 const int location = VillageAt(patient->WorldPosition());
                 if (location == int(home) && distance < best)
@@ -543,6 +576,7 @@ bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt, NpcEntity priorityThre
             {
                 npc.heroJourney = VillageAt(patient->WorldPosition());
                 npc.heroJourneyTarget = patient->Entity();
+                npc.revivalRouteFailures = 0;
                 npc.heroJourneyDeadline =
                     m_Time + JourneyBudget(origin, patient->WorldPosition(), npc.MoveSpeed());
                 ResetNpcAction(npc);
@@ -611,6 +645,11 @@ bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt, NpcEntity priorityThre
     }
     const size_t destination = size_t(npc.heroJourney);
     const auto* corpse = Npc(npc.heroJourneyTarget);
+    if (duty == HeroDuty::Cathedral && !npc.heroReturning && corpse && !corpse->vitals.alive
+        && m_Time >= npc.heroJourneyDeadline)
+    {
+        DeferRevival(npc, "지원 시간 초과");
+    }
     const bool recall =
         m_Time >= npc.heroJourneyDeadline
         || (duty == HeroDuty::Cathedral && (!corpse || !CanReviveWithHero(npc, *corpse)))
@@ -649,8 +688,19 @@ bool NpcWorld::UpdateVillageHero(NpcActor& npc, float dt, NpcEntity priorityThre
                                               : WorldPoint{center.x - 4, center.y + 3};
     npc.lastResult = npc.heroReturning ? "영웅 임무를 마치고 귀환 중"
                                        : std::string(Villages[destination].name) + " 영웅 임무 중";
-    if (DistanceBetween(origin, goal) > 1 && Travel(npc, goal, dt) == TravelResult::Unreachable)
+    const bool outbound = duty == HeroDuty::Cathedral && !npc.heroReturning && corpse;
+    if (outbound && ready(*corpse, 6))
     {
+        return true;
+    }
+    if (DistanceBetween(origin, goal) > (outbound ? .18 : 1.0)
+        && Travel(npc, goal, dt) == TravelResult::Unreachable)
+    {
+        if (outbound && ++npc.revivalRouteFailures >= 3)
+        {
+            DeferRevival(npc, "사망 위치로 이동 불가");
+            return true;
+        }
         npc.heroNextRouteRetry = m_Time + 2;
         npc.nextPath = 0;
     }

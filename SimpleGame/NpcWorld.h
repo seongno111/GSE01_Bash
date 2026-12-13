@@ -50,6 +50,11 @@ public:
         return m_Time;
     }
 
+    double TickFraction() const
+    {
+        return m_Accumulator / TickSeconds;
+    }
+
     std::uint64_t Seed() const
     {
         return m_Seed;
@@ -170,6 +175,7 @@ private:
     bool ResolveHeroSkill(NpcActor& npc);
     bool HeroFriendlyVillage(size_t home, size_t other) const;
     bool CanReviveWithHero(const NpcActor& hero, const NpcActor& patient) const;
+    void DeferRevival(NpcActor& hero, const char* reason);
     void Sense(NpcActor& npc);
     void Decide(NpcActor& npc);
     void BuildCandidates(NpcActor& npc);
@@ -372,6 +378,7 @@ private:
     double m_NextRumor = 3;
     std::filesystem::path m_LogDirectory;
     double m_Time = 0;
+    static constexpr double TickSeconds = 0.05;
     double m_Accumulator = 0;
     double m_NextExport = 10;
     std::uint64_t m_NextExecution = 1;

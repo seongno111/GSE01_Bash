@@ -62,6 +62,11 @@ public:
 
 protected:
 
+    virtual WorldPoint RenderPosition() const
+    {
+        return WorldPosition();
+    }
+
     void CancelAttackAnimation();
     virtual const Models::Pose& ModelRenderPose(const Models::ModelInstance& model,
                                                 const Models::Pose& pose);

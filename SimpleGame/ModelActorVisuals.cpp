@@ -85,9 +85,10 @@ bool GameActor::DrawModel(Renderer& renderer,
         }
     }
     m_ModelLastDraw = m_Game.Time();
+    const auto position = RenderPosition();
     return renderer.DrawModel(m_Model,
                               &ModelRenderPose(m_Model, m_ModelAnimation->CurrentPose()),
-                              m_Game.Project(WorldX(), WorldY()),
+                              m_Game.Project(position.x, position.y),
                               m_Game.Zoom(),
                               ModelYaw() + fallbackYaw,
                               true,

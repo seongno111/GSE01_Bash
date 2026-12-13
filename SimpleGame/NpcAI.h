@@ -356,6 +356,7 @@ public:
     }
     bool DrawNpcModel(Renderer& renderer);
     bool IsMutated() const;
+    WorldPoint RenderPosition() const override;
     void Update(float dt) override;
     void Draw(Renderer& renderer) override;
     void DrawOverlay(Renderer& renderer) override;
@@ -390,6 +391,8 @@ public:
     NpcEntity heroJourneyTarget = NoNpcEntity;
     double heroJourneyDeadline = 0;
     double heroNextRouteRetry = 0;
+    double revivalRetryAt = 0;
+    unsigned revivalRouteFailures = 0;
     bool heroReturning = false;
     double nextPriestHealCheck = 0;
     NpcMission mission;
@@ -432,6 +435,7 @@ public:
 
 private:
 
+    WorldPoint m_TickMovement{};
     NpcWorld& m_World;
 };
 

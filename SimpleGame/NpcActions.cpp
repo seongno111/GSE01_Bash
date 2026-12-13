@@ -150,6 +150,16 @@ NpcWorld::TravelResult NpcWorld::Travel(NpcActor& npc, WorldPoint target, float 
     {
         return result;
     }
+    // Consume reached waypoints without spending a whole AI tick standing still.
+    while (npc.pathIndex + 1 < npc.path.size())
+    {
+        const auto& waypoint = npc.path[npc.pathIndex];
+        if (Length(waypoint.x - npc.WorldX(), waypoint.y - npc.WorldY()) >= .18)
+        {
+            break;
+        }
+        ++npc.pathIndex;
+    }
     const auto point = npc.path[npc.pathIndex];
     const double dx = point.x - npc.WorldX();
     const double dy = point.y - npc.WorldY();

@@ -343,6 +343,10 @@ bool NpcWorld::UpdateVillageRetreat(NpcActor& npc, const ThreatAssessment& threa
     }
     if (!retreating)
     {
+        if (npc.heroJourney >= 0 && npc.heroJourneyTarget && !npc.heroReturning)
+        {
+            DeferRevival(npc, "위험으로 성소 대피");
+        }
         NpcCandidate choice;
         choice.action = NpcAction::Flee;
         choice.destination = VillageRetreatPoint(npc, false);

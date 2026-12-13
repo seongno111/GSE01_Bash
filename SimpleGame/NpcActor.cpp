@@ -161,12 +161,26 @@ bool NpcActor::IsMutated() const
 
 void NpcActor::Update(float dt)
 {
+    const auto before = WorldPosition();
     m_World.UpdateActor(*this, dt);
+    m_TickMovement = {WorldX() - before.x, WorldY() - before.y};
+}
+
+WorldPoint NpcActor::RenderPosition() const
+{
+    const auto current = WorldPosition();
+    if (!vitals.alive || std::abs(m_TickMovement.x) > 1 || std::abs(m_TickMovement.y) > 1)
+    {
+        return current;
+    }
+    const double remaining = 1.0 - m_World.TickFraction();
+    return {current.x - m_TickMovement.x * remaining, current.y - m_TickMovement.y * remaining};
 }
 
 void NpcActor::Draw(Renderer& r)
 {
-    Point p = m_Game.Project(WorldX(), WorldY());
+    const auto position = RenderPosition();
+    Point p = m_Game.Project(position.x, position.y);
     const float z = m_Game.Zoom();
     const Color clothes[] = {Color(0.78f, 0.72f, 0.52f),
                              Color(0.36f, 0.49f, 0.63f),
@@ -259,7 +273,8 @@ void NpcActor::Draw(Renderer& r)
 
 void NpcActor::DrawOverlay(Renderer& r)
 {
-    const Point p = m_Game.Project(WorldX(), WorldY());
+    const auto position = RenderPosition();
+    const Point p = m_Game.Project(position.x, position.y);
     const float z = m_Game.Zoom();
     const auto* hero = HeroTitle();
     const Color color = hero            ? GameRules::Gold

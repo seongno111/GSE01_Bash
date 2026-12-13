@@ -435,10 +435,10 @@ void NpcWorld::Update(float dt)
     m_Performance = {};
     PollMonitorExport();
     m_Accumulator += dt;
-    while (m_Accumulator >= 0.05)
+    while (m_Accumulator >= TickSeconds)
     {
-        m_Accumulator -= 0.05;
-        m_Time += 0.05;
+        m_Accumulator -= TickSeconds;
+        m_Time += TickSeconds;
         RebuildNpcSpatialIndex();
         for (auto it = m_Reservations.begin(); it != m_Reservations.end();)
         {
@@ -471,11 +471,11 @@ void NpcWorld::Update(float dt)
                 auto* enemy = dynamic_cast<EnemyActor*>(m_Game.Scene().Find(id));
                 if (enemy && (enemy->EnabledInHierarchy() || (!enemy->alive && enemy->respawn > 0)))
                 {
-                    UpdateOutpostEnemy(*enemy, 0.05f);
+                    UpdateOutpostEnemy(*enemy, float(TickSeconds));
                 }
             }
         }
-        m_Game.Scene().Update(0.05f, TickGroup::Npc);
+        m_Game.Scene().Update(float(TickSeconds), TickGroup::Npc);
         if (m_Time >= m_NextRumor)
         {
             m_NextRumor = m_Time + 3;

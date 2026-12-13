@@ -13,6 +13,7 @@ eventNames.npc_level_up = 'NPC 레벨 상승';
 eventNames.support_call = '전투 지원 요청';
 eventNames.revival_request = '전서구 부활 요청';
 eventNames.revival_received = '대사제 부활 요청 접수';
+eventNames.revival_deferred = '부활 지원 보류';
 eventNames.mutation = 'NPC 오염 변이';
 eventNames.mutant_hunt = '변이 NPC 토벌';
 eventNames.mutant_purified = '변이 NPC 정화 부활';
