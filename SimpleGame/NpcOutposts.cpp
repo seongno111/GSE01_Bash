@@ -417,7 +417,10 @@ bool NpcWorld::DispatchBossHunt(size_t village, int residents)
         budget =
             (std::max)(budget, JourneyBudget(member->WorldPosition(), center, member->MoveSpeed()));
     }
-    const double deadline = m_Time + budget + 180;
+    camp.forwardCamp = ForwardCampPoint(target, village);
+    camp.campPlanned = true;
+    camp.rallyUntil = 0;
+    const double deadline = m_Time + budget + 190;
     for (auto* member : fighters)
     {
         AssignBossHunt(*member, target, survivorLimit, deadline);
@@ -502,10 +505,55 @@ void NpcWorld::UpdateBossHuntSupport(size_t target, const NpcActor& expedition, 
                      volunteers.front());
 }
 
+WorldPoint NpcWorld::ForwardCampPoint(size_t target, size_t village) const
+{
+    const auto center = Outposts[target].center;
+    const auto home = Villages[village].center;
+    const double direction = std::atan2(home.y - center.y, home.x - center.x);
+    for (int radius = 24; radius <= 32; ++radius)
+    {
+        for (int i = 0; i <= 24; ++i)
+        {
+            const double angle = direction + (i % 2 ? 1 : -1) * ((i + 1) / 2) * .08;
+            const WorldPoint point{center.x + radius * std::cos(angle),
+                                   center.y + radius * std::sin(angle)};
+            if (Walkable(point.x, point.y) && Walkable(point.x + 1, point.y)
+                && Walkable(point.x - 1, point.y) && Walkable(point.x, point.y + 1)
+                && Walkable(point.x, point.y - 1))
+            {
+                return point;
+            }
+        }
+    }
+    return {center.x + 24 * std::cos(direction), center.y + 24 * std::sin(direction)};
+}
+
+void NpcWorld::EstablishForwardCamp(NpcActor& npc)
+{
+    const auto target = npc.mission.destination;
+    auto& camp = m_Outposts[target];
+    if (camp.rallyUntil == 0)
+    {
+        camp.rallyUntil = m_Time + 10;
+        RecordWorldEvent("boss_hunt_camp",
+                         std::string(Villages[npc.profile.village].name) + " · "
+                             + Outposts[target].name + " 인근 전선기지 구축",
+                         camp.forwardCamp,
+                         &npc);
+    }
+    npc.mission.serviceUntil = (std::max)(camp.rallyUntil, m_Time + 2);
+    npc.mission.pathFailures = 0;
+}
+
 bool NpcWorld::UpdateBossHunt(NpcActor& npc, float dt)
 {
     auto& mission = npc.mission;
-    const auto& camp = m_Outposts[mission.destination];
+    auto& camp = m_Outposts[mission.destination];
+    if (!mission.returning && !camp.campPlanned)
+    {
+        camp.forwardCamp = ForwardCampPoint(mission.destination, npc.profile.village);
+        camp.campPlanned = true;
+    }
     const auto& site = Outposts[mission.destination];
     const auto* boss = static_cast<const EnemyActor*>(m_Game.Scene().Find(camp.boss));
     const auto returnHome = [&](NpcActor& member, const char* reason)
@@ -513,6 +561,7 @@ bool NpcWorld::UpdateBossHunt(NpcActor& npc, float dt)
         ResetNpcAction(member);
         member.heroCast = VillageHeroSkill::None;
         member.mission.returning = true;
+        member.mission.regrouping = false;
         member.mission.pathFailures = 0;
         member.mission.nextService = 0;
         member.mission.deadline = m_Time
@@ -547,8 +596,7 @@ bool NpcWorld::UpdateBossHunt(NpcActor& npc, float dt)
         }
     }
     if (!mission.returning
-        && (m_Time >= mission.deadline || mission.pathFailures >= 4
-            || npc.vitals.health < npc.vitals.maxHealth * .24f || npc.vitals.frenzy))
+        && (m_Time >= mission.deadline || mission.pathFailures >= 4 || npc.vitals.frenzy))
     {
         returnHome(npc, "거점 토벌 중단, 귀환 중");
         RecordWorldEvent("expedition_failed",
@@ -565,7 +613,18 @@ bool NpcWorld::UpdateBossHunt(NpcActor& npc, float dt)
     {
         return true;
     }
-    if (!mission.arrived
+    if (mission.serviceUntil == 0
+        && Length(npc.WorldX() - camp.forwardCamp.x, npc.WorldY() - camp.forwardCamp.y) <= 2)
+    {
+        ResetNpcAction(npc);
+        EstablishForwardCamp(npc);
+        npc.lastResult = "전선기지에서 원정대 집결 중";
+    }
+    if (m_Time < mission.serviceUntil)
+    {
+        return true;
+    }
+    if (mission.serviceUntil > 0 && !mission.arrived
         && Length(npc.WorldX() - site.center.x, npc.WorldY() - site.center.y)
                <= OutpostGarrisonRadius)
     {
@@ -573,7 +632,11 @@ bool NpcWorld::UpdateBossHunt(NpcActor& npc, float dt)
     }
     // Approach the known command post. Once there, search surviving garrison positions.
     WorldPoint goal = boss ? WorldPoint{boss->homeX, boss->homeY} : site.center;
-    if (mission.arrived)
+    if (mission.serviceUntil == 0)
+    {
+        goal = camp.forwardCamp;
+    }
+    else if (mission.arrived)
     {
         const EnemyActor* chosen = boss && boss->alive ? boss : nullptr;
         if (!chosen)
@@ -815,6 +878,8 @@ void NpcWorld::UpdateOutposts()
         {
             camp.nextReinforcement = 0;
             camp.expeditionHeroDispatched = false;
+            camp.campPlanned = false;
+            camp.rallyUntil = 0;
         }
         auto* boss = expedition ? static_cast<EnemyActor*>(m_Game.Scene().Find(camp.boss))
                                 : EnsureOutpostBoss(index);

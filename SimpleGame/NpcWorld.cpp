@@ -562,9 +562,13 @@ void NpcWorld::UpdateActor(NpcActor& npc, float dt)
         npc.supportCall = {};
     }
     const auto oldMode = npc.mode;
-    npc.mode = threat ? (NeedsRetreat(npc, threats) ? NpcMode::Evacuate : NpcMode::Combat)
-               : npc.supportCall.expires > m_Time ? NpcMode::Combat
-                                                  : NpcMode::Daily;
+    const bool bossHunt = npc.mission.type == VillageMission::BossHunt;
+    const bool retreat = bossHunt && !npc.mission.returning
+                             ? v.health <= v.maxHealth * .30f || npc.mission.regrouping
+                             : threat && NeedsRetreat(npc, threats);
+    npc.mode = retreat ? NpcMode::Evacuate
+               : threat || npc.supportCall.expires > m_Time ? NpcMode::Combat
+                                                            : NpcMode::Daily;
     if (npc.mode == NpcMode::Daily && npc.execution.playerRequest
         && npc.execution.phase != NpcPhase::Complete)
     {
@@ -587,9 +591,7 @@ void NpcWorld::UpdateActor(NpcActor& npc, float dt)
         npc.heroCast = VillageHeroSkill::None;
         npc.nextHeroCheck = m_Time + 2.5;
     }
-    const bool bossHunt = npc.mission.type == VillageMission::BossHunt;
-    const bool retreating = npc.execution.tactical && npc.execution.action == NpcAction::Flee
-                            && npc.execution.phase != NpcPhase::Complete;
+    const bool retreating = npc.execution.IsTacticalRetreat();
     const bool defendOnReturn =
         bossHunt && npc.mission.returning && threats.villageThreat && npc.mode == NpcMode::Combat
         && (!retreating || !npc.execution.target) && v.health >= v.maxHealth * .4f
@@ -910,7 +912,8 @@ void NpcWorld::BuildCandidates(NpcActor& npc)
             require(
                 combat
                     && (npc.mode == NpcMode::Evacuate
-                        || (role == NpcRole::Merchant && v.health < v.maxHealth * 0.6f)),
+                        || (npc.mission.type != VillageMission::BossHunt
+                            && role == NpcRole::Merchant && v.health < v.maxHealth * 0.6f)),
                 "대피가 필요한 부상/자원 고갈 없음");
             break;
         case NpcAction::Attack:

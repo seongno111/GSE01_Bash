@@ -67,7 +67,8 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(NpcMission,
                                                 serviceUntil,
                                                 nextService,
                                                 pathFailures,
-                                                survivorLimit)
+                                                survivorLimit,
+                                                regrouping)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(NpcMemory,
                                    entity,
                                    position,

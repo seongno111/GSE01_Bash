@@ -379,6 +379,10 @@ void Prototype::Draw(Renderer& r)
     m_Height = r.Height();
     r.Begin(Color(0.065f, 0.095f, 0.10f));
     m_Scene.DrawWorld(r);
+    if (m_NpcWorld)
+    {
+        m_NpcWorld->DrawForwardCamps(r);
+    }
     m_FireVfx.Draw(*this, r);
     r.BeginUI();
     m_Scene.DrawUI(r);

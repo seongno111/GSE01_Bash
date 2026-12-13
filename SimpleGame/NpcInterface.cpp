@@ -136,11 +136,58 @@ bool NpcWorld::Key(unsigned char key)
     return false;
 }
 
+void NpcWorld::DrawForwardCamps(Renderer& r) const
+{
+    const float zoom = m_Game.Zoom();
+    for (const auto& camp : m_Outposts)
+    {
+        if (camp.rallyUntil == 0)
+        {
+            continue;
+        }
+        const auto center = m_Game.Project(camp.forwardCamp.x, camp.forwardCamp.y);
+        if (center.x < -150 * zoom || center.x > r.Width() + 150 * zoom
+            || center.y < -80 * zoom || center.y > r.Height() + 120 * zoom)
+        {
+            continue;
+        }
+        const auto point = [&](float x, float y) -> Point
+        {
+            return {center.x + x * zoom, center.y + y * zoom};
+        };
+        const Color shadow(.07f, .05f, .04f, .65f);
+        const Color canvas(.49f, .37f, .22f);
+        r.Ellipse(center, 110 * zoom, 50 * zoom, Color(.85f, .56f, .2f, .12f));
+        for (float x : {-66.f, 66.f})
+        {
+            r.Ellipse(point(x, -18), 40 * zoom, 15 * zoom, shadow);
+            r.Triangle(point(x - 35, -16), point(x - 11, -58), point(x + 15, -9), canvas);
+            r.Triangle(point(x - 11, -58), point(x + 35, -23), point(x + 15, -9),
+                       Color(.28f, .19f, .12f));
+            r.Triangle(point(x - 22, -14), point(x - 11, -45), point(x + 1, -11), shadow);
+        }
+        r.Line(point(0, -28), point(0, -102), 4 * zoom, canvas);
+        r.Triangle(point(0, -102), point(43, -87), point(0, -73), Color(.76f, .17f, .06f));
+        r.Ellipse(point(0, 10), 19 * zoom, 8 * zoom, shadow);
+        r.Triangle(point(-10, 10), point(3, -22), point(10, 10), Color(3.f, .55f, .06f));
+        r.Ellipse(point(0, 7), 6 * zoom, 5 * zoom, Color(4.f, 2.f, .3f));
+    }
+}
+
 void NpcWorld::DrawHUD(Renderer& r)
 {
     const float width = float(r.Width());
     const float height = float(r.Height());
     const Color panel(0.025f, 0.035f, 0.042f, 0.93f);
+    for (const auto& camp : m_Outposts)
+    {
+        if (camp.rallyUntil > 0)
+        {
+            const auto p = m_Game.Project(camp.forwardCamp.x, camp.forwardCamp.y);
+            const char* label = m_Time < camp.rallyUntil ? "전선기지 · 집결 중" : "전선기지";
+            r.Text(p.x - r.TextWidth(label, 1) * .5f, p.y - 125 * m_Game.Zoom(), label, Gold, 1);
+        }
+    }
 
     struct Landmark
     {
@@ -227,11 +274,15 @@ void NpcWorld::DrawHUD(Renderer& r)
     {
         const auto destination = npc->mission.destination;
         const bool bossHunt = npc->mission.type == VillageMission::BossHunt;
+        const bool regrouping = bossHunt && npc->execution.IsTacticalRetreat();
         line(std::string(VillageMissionName(npc->mission.type)) + " → "
                  + (bossHunt ? Outposts[destination].name : Villages[destination].name)
                  + (npc->mission.returning ? " / 귀환"
-                    : npc->mission.arrived ? " / 활동"
-                                           : " / 이동"),
+                     : regrouping            ? " / 전선기지 후퇴·치료"
+                     : bossHunt && npc->mission.serviceUntil == 0 ? " / 기지 이동"
+                     : bossHunt && m_Time < npc->mission.serviceUntil ? " / 기지 집결"
+                     : npc->mission.arrived  ? " / 활동"
+                                             : " / 이동"),
              Gold);
         if (bossHunt && !npc->mission.returning)
         {

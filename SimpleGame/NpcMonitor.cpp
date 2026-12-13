@@ -722,6 +722,7 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                                     {"target", S(std::to_string(c.target))}}));
         }
         const auto& mission = npc->mission;
+        const bool regrouping = mission.type == VillageMission::BossHunt && run.IsTacticalRetreat();
         const auto& birth = npc->birth;
         std::string hero = "null";
         std::string support = "null";
@@ -833,9 +834,14 @@ NpcWorld::MonitorExportResult NpcWorld::WriteMonitorSnapshot(const MonitorSnapsh
                    {"survivorLimit",
                     mission.type == VillageMission::BossHunt ? N(mission.survivorLimit) : "null"},
                    {"stage",
-                    S(mission.returning ? "귀환"
+                     S(mission.returning  ? "귀환"
+                       : regrouping       ? "전선기지 후퇴·치료"
+                       : mission.type == VillageMission::BossHunt && mission.serviceUntil == 0
+                           ? "전선기지 이동"
+                       : mission.type == VillageMission::BossHunt && snapshot.time < mission.serviceUntil
+                           ? "전선기지 집결"
                       : mission.arrived ? "현지 활동"
-                                        : "이동")},
+                                          : "이동")},
                    {"deadline", N(mission.deadline)}})},
                {"action", S(NpcActivityName(npc->profile.role, run.action))},
                {"actionId", S(NpcActionId(run.action))},

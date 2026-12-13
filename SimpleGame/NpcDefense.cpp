@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "NpcWorld.h"
+#include "Outposts.h"
 #include "Prototype.h"
 
 #include <algorithm>
@@ -184,6 +185,97 @@ void NpcWorld::CallForSupport(NpcActor& npc, NpcEntity enemy, unsigned threats, 
         count ? eligible.front().second : nullptr);
 }
 
+bool NpcWorld::UpdateBossHuntRetreat(NpcActor& npc, const ThreatAssessment& threat, float dt)
+{
+    auto& run = npc.execution;
+    auto& v = npc.vitals;
+    const auto origin = npc.WorldPosition();
+    const auto target = npc.mission.destination;
+    const auto base = m_Outposts[target].forwardCamp;
+    if (!run.IsTacticalRetreat())
+    {
+        if (npc.mode != NpcMode::Evacuate)
+        {
+            return false;
+        }
+        NpcCandidate choice;
+        choice.action = NpcAction::Flee;
+        choice.destination = base;
+        choice.allowed = true;
+        if (!Start(npc, choice))
+        {
+            return false;
+        }
+        run.tactical = true;
+        run.phase = NpcPhase::Approach;
+        run.phaseUntil = m_Time;
+        npc.mission.regrouping = true;
+        npc.mission.pathFailures = 0;
+        npc.supportCall = {};
+        npc.nextSupportCall = m_Time;
+        npc.lastResult = "체력 위기로 전선기지 후퇴";
+        RecordWorldEvent("boss_hunt_retreat",
+                         npc.profile.name + " · " + Outposts[target].name + " 전선기지로 후퇴",
+                         origin,
+                         &npc);
+    }
+    npc.mode = NpcMode::Evacuate;
+    if (threat.closest)
+    {
+        CallForSupport(npc, threat.closest->entity, threat.count, false);
+    }
+    if (Length(origin.x - base.x, origin.y - base.y) > 2)
+    {
+        if (m_Time < run.phaseUntil)
+        {
+            return true;
+        }
+        const auto travel = Travel(npc, base, dt);
+        if (travel == TravelResult::Unreachable)
+        {
+            ++npc.mission.pathFailures;
+            npc.nextPath = 0;
+            run.phaseUntil = m_Time + 1.5;
+        }
+        else if (travel == TravelResult::Moving)
+        {
+            npc.mission.pathFailures = 0;
+        }
+        return true;
+    }
+    if (run.phase == NpcPhase::Approach)
+    {
+        m_Game.CancelRoute(npc.Id());
+        npc.path.clear();
+        npc.pathIndex = 0;
+        EstablishForwardCamp(npc);
+        run.phase = NpcPhase::Recover;
+        run.phaseUntil = m_Time + 3;
+        npc.lastResult = "전선기지에서 부상 치료 중";
+    }
+    if (!threat.closest || Length(origin.x - threat.closest->position.x,
+                                  origin.y - threat.closest->position.y) >= 4)
+    {
+        v.health = (std::min)(v.maxHealth, v.health + v.maxHealth * dt * .05f);
+        v.fatigue = (std::max)(0.0f, v.fatigue - dt * .05f);
+        v.morale = (std::min)(1.0f, v.morale + dt * .025f);
+    }
+    if (m_Time >= run.phaseUntil && m_Time >= npc.mission.serviceUntil
+        && v.health >= v.maxHealth * .80f)
+    {
+        ResetNpcAction(npc);
+        npc.mission.regrouping = false;
+        npc.mode = threat.closest ? NpcMode::Combat : NpcMode::Daily;
+        npc.nextSense = m_Time;
+        npc.lastResult = "전선기지에서 회복 후 토벌 복귀";
+        RecordWorldEvent("boss_hunt_rejoin",
+                         npc.profile.name + " · " + Outposts[target].name + " 토벌 원정에 복귀",
+                         origin,
+                         &npc);
+    }
+    return true;
+}
+
 WorldPoint NpcWorld::VillageRetreatPoint(const NpcActor& npc, bool repath) const
 {
     const auto center = Villages[npc.profile.village].center;
@@ -215,9 +307,14 @@ bool NpcWorld::UpdateVillageRetreat(NpcActor& npc, const ThreatAssessment& threa
 {
     auto& run = npc.execution;
     auto& mission = npc.mission;
-    const bool returning = mission.type == VillageMission::BossHunt && mission.returning;
-    const bool retreating =
-        run.tactical && run.action == NpcAction::Flee && run.phase != NpcPhase::Complete;
+    const bool bossHunt = mission.type == VillageMission::BossHunt;
+    if (bossHunt && !mission.returning)
+    {
+        return UpdateBossHuntRetreat(npc, threat, dt);
+    }
+
+    const bool returning = bossHunt && mission.returning;
+    const bool retreating = run.IsTacticalRetreat();
     if (!retreating && !returning && npc.mode != NpcMode::Evacuate)
     {
         return false;
@@ -241,15 +338,6 @@ bool NpcWorld::UpdateVillageRetreat(NpcActor& npc, const ThreatAssessment& threa
         npc.heroCast = VillageHeroSkill::None;
         npc.lastResult =
             returning ? "소속 마을로 토벌 원정 귀환 중" : "지원받기 위해 소속 마을로 대피";
-        if (!returning && mission.type == VillageMission::BossHunt)
-        {
-            mission.returning = true;
-            mission.deadline = m_Time + run.timeBudget;
-            RecordWorldEvent("expedition_failed",
-                             npc.profile.name + " · 위험으로 토벌 중단, 마을로 대피",
-                             npc.WorldPosition(),
-                             &npc);
-        }
     }
     if (threat.closest)
     {
@@ -258,20 +346,19 @@ bool NpcWorld::UpdateVillageRetreat(NpcActor& npc, const ThreatAssessment& threa
     const auto origin = npc.WorldPosition();
     const bool atRefuge =
         VillageAt(origin) == int(npc.profile.village) && InsideSanctuary(origin.x, origin.y);
-    const bool bossReturn = mission.type == VillageMission::BossHunt && mission.returning;
     const bool timedOut =
-        m_Time >= run.startedAt + run.timeBudget || (bossReturn && m_Time >= mission.deadline);
+        m_Time >= run.startedAt + run.timeBudget || (returning && m_Time >= mission.deadline);
     if (atRefuge || timedOut)
     {
         if (atRefuge
-            && (run.target || !bossReturn || npc.vitals.health < npc.vitals.maxHealth * .8f))
+            && (run.target || !returning || npc.vitals.health < npc.vitals.maxHealth * .8f))
         {
             const auto* pursuer = Alive(run.target) ? Resolve(run.target) : nullptr;
             const bool nearby =
                 pursuer && Length(origin.x - pursuer->WorldX(), origin.y - pursuer->WorldY()) < 28;
             CallForSupport(npc, nearby ? run.target : NoNpcEntity, nearby ? 1 : 0, true);
         }
-        if (bossReturn)
+        if (returning)
         {
             mission = {};
             RecordWorldEvent(atRefuge ? "expedition_return" : "expedition_failed",
@@ -285,7 +372,7 @@ bool NpcWorld::UpdateVillageRetreat(NpcActor& npc, const ThreatAssessment& threa
         npc.mode = NpcMode::Daily;
         return true;
     }
-    npc.mode = bossReturn && !run.target ? NpcMode::Daily : NpcMode::Evacuate;
+    npc.mode = returning && !run.target ? NpcMode::Daily : NpcMode::Evacuate;
     if (m_Time >= run.phaseUntil && Travel(npc, run.destination, dt) == TravelResult::Unreachable)
     {
         run.destination = VillageRetreatPoint(npc, true);

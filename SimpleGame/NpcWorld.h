@@ -19,6 +19,7 @@ public:
     void UpdateActor(NpcActor& npc, float dt);
     bool Key(unsigned char key);
     void DrawHUD(Renderer& renderer);
+    void DrawForwardCamps(Renderer& renderer) const;
     bool PlayerCanTarget(const NpcActor& npc) const;
     bool HitByPlayer(double x, double y, float damage, bool allowPK);
     void HitByPlayer(NpcActor& npc, float damage, float stun);
@@ -156,6 +157,9 @@ private:
     bool NeedsRetreat(const NpcActor& npc, const ThreatAssessment& threat) const;
     void RequestCombatSupport(NpcActor& npc, const ThreatAssessment& threat);
     void CallForSupport(NpcActor& npc, NpcEntity enemy, unsigned threats, bool atHome);
+    WorldPoint ForwardCampPoint(size_t target, size_t village) const;
+    void EstablishForwardCamp(NpcActor& npc);
+    bool UpdateBossHuntRetreat(NpcActor& npc, const ThreatAssessment& threat, float dt);
     bool UpdateVillageRetreat(NpcActor& npc, const ThreatAssessment& threat, float dt);
     bool RespondToThreat(NpcActor& npc, const ThreatAssessment& threat, float dt);
     WorldPoint VillageRetreatPoint(const NpcActor& npc, bool repath) const;
@@ -292,6 +296,9 @@ private:
         double nextWave = 45;
         double nextReinforcement = 0;
         bool expeditionHeroDispatched = false;
+        WorldPoint forwardCamp{};
+        bool campPlanned = false;
+        double rallyUntil = 0;
         float radius = 18;
         unsigned waves = 0;
         unsigned spawned = 0;
@@ -303,6 +310,9 @@ private:
                                                     nextWave,
                                                     nextReinforcement,
                                                     expeditionHeroDispatched,
+                                                    forwardCamp,
+                                                    campPlanned,
+                                                    rallyUntil,
                                                     radius,
                                                     waves,
                                                     spawned)

@@ -259,6 +259,7 @@ struct NpcMission
     double nextService = 0;
     unsigned pathFailures = 0;
     int survivorLimit = 0;
+    bool regrouping = false;
 };
 
 struct NpcMemory
@@ -319,6 +320,11 @@ struct NpcExecution
     bool playerRequest = false;
     bool tactical = false;
     std::uint64_t reservation = 0;
+
+    bool IsTacticalRetreat() const
+    {
+        return tactical && action == NpcAction::Flee && phase != NpcPhase::Complete;
+    }
 };
 
 class NpcActor final : public GameActor
